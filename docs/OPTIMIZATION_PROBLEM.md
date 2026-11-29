@@ -2,11 +2,13 @@
 
 ## 1. Status, scope and evidence
 
-**Status:** Task 2 completed within the documented initial problem-definition scope, following owner-authorized closure and final documentation verification. A-01 through A-05 are approved initial project conventions. A-06, physical parameters, latency and exceptional behavior remain open. Closure does not authorize Task 3. Task 2 was subsequently committed and published with owner approval. The current contract-status documentation update authorizes no staging, commit or push. This document does not define HLD, LLD, an allocation strategy, application code or a testing strategy.
+**Status:** Task 2 is completed within its documented problem-definition scope and was committed and published with owner approval. A-01 through A-05 remain unchanged. Task 3 subsequently received architectural completion approval in HLD.md, including exceptional full-elevator retry conventions preserving the original passenger cohort/clocks. Only unspecified physical/operational details and other exceptions remain open within the final contract. Final HLD closure/alignment updates remain local and uncommitted; no staging, commit, push or Task 4 is authorized. This document does not design classes, algorithms, code or a testing strategy.
 
 **Primary source:** the privately supplied `I2SE_Exe3.docx.pdf`, re-read on 2026-11-25. References below identify its pages and numbered tasks. This specification uses original wording and does not reproduce private lecture notes. See `../references/README.md` for source handling.
 
-**Class contract update (2026-11-29):** the owner reports lecturer approval of the shared JSON schema; class agreement is reached, with exact-version confirmation pending. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md). This adds an external data-contract constraint, not a change to the mathematical objective or A-01 through A-05. CSV/prose semantics, latency, physical details and exceptional recovery are not approved by implication. No HLD or schema implementation is started.
+**Final class contract and HLD alignment:** the owner reported lecturer schema approval on 2026-11-29 and confirmed the exact supplied local references/CONTRACT.md as final and binding, including explicit JSON/CSV behavior. Class agreement and version identification are settled. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md) and [HLD.md](HLD.md). The PC owns simulation state/time and executable scheduling; allocation runs independently locally or on ESP32. Complete configuration including seed is delivered, but must not be used to reconstruct unreleased future requests. C-02/C-03 remain unresolved Task 10 output-compatibility dependencies; complete internal evidence alone does not fulfill Task 10.
+
+**Subsequent approved recovery convention:** The A-01 through A-05 table is preserved as the initial approval record. Its initially unresolved exceptional-recovery wording is supplemented by the subsequent explicit owner approval: full-elevator failure creates a new Request attempt, each attempt allocation remains final, and the PC internally links all attempts to the same logical passenger with the original call time and fixed cohort membership. This is exceptional recovery before pickup, not a transfer or silent reassignment. Other failure/recovery and latency details remain open. The mathematical objective in Section 5 is unchanged.
 
 Evidence labels:
 
@@ -14,7 +16,7 @@ Evidence labels:
 - **Interpretation:** a mathematical expression or consequence of the objective, not additional handout wording.
 - **Lecture-derived:** secondary guidance from summarized automatic transcripts, not independently verified clarification.
 - **Approved project convention:** an explicit owner decision for the initial model, separate from official PDF requirements (A-01 through A-05, approved 2026-11-25).
-- **Proposed:** a remaining modeling assumption awaiting approval or clarification; A-06 remains proposed.
+- **Proposed:** a genuinely unspecified modeling detail awaiting approval within the final contract; explicit contract behavior is binding.
 - **Open:** an unspecified detail to resolve before the relevant later work.
 
 | Source | Confirmed basis |
@@ -24,7 +26,7 @@ Evidence labels:
 | Page 2, Task 2 | Define the allocation optimization problem for a destination-floor request. |
 | Page 2, Task 7 | Request fields are time, src and target. This informs the input definition; no generator is designed here. |
 | Page 2, Task 8 | The later simulation evaluates the allocation method against total waiting time. |
-| Page 2, Task 10 | Later output includes allocation information and elevator-identified stop records. No serialization is selected here. |
+| Page 2, Task 10 | Later output includes allocation information and elevator-identified stop records. Final serialization is fixed by the class contract; C-02/C-03 remain open Task 10 coverage issues. |
 
 The GUI, JSON, ESP32 and BLE/WiFi requirements remain unchanged in the roadmap. No language, class structure, wireless protocol, optimization technique or numerical simulator default is selected here.
 
@@ -32,7 +34,7 @@ The GUI, JSON, ESP32 and BLE/WiFi requirements remain unchanged in the roadmap. 
 
 **Interpretation:** Allocate every arriving valid serviceable request to an elevator using only information available at that decision. Subject to agreed physical and service constraints, seek to minimize the sum of passenger call-to-destination durations, including effects on passengers already waiting or riding.
 
-**Core versus model choices:** the official core is destination-based online allocation and the call-to-destination objective. The notation below defines a family of evaluation problems parameterized by initial conditions and service semantics. Individual ordinary passengers, no transfers, assignments fixed during normal operation, the destination measurement event and stable equal-time exposure are now approved project conventions A-01 through A-05. They are not extra official PDF requirements. Results are comparable only under the same declared choices. The physical model, exceptional handling and latency remain open for later approved work; Task 2 completes the problem definition within those explicitly documented limits.
+**Core versus model choices:** the official core is destination-based online allocation and the call-to-destination objective. The notation below defines a family of evaluation problems parameterized by initial conditions and service semantics. Individual ordinary passengers, no transfers, assignments fixed during normal operation, the destination measurement event and stable equal-time exposure are now approved project conventions A-01 through A-05. They are not extra official PDF requirements. Results are comparable only under the same declared choices. The final contract fixes its explicit physical model. Approved full-elevator retry preserves the original logical trip; unspecified operational details, other exceptions and latency remain later work. Task 2 defines the problem within those limits.
 
 | Symbol | Meaning and evidence |
 |---|---|
@@ -54,7 +56,7 @@ Index $i$ distinguishes occurrences, including identical request triples. It is 
 
 The decision variable is elevator assignment. Completion times depend on assignments, the fixed input, initial state $S_0$, configuration $\theta$ and service semantics $\sigma$. Identical assignments alone need not yield identical times if those conditions differ. Existing passengers in $S_0$ must either be represented in the fixed evaluation cohort with their original request times or explicitly treated as fixed background load under the same rule for every policy. No policy may decide which existing passengers count.
 
-Stop order and motion rules affect the outcome but are not designed here. If routing is later part of the allocation policy's control, that control must be stated explicitly; otherwise external service rules are held fixed. This document chooses neither design. Randomized policies or environments additionally require a declared random realization or reporting convention; no probability law is assumed here.
+Stop order and motion rules affect the outcome but are not designed here. If routing is later part of the allocation policy's control, that control must be stated explicitly; otherwise external service rules are held fixed. The subsequently approved HLD chooses PC-owned executable scheduling (Architecture A); this problem specification does not select a scheduling algorithm. Randomized policies or environments additionally require a declared random realization or reporting convention; no probability law is assumed here.
 
 ## 3. Request input and allocation output
 
@@ -62,13 +64,13 @@ Stop order and motion rules affect the outcome but are not designed here. If rou
 
 **Official (Task 7):**
 
-| Field | Meaning | Unspecified details |
+| Field | Meaning | PDF limits and current contract alignment |
 |---|---|---|
-| `time` | Service-request creation time $t_i$. | Units, precision, clock origin and ordering. |
-| `src` | Passenger's source floor $s_i$. | Valid identifiers, access and elevator service ranges. |
-| `target` | Destination floor $d_i$, known at allocation. | Explicit same-floor/invalid-destination handling remains open; transfers are excluded for ordinary requests by approved A-01. |
+| `time` | Service-request creation time $t_i$. | The final contract uses seconds from simulation start and canonical time_s/request_id ordering; numeric precision remains unspecified. |
+| `src` | Passenger's source floor $s_i$. | Final contract floor/service rules apply; scenario values remain later work. |
+| `target` | Destination floor $d_i$, known at allocation. | The final contract requires valid, different endpoints; invalid-input reporting details remain later work. Ordinary transfers remain excluded by A-01. |
 
-Configuration and observed elevator state are decision context, not extra mandatory request fields. The official triple contains no passenger count, weight, priority or cancellation field.
+Configuration and observed elevator state are decision context, not extra mandatory request fields. The official triple contains no passenger count, weight, priority or cancellation field. The final Request mapping is request_id, time_s, src and dst; Response contains request_id and elevator_id only. These are binding wire structures, while the notation here describes original logical passenger trips and ordinary allocation. Retry attempts have distinct external IDs, not new evaluation passengers.
 
 **Approved project convention A-01:** each ordinary request represents one passenger with valid, different source and destination floors, $s_i,d_i\in F$ and $s_i\ne d_i$. This is the initial project domain, not an official PDF restriction. Same-floor and invalid requests require explicit handling rules and must not be silently discarded. Group requests are outside this initial ordinary-request model; any later extension requires review.
 
@@ -91,7 +93,7 @@ x_{ie}=\begin{cases}1,&a_i=e,\\0,&\text{otherwise},\end{cases}
 \qquad \sum_{e\in E}x_{ie}=1.
 $$
 
-**Approved project convention A-02:** each ordinary serviceable request receives one elevator assignment, fixed during normal operation. Exactly-one allocation above applies to that case. Exceptional failure and recovery behavior, cancellation and deferral rules remain unresolved. A-02 neither imposes an immediate decision nor approves zero communication, release or decision latency. The PDF does not prescribe these project conventions.
+**Approved project convention A-02:** each ordinary serviceable request receives one elevator assignment, fixed during normal operation. Exactly-one allocation above applies to that case. Full-elevator retry is now an explicitly approved exceptional recovery: a new Request attempt receives its own final assignment while the original trip identity/clock remain internal. Other failure/recovery, cancellation and deferral rules remain unresolved. A-02 neither imposes an immediate decision nor approves zero communication, release or decision latency. The PDF does not prescribe these project conventions.
 
 If no elevator can serve the trip, no feasible assignment in $E$ may exist. Deferral, rejection, reporting and recovery must be clarified; do not invent an elevator ID or silently drop the request. Pickup/completion times and stops are service outcomes, not guarantees obtained simply by selecting an elevator.
 
@@ -128,7 +130,7 @@ This is an information restriction, not an algorithm, class or interface design.
 - Requests exposed under the agreed release convention, earlier allocations, passenger progress and established service commitments.
 - Past observations available before the decision.
 
-The PDF specifies no exact telemetry schema, update frequency or synchronization rules. These are candidate state concepts, not approved interfaces or an obligation to implement all physical sensors.
+The PDF does not prescribe exact telemetry. The final contract now fixes ElevatorState fields, including reported floor and ordered queue with optional persons/load_kg; approved HLD assigns actual state to PC and prediction/reconciliation to the allocator. Other listed observable concepts are not permission to add fields or implement all sensors. Update cadence, freshness and synchronization details remain open.
 
 **Disallowed under the online interpretation:**
 
@@ -212,16 +214,16 @@ The fixed cohort, continuation and explicit non-completion reporting are approve
 
 ## 6. Relevant constraints and evidence
 
-The physical details below remain proposed/open under A-06; ordinary-request lifecycle and scoring conventions are approved A-01 through A-05 where identified. These project decisions are distinct from official requirements or their mathematical interpretation. None selects an allocation strategy or numerical default.
+Explicit physical definitions in the final contract are binding; only unspecified details remain open under A-06. Ordinary-request lifecycle and scoring conventions are approved A-01 through A-05, supplemented by the approved full-elevator retry interpretation. These project decisions are distinct from official requirements or their mathematical interpretation. None selects an allocation strategy or numerical default.
 
 | Constraint | Formal/model condition | Evidence and open details |
 |---|---|---|
-| Domain and eligibility | $s_i,d_i\in F$. If per-elevator service sets $F_e$ are modeled, the assigned elevator must serve the trip's endpoints under the agreed rules. | Building/fleet/request concepts are official; ranges remain proposed; the ordinary no-transfer restriction is approved A-01. |
-| Capacity | For a passenger-count model, $0\le L_e(t)\le K_e$: onboard load never exceeds capacity. | Lecture-derived/proposed. Weight-sensor context does not specify capacity units or limits. No $K_e$ value is chosen. |
-| Movement | Each elevator has one physical position at a time and respects agreed floor/travel constraints; boarding/alighting requires stopping at the relevant floor under agreed door rules. | Proposed physical feasibility. Floor heights, speeds, acceleration, reversal and door times are open. |
-| Availability | Assignments and service respect observed operational status; a busy operational elevator may accept feasible future service. | Lecture-derived/proposed. Faults, maintenance and recovery rules are unspecified; busy is not synonymous with ineligible. |
+| Domain and eligibility | $s_i,d_i\in F$. If per-elevator service sets $F_e$ are modeled, the assigned elevator must serve the trip's endpoints under the agreed rules. | The final contract fixes floor/service representations and requires elevator eligibility for both endpoints; ordinary no-transfer service remains A-01. |
+| Capacity | For a passenger-count model, $0\le L_e(t)\le K_e$: onboard load never exceeds capacity. | The final contract defines person and kilogram capacities; runtime values remain Task 6. No $K_e$ value is chosen. |
+| Movement | Each elevator has one physical position at a time and respects agreed floor/travel constraints; boarding/alighting requires stopping at the relevant floor under agreed door rules. | The final contract fixes its motion, acceleration, floor/door and passenger timing model; scenario values and unprovided sequencing/reversal details remain later work. |
+| Availability | Assignments and service respect observed operational status; a busy operational elevator may accept feasible future service. | Lecture-derived/proposed. Other faults/maintenance remain unspecified beyond approved full-elevator retry; busy is not synonymous with ineligible. |
 | Service chronology | For an ordinarily completed trip, $t_i\le\ell_i\le\tau_i\le b_i\le c_i\le u_i$; boarding at $s_i$ precedes destination completion and physical exit at $d_i$. | Chronology interpretation with A-04 completion/exit boundary; boarding-start details, latency and invalid/same-floor handling remain open. |
-| Request lifecycle | Under approved A-01/A-02 in normal operation, each valid serviceable request has one allocation, one pickup and one completion. | Approved ordinary lifecycle. Identical triples can be different passengers; exceptional recovery, cancellation and any group extension remain open. |
+| Request lifecycle | Under approved A-01/A-02 in normal operation, each valid serviceable request has one allocation, one pickup and one completion. | Approved ordinary lifecycle. Identical triples can be different passengers. Retry attempts remain linked to the same original passenger; other recovery, cancellation and group extensions remain open. |
 | Online decision | $a_i$ uses only $\mathcal I_i$, hiding future requests. | Online allocation is official; equal-time exposure is approved A-05; detailed telemetry remains open. |
 | Complete evaluation | A complete finite score covers every fixed $i\in V$; no policy-dependent acceptance or serviceability filter removes requests. | Approved A-03 scoring boundary. Invalid input, infeasible service, temporary unavailability and unfinished requests remain separately reported; detailed responses are open. |
 
@@ -261,7 +263,7 @@ Request: `(time=20, src=2, target=8)`. Under a toy service-range model and appro
 
 ### D. Future demand is hidden
 
-At time 0, `(0, 0, 5)` is released. A stored scenario also contains `(30, 8, 0)`. The first decision cannot read the second row. Replacing that future row must not change the first decision's available information. For a randomized policy, hold its own random state fixed when checking this information restriction; do not expose a generator seed that reveals demand.
+At time 0, `(0, 0, 5)` is released. A stored scenario also contains `(30, 8, 0)`. The first decision cannot read the second row. Replacing that future row must not change the first decision's available information. For a randomized policy, hold its own random state fixed when checking this information restriction; deliver the required configuration including seed, but do not use it to recover unreleased demand.
 
 ### E. Manual revalidation of the 11 review scenarios
 
@@ -285,7 +287,7 @@ Two additional boundary checks follow from the same definitions. With creation 1
 
 ## 8. Approved initial conventions and open modeling questions
 
-**Approval source:** explicit owner instruction on 2026-11-25. A-01 through A-05 are initial project decisions, not official PDF requirements. Task 2 closure does not approve A-06 or authorize later tasks. The same convention table is recorded in `DECISIONS.md`.
+**Approval source:** explicit owner instruction on 2026-11-25. A-01 through A-05 are initial project decisions, not official PDF requirements. Task 2 closure does not approve A-06 or authorize later tasks. The same convention table is recorded in DECISIONS.md. The A-01 through A-05 table is preserved as the initial approval record. Its initially unresolved exceptional-recovery wording is supplemented by the subsequent explicit owner approval: full-elevator failure creates a new Request attempt, each attempt allocation remains final, and the PC internally links all attempts to the same logical passenger with the original call time and fixed cohort membership. This is exceptional recovery before pickup, not a transfer or silent reassignment. Other failure/recovery and latency details remain open. The mathematical objective in Section 5 is unchanged.
 
 | ID | Status | Convention and limits |
 |---|---|---|
@@ -294,35 +296,35 @@ Two additional boundary checks follow from the same definitions. With creation 1
 | A-03 | Approved project decision | Use an unweighted sum over a fixed, policy-independent evaluation cohort. Continue service after the last request arrival. Report incomplete requests explicitly; never omit them to improve the score. |
 | A-04 | Approved project decision | Measured completion occurs at the destination when doors are sufficiently open for alighting. Release physical capacity only when the passenger finishes exiting. Boarding-start details and physical durations remain open. |
 | A-05 | Approved project decision | Expose identical-timestamp requests in stable input order. Earlier processed requests may be visible to later decisions; unreleased requests remain hidden. Exposure order does not determine service order. |
-| A-06 | Open proposal, not approved | Capacity, movement, availability, service ranges, boarding details, physical parameters, units, telemetry and fidelity remain for later approved work. |
+| A-06 | Open within final contract | Only genuinely unspecified physical/operational details, scenario values, event sequencing and telemetry cadence remain open. Explicit contract units, capacities, floor, motion, door and boarding definitions are binding. |
 
-The core objective and information restriction remain official requirements or their mathematical interpretation. A-01 through A-05 select initial project semantics within that core. Physical details under A-06, latency, and exceptional behavior remain unresolved. Zero-delay toy traces are examples only. No route insertion, service-order algorithm, numerical defaults or class/interface design is approved.
+The core objective and information restriction remain official requirements or their mathematical interpretation. A-01 through A-05 select initial project semantics within that core. Only genuinely unspecified A-06 details, latency and exceptions beyond approved full-elevator retry remain unresolved. Zero-delay toy traces are examples only. The HLD approves PC service-order authority, not a concrete scheduling/allocation algorithm, numerical defaults or class/method design.
 
 ## 9. Open questions and resolution points
 
 | ID | Question | Needed before |
 |---|---|---|
-| Q-01 | Ordinary requests are one-passenger, same-elevator trips with fixed normal-operation assignments under A-01/A-02. What explicit same-floor, invalid-input, priority, cancellation and exceptional recovery rules are needed? | These exceptions remain scoped as unresolved; detailed handling requires later approved work. Group/transfer extensions are outside the initial model. |
+| Q-01 | Ordinary requests are one-passenger, same-elevator trips with fixed normal-operation assignments under A-01/A-02. What explicit same-floor, invalid-input, priority, cancellation and exceptional recovery rules are needed? | Full-elevator retry is architecturally approved with internal trip/attempt linkage; other exceptions and detailed lifecycle handling require later approved work. Group/transfer extensions are outside the initial model. |
 | Q-02 | Which detailed validity rules establish $V$, and what responses are required for invalid, infeasible or temporarily unavailable requests? | A-03 fixes cohort independence and explicit non-completion reporting. Detailed validation, response and recovery behavior remain unresolved; no silent success or removal is allowed. |
-| Q-03 | Which telemetry and service commitments are observable, and how fresh/consistent are they? | Task 3 boundaries and Task 4 contracts; the confirmed class schema constrains message structure, while visibility, update and freshness semantics remain open. |
-| Q-04 | A-05 fixes stable equal-time exposure. What release/communication/decision latency, clock units/origin and physical equal-time ordering should be modeled? | Latency remains explicitly unapproved and separate from A-02; detailed values and physical ordering can wait for later approved tasks. |
-| Q-05 | A-03/A-04 settle the total-duration metric and separate completion/exit boundaries. What boarding-start, door-opening and exit-duration parameters implement them? | Physical parameters remain open under A-06; the approved measurement boundary is not reopened by their absence. |
-| Q-06 | What capacity, floor/range, movement, acceleration, door and boarding parameters apply? | Task 6 class agreement and Task 8 implementation. |
+| Q-03 | Which telemetry and service commitments are observable, and how fresh/consistent are they? | HLD boundaries and full configuration/seed delivery are approved; final schema fields are fixed. Tasks 4/8/11 retain detailed update cadence, freshness and synchronization work. |
+| Q-04 | A-05 fixes stable equal-time exposure. What release/communication/decision latency and physical equal-time ordering should be modeled? | Latency remains explicitly unapproved and separate from A-02; detailed values and physical ordering can wait for later approved tasks. |
+| Q-05 | A-03/A-04 settle the total-duration metric and separate completion/exit boundaries. What boarding-start, door-opening and exit-duration parameters implement them? | Use final contract timing definitions; scenario values and unprovided boarding/exit sequencing remain Tasks 6/8. The A-04 measurement boundary is unchanged. |
+| Q-06 | What capacity, floor/range, movement, acceleration, door and boarding parameters apply? | The final contract fixes representations and stated physical behavior. Task 6 supplies scenario values; Task 8 implements remaining execution details. |
 | Q-07 | Are faults/maintenance required, and how do pending passengers recover? | Relevant design review and implementation. |
-| Q-08 | Class agreement is reached through lecturer approval reported on 2026-11-29. Which exact schema version and accompanying semantics were approved? | Confirm the authoritative artifact for later work; Task 6 remains pending. Preserve schema compatibility and A-01 through A-05; see CONTRACT_STATUS.md. |
+| Q-08 | Closed: exact local contract/version and explicit JSON/CSV scope are owner-confirmed final. Original-source publication permission remains separate. | Task 6 project execution remains pending; preserve the final contract and A-01 through A-05. See CONTRACT_STATUS.md. |
 | Q-09 | Beyond A-03 explicit non-completion reporting and the complete-score domain in Section 5, are numerical penalties, fairness bounds or timeouts required? | Penalty models and thresholds remain open for clarification; none is invented, and no incomplete run is reported as a successful complete finite score. |
 | Q-10 | Are causal statistical forecasts allowed or expected? | Task 5, if a forecasting method is later proposed. |
-| Q-11 | Which output schema and PC/ESP state exchanges are expected? | Tasks 10-11, with deployment considered in Task 3. |
+| Q-11 | External output and state structures are fixed. How will Task 10 resolve C-02/C-03, and which transport/cadence/latency rules implement Task 11? | Approved HLD boundaries persist. Task 10 cannot complete with unresolved every-stop/failed-attempt/incomplete-trip compatibility; internal evidence alone is insufficient. |
 | Q-12 | What deadline, grading, submission and demo rules apply? | Planning/final handoff; absent from the supplied PDF. |
-| Q-13 | Which $S_0$, background-passenger cohort convention and $\sigma$ will define a comparison, and who controls routing? | Task 2 makes these dependencies explicit; later approved design resolves control boundaries and detailed values. |
+| Q-13 | Which $S_0$, background-passenger cohort convention and $\sigma$ will define a comparison, and who controls routing? | Task 2 makes these dependencies explicit; HLD approves PC executable stop-order authority; detailed comparison conditions and scheduling rules remain later work. |
 | Q-14 | Which cross-scenario selection/tuning and randomized reporting protocol, if any, will be used? | Later allocation/evaluation work; not required to define cost for an already fixed policy. No online optimum or probability law is assumed. |
 
 ## 10. Completion scope and verification limits
 
-The completed Task 2 problem definition provides input/output semantics, the online boundary, mathematical goal, source labels, constraints, examples and open questions. A-01 through A-05 are now explicitly approved project decisions. A-06, latency and scoped exceptions remain open; later stages must not treat them as approved rules or attribute project decisions to the PDF.
+The completed Task 2 problem definition provides input/output semantics, the online boundary, mathematical goal, source labels, constraints, examples and open questions. A-01 through A-05 are now explicitly approved project decisions. Only unspecified A-06 details, latency and exceptions beyond approved full-elevator retry remain open. Distinguish the final contract, approved project choices and PDF requirements.
 
-This is a problem specification. It contains no policy selection, prediction method, routing design, pseudocode, class/interface design or optimization solver. Tasks 3-5 remain unstarted.
+This is a problem specification. It contains no policy selection, prediction method, routing design, pseudocode, class/interface design or optimization solver. Task 3 architecture is approved in HLD.md; Tasks 4-5 have not started.
 
 All seven correction findings are addressed: evaluation versus policy selection (Section 5), fixed cohort/status distinctions (Section 5), initial state/service dependencies (Section 2), direct trips with stops (Section 3), metric versus physical capacity events (Sections 5-6), creation/release/decision/service and simultaneous events (Sections 3-4), and core versus unapproved assumptions (Sections 2 and 8-9). The 11 review scenarios are revalidated manually in Section 7.
 
-Task 2 is completed for its documented scope under the owner's closure authorization. A-01 through A-05 remain approved project conventions; A-06, latency and exceptional behavior remain open. Final documentation, conceptual-scenario and staging verification results are reported in the closure handoff. No simulator or allocation method exists to execute; these checks are not software-test results or the formal Task 9 testing strategy. The current documentation-only update authorizes no staging, commit, push or Task 3 work.
+Task 2 is completed for its documented scope under the owner's closure authorization. A-01 through A-05 remain approved project conventions; unspecified A-06 details, latency and exceptions beyond approved full-elevator retry remain open. Final documentation, conceptual-scenario and staging verification results are reported in the closure handoff. No simulator or allocation method exists to execute; these checks are not software-test results or the formal Task 9 testing strategy. This consistency update authorizes no staging, commit, push or Task 4. Task 3 has separate architectural completion approval; final closure/alignment documentation remains local.

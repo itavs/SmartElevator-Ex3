@@ -12,12 +12,12 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Task 1 is complete: the public repository is [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3), and local/remote `main` were verified at initial commit `786d9b5c2f4c06e476a81fd6f11b6ff93a2fed98`. Task 2 is complete within its documented problem-definition scope and was committed and published with owner approval; its formatting correction is commit `7da22fd`. On 2026-11-29 the owner reported lecturer approval of the shared JSON schema: class agreement is reached, subject to confirming the exact approved version. Only documentation maintenance is currently authorized, with no staging, commit or push. There is no application implementation, algorithm, test suite or GUI. Tasks 3-12, including HLD, remain pending and require separate approval.
+Tasks 1 and 2 are complete within their documented scopes and were committed and published with separate approval. Task 3 has architectural completion approval: H-01 PC simulation authority, H-02 independent local/ESP32 allocation, H-03 Architecture A with PC-owned executable stop scheduling, and the major logical component boundaries. The reviewed HLD draft was published at dae008d; final-contract alignment, architectural closure and this consistency update remain local and uncommitted. Tasks 4-12 have not started and require separate approval. The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. Current authorization is documentation consistency alignment only: no staging, commit, push, implementation, dependencies or Task 4. No application implementation, allocation algorithm, test suite or GUI exists.
 
 ## Sources and evidence labels
 
 1. **Official requirement:** the assignment PDF, page 1 context/objective and page 2 numbered ToDo.
-2. **Verified lecturer clarification:** record its date and source; surface any conflict with the handout for review.
+2. **Final class contract / lecturer clarification:** the owner-confirmed references/CONTRACT.md binds data and explicit behavior. See docs/CONTRACT_STATUS.md; surface conflicts with the PDF.
 3. **Lecturer recommendation / transcript interpretation:** lecture summaries based on auto-generated transcripts; not verbatim verified instructions.
 4. **Project decision / proposal:** owner-approved workflow choices or explicitly unapproved technical proposals.
 5. **Open question:** a detail not resolved by the available sources.
@@ -31,9 +31,10 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/REQUIREMENTS_DRAFT.md` - source-indexed requirement inventory and open questions.
 - `docs/OPTIMIZATION_PROBLEM.md` - completed Task 2 problem definition: mathematical objective, request/allocation semantics, online boundary, proposed constraints and review questions.
 - `docs/LECTURE_NOTES.md` - optional local-only lecture summaries, retained on the owner's machine and excluded from Git; unavailable in a public clone.
-- `docs/ARCHITECTURE_PLAN.md` - pre-existing, unapproved architecture sketch; not completed HLD or LLD.
+- `docs/ARCHITECTURE_PLAN.md` - historical sketch superseded by approved docs/HLD.md; its class names and optional features remain unapproved.
+- `docs/HLD.md` - architecturally completed Task 3; final closure documentation is local and uncommitted.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
-- `docs/CONTRACT_STATUS.md` - lecturer-reported schema approval, exact-version confirmation, CSV/prose boundaries and reclassified compatibility questions.
+- `docs/CONTRACT_STATUS.md` - final authority, binding behavior, approved conventions and open Task 10 dependencies.
 - `agent/FIRST_MESSAGE.md` - read-only onboarding for a new agent.
 - `references/README.md` - source location and reference-handling guidance.
 
@@ -48,8 +49,10 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 
 ## Current review gate
 
-Task 2 is completed within its documented scope, preserving approved project conventions A-01 through A-05 separately from PDF requirements. A-06, physical parameters, latency and exceptional handling remain open. The approved class JSON schema constrains later work, subject to version confirmation; accompanying CSV/prose is not automatically approved. The current documentation update authorizes no staging, commit, push or schema changes. Task 3 HLD has not started and requires separate approval.
+Task 3 architectural completion is approved; final documentation awaits Git review. Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open. Task 4 requires separate approval.
 
 ## Public repository contents
 
-The published history includes Task 1 and Task 2 documentation and the mathematical-formatting correction. This contract-status documentation update remains local and uncommitted. `docs/LECTURE_NOTES.md` and the unchanged original `references/CONTRACT.md` remain ignored; publication permission for the class contract has not been confirmed. The assignment PDF, raw transcripts, course reference files, personal filesystem paths and credentials are excluded. Public task descriptions are original paraphrases rather than copied handout text.
+Public repository: [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3).
+
+Published history includes Tasks 1/2, their formatting correction, the earlier shared-schema approval record and reviewed HLD draft. Final-contract alignment and Task 3 closure/consistency updates remain local and uncommitted. Lecture notes and original references/CONTRACT.md remain unchanged and ignored; source-publication permission is unconfirmed. Official PDF and restricted course materials are excluded; public task summaries are original paraphrases.

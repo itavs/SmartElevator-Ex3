@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-11-29):** documentation-only recording of the lecturer-approved class JSON schema and compatibility review. Class agreement is reached; exact-version confirmation remains open. Preserve A-01 through A-05. No staging, commit, push, implementation, dependency installation or HLD is authorized. Tasks 3-12 remain pending. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md).
+**Current authorization (2026-11-29):** Documentation consistency alignment only: no staging, commit, push, implementation, dependencies or Task 4. The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. Preserve A-01 through A-05 and the Task 2 objective. See [HLD.md](HLD.md) and [CONTRACT_STATUS.md](CONTRACT_STATUS.md).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Task 1 is complete, including publication at `https://github.com/itavs/SmartElevator-Ex3`. Local and remote `main` were verified at initial commit `786d9b5c2f4c06e476a81fd6f11b6ff93a2fed98`. Task 2 is completed within the documented scope in `docs/OPTIMIZATION_PROBLEM.md`, and its documentation was committed and published with owner approval; Tasks 3-12 remain pending and unapproved. Reviewing the PDF and documenting requirements does not complete the problem-definition or design tasks.
+**Status:** Tasks 1 and 2 are complete within their documented scopes and were committed and published with separate approval. Task 3 has architectural completion approval: H-01 PC simulation authority, H-02 independent local/ESP32 allocation, H-03 Architecture A with PC-owned executable stop scheduling, and the major logical component boundaries. The reviewed HLD draft was published at dae008d; final-contract alignment, architectural closure and this consistency update remain local and uncommitted. Tasks 4-12 have not started and require separate approval.
 
 ## Reading the task entries
 
@@ -41,7 +41,7 @@ Formulate the optimization problem for choosing an elevator when a passenger sup
 
 **Completion criteria (proposed project gate):** The owner can review the problem, intended metric and assumptions without implementation. Unspecified rules are identified rather than invented.
 
-**Status:** Completed - `docs/OPTIMIZATION_PROBLEM.md` defines the objective, online boundary, inputs/outputs and approved A-01 through A-05. A-06, latency and scoped exceptions remain open. Its documentation and formatting correction were committed and published with owner approval; Task 3 is not authorized.
+**Status:** Completed - docs/OPTIMIZATION_PROBLEM.md defines the objective, online boundary and A-01 through A-05. Its documentation and formatting correction were published. Task 3 subsequently approved exceptional-retry conventions preserving original passenger clocks/cohort; unspecified details remain open.
 
 ## Task 3 - High-level design
 
@@ -53,7 +53,7 @@ Identify the major software components at HLD level, accounting for both simulat
 
 **Completion criteria (proposed project gate):** The owner has reviewed the component boundaries and PC/ESP32 responsibilities; unresolved transport details remain explicit. No class-level design is required here.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** Architecturally completed with owner approval; see [HLD.md](HLD.md). H-01/H-02/H-03, logical component boundaries and trip/attempt conventions are approved. Final closure/alignment updates are local and uncommitted; the reviewed draft was published. C-02/C-03 remain unresolved Task 10 dependencies. Task 4 is not started.
 
 ## Task 4 - Low-level design
 
@@ -85,9 +85,9 @@ Specify the approach that will make elevator-allocation decisions.
 
 Enumerate the simulation settings in a JSON representation and coordinate agreement on those settings with the class.
 
-**Deliverables:** A detailed simulation-parameter list consistent with the lecturer-approved class JSON schema, with exact-version identification, the reported approval evidence and unresolved semantic questions recorded.
+**Deliverables:** A parameter list consistent with the final supplied contract, recording applicable parameters, authority evidence and genuinely unspecified operational details.
 
-**Completion criteria (proposed project gate):** Confirm the exact approved schema artifact and scope, document the applicable parameters and check project configurations against it and agreed semantic rules. Class agreement is already reached as reported by the owner; no competing schema or incompatible fields may be introduced. Unconfirmed CSV/prose conventions remain separate.
+**Completion criteria (proposed project gate):** Document parameters and check configurations against the final supplied schema and explicit semantic/CSV rules. Class agreement and exact artifact identification are settled. No competing schema, incompatible fields or invented defaults.
 
 **Status:** Class-level agreement reached, based on the owner's 2026-11-29 report of lecturer approval. Project Task 6 execution remains pending and requires task-specific approval; approval news alone does not complete it.
 
@@ -135,7 +135,7 @@ Extend the request-list output structure with allocation information, and emit a
 
 **Deliverables:** Simulator output using the request-list format with allocation information, plus a line for every stop including the elevator ID.
 
-**Completion criteria (proposed project gate):** A sample output is checked for allocation data and every simulated stop with elevator ID. Any schema ambiguity is clarified or explicitly approved before implementation.
+**Completion criteria (proposed project gate):** Check allocation information and every actual stop with elevator ID. Resolve C-02/C-03: truthful every-stop, failed-attempt and incomplete-trip representation under the unchanged contract. Task 10 cannot be completed while these remain unresolved; internal evidence alone is insufficient. No extra events, columns or alternative output file.
 
 **Status:** Pending; requires task-specific approval.
 
@@ -181,17 +181,17 @@ This table preserves useful context without retaining the former execution order
 
 ## Requirement boundaries and open questions
 
-- JSON configuration and class agreement are explicit in Task 6. Lecturer approval of the shared schema is now reported; exact-version identification remains open. Field structures in the confirmed version constrain later work, while sample values and surrounding prose are not automatically approved defaults.
+- JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; project Task 6 execution remains pending.
 - Time-based requests and their JSON-driven auto-generator are explicit in Task 7.
 - An allocation GUI is required in Task 8; its design is open. A 2D view and speed controls are lecture recommendations, not mandated designs.
 - ESP32 is named in Task 3; Task 11 requires an ESP allocation implementation and BLE or WiFi communication. The protocol and board details are open.
-- Page 1 defines waiting time as the interval from the call to arrival at the destination. Task 2 defines the unweighted fixed-cohort sum under approved project convention A-03; exceptional edge-case handling and physical parameters remain open.
+- Page 1 defines call-to-destination time. Task 2 defines the approved A-03 fixed-cohort sum. Approved trip/attempt links preserve original passenger clocks through retries; other scoped exceptions and unspecified parameters remain open.
 - The page-1 discussion of sensors and AI provides context; it does not establish an explicit obligation to implement all sensors or machine learning.
 - Language, deadline, grading rubric, submission format and demonstration format are not specified. The Guidelines heading on page 2 is empty.
 
 ## Contract constraints on later tasks
 
-The approval and compatibility record in [CONTRACT_STATUS.md](CONTRACT_STATUS.md) identifies constraints for Tasks 3, 4, 6, 7, 10 and 11 without executing them. Preserve the confirmed external schema; resolve causal visibility, queue authority, clocks, recovery, every-stop output and transport semantics within that boundary or seek explicit clarification. The official 12-task sequence is unchanged.
+The final authority record in [CONTRACT_STATUS.md](CONTRACT_STATUS.md) constrains later tasks. Approved HLD settles PC/ESP32, scheduling, allocation, online and evidence boundaries. Preserve full configuration/seed delivery and causal use. Later tasks address timing, recovery mechanics and transport without schema changes. C-02/C-03 remain open Task 10 dependencies, supported by internal evidence in Tasks 4/8. The official 12-task sequence is unchanged.
 
 ## End-of-task report
 
