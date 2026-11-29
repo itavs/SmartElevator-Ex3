@@ -26,6 +26,12 @@ Primary source: `I2SE_Exe3.docx.pdf`, supplied and reviewed on 2026-11-25; priva
 
 Page 1 describes destination dispatch, sensors/monitoring and AI/traffic algorithms. The description is relevant context; the available text does not explicitly require every listed sensor or a machine-learning implementation.
 
+## Approved class-level JSON contract
+
+On 2026-11-29 the owner reported the lecturer's official approval of the shared JSON schema. The class-agreement condition in O-06 is reached. The approved schema is authoritative for class-level data exchange, subject to exact-version confirmation; this does not complete Task 6 or authorize later tasks. The official PDF still governs the objective, deliverables and task order.
+
+The private local candidate remains unchanged in `references/CONTRACT.md`. Surrounding CSV serialization, event timing, retry prose and example defaults are not automatically approved. Any row definitions and enums inside the confirmed approved schema remain structural requirements. Preserve A-01 through A-05 and surface conflicts explicitly. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md) for evidence, the reclassified review and later-task constraints. No schema source is copied into public documentation.
+
 ## Lecturer recommendations and transcript interpretations
 
 The previous R-01 through R-11 inventory was provisional. Its useful content is retained below with corrected evidence status; O-IDs above are the current official traceability identifiers.
@@ -48,13 +54,13 @@ Lecture-derived scope guidance: evaluate one building at a time; do not optimize
 
 ## Project decisions and proposals
 
-Approved workflow choices: English project artifacts, Hebrew owner communication, independent project scope, task-by-task approval, public repository visibility and Task 2 documentation. Task 1 is complete; Task 2 is completed within its documented scope and its seven documents are authorized for staging review; commit approval is pending; A-01 through A-05 are approved project conventions and A-06 remains open. Tasks 3-12 are unapproved.
+Approved workflow choices: English project artifacts, Hebrew owner communication, independent project scope, task-by-task approval, public repository visibility and Task 2 documentation. Tasks 1 and 2 are complete; their publication was separately authorized. The current contract documentation update authorizes no staging, commit or push. A-01 through A-05 remain approved project conventions; A-06 remains open within the confirmed class schema constraints. Tasks 3-12 are unapproved.
 
-Unapproved implementation proposals: seeded scenarios, a simple baseline first, optional comparison policies, CLI support alongside the required GUI, and any specific module/class structure. See `docs/DECISIONS.md`. JSON itself is official, not a proposal.
+Unapproved implementation proposals include a simple baseline first, optional comparison policies, CLI support alongside the required GUI and any specific module/class structure. Approved schema fields are no longer optional proposals; seed visibility, generator semantics and reproducibility details remain unresolved. See `docs/DECISIONS.md` and `docs/CONTRACT_STATUS.md`.
 
 ## Open questions requiring clarification or later approved work
 
-- Is the class-agreed simulation JSON already available? What keys, units and parameters have been agreed?
+- Class agreement is reached. Which exact schema artifact/revision was approved, which accompanying semantics were included, and may the original be published? Bind field/type choices to the confirmed version; do not invent an incompatible replacement.
 - What are the intended capacity, service-range, travel, acceleration, doors, boarding and failure rules?
 - A-03 approves the unweighted fixed-cohort objective and explicit reporting of incomplete requests in `OPTIMIZATION_PROBLEM.md`. Numerical penalties, timeouts and exceptional handling remain open.
 - What exact schema represents allocations and stop records in Task 10?

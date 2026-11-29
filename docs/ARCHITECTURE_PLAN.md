@@ -2,6 +2,8 @@
 
 No architecture has been approved or implemented. This is a pre-existing proposal preserved during documentation alignment, not execution of Task 3 or Task 4. Revisit it only after those tasks are approved.
 
+The owner reported lecturer approval of the shared JSON schema on 2026-11-29. The approved schema is now an external class-level data constraint, subject to exact-version confirmation; see [CONTRACT_STATUS.md](CONTRACT_STATUS.md). This note does not approve the sketch or begin HLD. Surrounding CSV/prose semantics remain unconfirmed.
+
 ## Official constraints for the later design review
 
 - Task 3 requires HLD covering both simulation and ESP32 deployment; Task 4 separately requires classes, public methods and parameters.
@@ -16,7 +18,7 @@ The module list below is a proposal, not an official module list or an approved 
 ## Proposed modules
 
 1. **Domain model:** Building, ElevatorConfiguration, ElevatorState, PassengerRequest, AllocationDecision.
-2. **Configuration:** Validated building/elevator and timing parameters (JSON required by Task 6; schema and values open).
+2. **Configuration:** Validated building/elevator and timing parameters (JSON required by Task 6; approved class schema subject to exact-version confirmation, runtime values and unresolved semantics still open).
 3. **Scenario generator:** Seeded request streams with configurable demand patterns.
 4. **Simulation engine:** Virtual clock, elevator travel/door states, passengers, events and metrics.
 5. **Allocator interface:** Receives current state plus a request; returns an eligible elevator assignment.

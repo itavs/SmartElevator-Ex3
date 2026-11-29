@@ -2,9 +2,11 @@
 
 ## 1. Status, scope and evidence
 
-**Status:** Task 2 completed within the documented initial problem-definition scope, following owner-authorized closure and final documentation verification. A-01 through A-05 are approved initial project conventions. A-06, physical parameters, latency and exceptional behavior remain open. Closure does not authorize Task 3. The seven Task 2 documents may be staged for review; commit and push require separate approval. This document does not define HLD, LLD, an allocation strategy, application code or a testing strategy.
+**Status:** Task 2 completed within the documented initial problem-definition scope, following owner-authorized closure and final documentation verification. A-01 through A-05 are approved initial project conventions. A-06, physical parameters, latency and exceptional behavior remain open. Closure does not authorize Task 3. Task 2 was subsequently committed and published with owner approval. The current contract-status documentation update authorizes no staging, commit or push. This document does not define HLD, LLD, an allocation strategy, application code or a testing strategy.
 
 **Primary source:** the privately supplied `I2SE_Exe3.docx.pdf`, re-read on 2026-11-25. References below identify its pages and numbered tasks. This specification uses original wording and does not reproduce private lecture notes. See `../references/README.md` for source handling.
+
+**Class contract update (2026-11-29):** the owner reports lecturer approval of the shared JSON schema; class agreement is reached, with exact-version confirmation pending. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md). This adds an external data-contract constraint, not a change to the mathematical objective or A-01 through A-05. CSV/prose semantics, latency, physical details and exceptional recovery are not approved by implication. No HLD or schema implementation is started.
 
 Evidence labels:
 
@@ -302,12 +304,12 @@ The core objective and information restriction remain official requirements or t
 |---|---|---|
 | Q-01 | Ordinary requests are one-passenger, same-elevator trips with fixed normal-operation assignments under A-01/A-02. What explicit same-floor, invalid-input, priority, cancellation and exceptional recovery rules are needed? | These exceptions remain scoped as unresolved; detailed handling requires later approved work. Group/transfer extensions are outside the initial model. |
 | Q-02 | Which detailed validity rules establish $V$, and what responses are required for invalid, infeasible or temporarily unavailable requests? | A-03 fixes cohort independence and explicit non-completion reporting. Detailed validation, response and recovery behavior remain unresolved; no silent success or removal is allowed. |
-| Q-03 | Which telemetry and service commitments are observable, and how fresh/consistent are they? | Task 3 boundaries and Task 4 contracts; no schema chosen here. |
+| Q-03 | Which telemetry and service commitments are observable, and how fresh/consistent are they? | Task 3 boundaries and Task 4 contracts; the confirmed class schema constrains message structure, while visibility, update and freshness semantics remain open. |
 | Q-04 | A-05 fixes stable equal-time exposure. What release/communication/decision latency, clock units/origin and physical equal-time ordering should be modeled? | Latency remains explicitly unapproved and separate from A-02; detailed values and physical ordering can wait for later approved tasks. |
 | Q-05 | A-03/A-04 settle the total-duration metric and separate completion/exit boundaries. What boarding-start, door-opening and exit-duration parameters implement them? | Physical parameters remain open under A-06; the approved measurement boundary is not reopened by their absence. |
 | Q-06 | What capacity, floor/range, movement, acceleration, door and boarding parameters apply? | Task 6 class agreement and Task 8 implementation. |
 | Q-07 | Are faults/maintenance required, and how do pending passengers recover? | Relevant design review and implementation. |
-| Q-08 | Is the class-agreed simulation JSON available? | Task 6; no schema invented in Task 2. |
+| Q-08 | Class agreement is reached through lecturer approval reported on 2026-11-29. Which exact schema version and accompanying semantics were approved? | Confirm the authoritative artifact for later work; Task 6 remains pending. Preserve schema compatibility and A-01 through A-05; see CONTRACT_STATUS.md. |
 | Q-09 | Beyond A-03 explicit non-completion reporting and the complete-score domain in Section 5, are numerical penalties, fairness bounds or timeouts required? | Penalty models and thresholds remain open for clarification; none is invented, and no incomplete run is reported as a successful complete finite score. |
 | Q-10 | Are causal statistical forecasts allowed or expected? | Task 5, if a forecasting method is later proposed. |
 | Q-11 | Which output schema and PC/ESP state exchanges are expected? | Tasks 10-11, with deployment considered in Task 3. |
@@ -323,4 +325,4 @@ This is a problem specification. It contains no policy selection, prediction met
 
 All seven correction findings are addressed: evaluation versus policy selection (Section 5), fixed cohort/status distinctions (Section 5), initial state/service dependencies (Section 2), direct trips with stops (Section 3), metric versus physical capacity events (Sections 5-6), creation/release/decision/service and simultaneous events (Sections 3-4), and core versus unapproved assumptions (Sections 2 and 8-9). The 11 review scenarios are revalidated manually in Section 7.
 
-Task 2 is completed for its documented scope under the owner's closure authorization. A-01 through A-05 remain approved project conventions; A-06, latency and exceptional behavior remain open. Final documentation, conceptual-scenario and staging verification results are reported in the closure handoff. No simulator or allocation method exists to execute; these checks are not software-test results or the formal Task 9 testing strategy. Only the seven Task 2 documentation files may be staged. No commit, push or Task 3 work is authorized.
+Task 2 is completed for its documented scope under the owner's closure authorization. A-01 through A-05 remain approved project conventions; A-06, latency and exceptional behavior remain open. Final documentation, conceptual-scenario and staging verification results are reported in the closure handoff. No simulator or allocation method exists to execute; these checks are not software-test results or the formal Task 9 testing strategy. The current documentation-only update authorizes no staging, commit, push or Task 3 work.

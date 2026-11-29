@@ -8,6 +8,12 @@ The owner supplied the two-page `I2SE_Exe3.docx.pdf`, reviewed on 2026-11-25. It
 
 Only this README is intended for tracking in `references/`. Other reference material is ignored. Do not force-add the official PDF, raw transcripts or restricted course sources.
 
+## Lecturer-approved class JSON schema
+
+The owner reported lecturer approval of the shared JSON schema on 2026-11-29. The approved schema is the authoritative class-level data contract, subject to confirming the exact approved version and scope. The existing local candidate is `CONTRACT.md`, with the schema in Part B's first JSON block. It is not yet established that these are the exact approved bytes.
+
+Preserve the original unchanged and ignored. Publication permission is unconfirmed; do not force-add the reference, extract its schema/example into tracked files or copy course-group messages into public documentation. Approval of the schema does not automatically approve surrounding CSV conventions or explanatory prose. Record only original summaries and approval/version evidence in [CONTRACT_STATUS.md](../docs/CONTRACT_STATUS.md).
+
 ## Public project documentation
 
 `docs/ROADMAP.md` contains original English paraphrases of all 12 tasks in their official order. Its deliverables and completion criteria are project planning interpretations, not an official grading rubric. The public summaries do not replace the privately supplied handout.

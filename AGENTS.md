@@ -13,7 +13,7 @@ Design an end-to-end online smart-elevator allocation system. Page 1 defines the
 ## Source authority and evidence labels
 
 1. Official assignment PDF: primary requirements and ordered ToDo.
-2. Verified lecturer clarifications: record date and source; surface conflicts for review rather than silently overriding the PDF.
+2. Lecturer-approved class JSON schema and verified clarifications: the owner reported schema approval on 2026-11-29; exact artifact/version and approval scope still require confirmation. Treat the approved schema as the authoritative class-level data contract. Record source/date accurately and surface conflicts with the PDF or A-01 through A-05; do not infer approval of surrounding CSV/prose.
 3. Lecturer recommendations / transcript interpretations: auto-generated Zoom summaries may contain errors.
 4. Owner-approved project decisions and unapproved technical proposals: label their status separately.
 5. Open questions: record unspecified details without inventing requirements.
@@ -42,16 +42,16 @@ Never invent deadlines, grading criteria, mandated languages, sensor implementat
 
 ## Current authorization and status
 
-Task 1 is complete, including publication of `itavs/SmartElevator-Ex3` and verification that local/remote `main` matched initial commit `786d9b5c2f4c06e476a81fd6f11b6ff93a2fed98`. The owner authorized Task 2 documentation and necessary status updates. `docs/OPTIMIZATION_PROBLEM.md` records completed Task 2 within its documented problem-definition scope. The owner explicitly approved initial project conventions A-01 through A-05; these are separate from PDF requirements. A-06, physical parameters, latency and exceptional handling remain open. Tasks 3-12, HLD/LLD, allocation-method design, implementation, dependencies and hardware work remain unapproved. The owner authorized staging exactly the seven Task 2 documentation files after final verification. Do not commit or push. Stop at the staged Task 2 review gate; Task 3 remains unauthorized.
+Tasks 1 and 2 are complete within their documented scopes, including separately authorized commits and publication; the Task 2 formatting correction is commit `7da22fd`. The current authorization is documentation-only recording of the lecturer-approved shared JSON schema (owner report, 2026-11-29). Class agreement is reached, but the exact approved version and scope must be confirmed. Preserve A-01 through A-05 unchanged. A-06, latency and exceptional handling remain open within the approved schema constraints. Do not stage, commit, push, implement or begin HLD. Tasks 3-12 remain pending and require separate approval. Read `docs/CONTRACT_STATUS.md` for the approval boundary and reclassified questions.
 
-`docs/LECTURE_NOTES.md` must remain on disk but outside Git tracking. Official PDFs and local course references are excluded through `.gitignore`. Preserve private files and do not force-add ignored material.
+The original `references/CONTRACT.md` must remain local, unchanged and ignored; do not publish or copy its schema/example into tracked files without publication permission. `docs/LECTURE_NOTES.md` must remain on disk but outside Git tracking. Official PDFs and local course references are excluded through `.gitignore`. Preserve private files and do not force-add ignored material.
 
 ## Technical direction and proposal boundaries
 
 - Separating simulator and allocator through an explicit interface is a lecturer recommendation and an existing project direction, supporting required ESP deployment. The interface is not yet designed.
-- Building configuration, elevator capabilities/state, requests and metrics are concepts for later review, not approved class contracts.
-- JSON simulation parameters and class agreement are official Task 6 requirements; keys and values remain open.
-- Seeded scenarios, a simple baseline, alternative policies, CLI support, 2D graphics and speed controls are recommendations/proposals, not extra official obligations.
+- Internal classes for building configuration, elevator state, requests and metrics remain undesigned. Later design must respect the confirmed approved external JSON schema without treating its approval as completed HLD/LLD.
+- JSON simulation parameters and class agreement are official Task 6 requirements. Class agreement is reached through lecturer approval reported by the owner; exact approved schema identification is pending. Preserve its fields, types, enums and closed-object rules. Runtime values and unconfirmed semantics remain open; do not add incompatible fields.
+- A simple baseline, alternative policies, CLI support, 2D graphics and speed controls remain recommendations/proposals. Seed fields in the confirmed approved schema are binding; future-demand visibility and reproducibility semantics remain unresolved.
 - GUI design is open, but an allocation GUI is mandatory. BLE versus WiFi, board details, languages and frameworks remain undecided.
 - Capacity, travel, door and failure modeling details require clarification or approved assumptions at the appropriate task.
 
@@ -59,5 +59,5 @@ Task 1 is complete, including publication of `itavs/SmartElevator-Ex3` and verif
 
 1. Read all existing project documents, especially README, roadmap, requirements inventory, lecture notes, decisions, Task 2 specification and architecture sketch.
 2. Inspect existing files and Git state. Read the official PDF when available before analyzing its requirements.
-3. Report current authorization, source limitations and next task in Hebrew. Do not restart Task 1 after its verified handoff or infer approval beyond Task 2 documentation and its current review gate.
+3. Report current authorization, source limitations and next task in Hebrew. Do not restart completed Tasks 1-2 or infer permission to begin Task 3 from the contract documentation update.
 4. For each approved scope, report files changed, decisions/proposals, actual checks and results, remaining questions and the next approval gate. Mark untested claims explicitly.

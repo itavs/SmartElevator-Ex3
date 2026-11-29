@@ -12,7 +12,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Task 1 is complete: the public repository is [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3), and local/remote `main` were verified at initial commit `786d9b5c2f4c06e476a81fd6f11b6ff93a2fed98`. Task 2 is completed within its documented problem-definition scope; the owner authorized staging of its seven documentation files after final verification. There is no application implementation, algorithm, test suite or GUI. Tasks 3-12 remain pending and require separate approval. No Task 2 commit or push is authorized yet.
+Task 1 is complete: the public repository is [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3), and local/remote `main` were verified at initial commit `786d9b5c2f4c06e476a81fd6f11b6ff93a2fed98`. Task 2 is complete within its documented problem-definition scope and was committed and published with owner approval; its formatting correction is commit `7da22fd`. On 2026-11-29 the owner reported lecturer approval of the shared JSON schema: class agreement is reached, subject to confirming the exact approved version. Only documentation maintenance is currently authorized, with no staging, commit or push. There is no application implementation, algorithm, test suite or GUI. Tasks 3-12, including HLD, remain pending and require separate approval.
 
 ## Sources and evidence labels
 
@@ -33,6 +33,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/LECTURE_NOTES.md` - optional local-only lecture summaries, retained on the owner's machine and excluded from Git; unavailable in a public clone.
 - `docs/ARCHITECTURE_PLAN.md` - pre-existing, unapproved architecture sketch; not completed HLD or LLD.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
+- `docs/CONTRACT_STATUS.md` - lecturer-reported schema approval, exact-version confirmation, CSV/prose boundaries and reclassified compatibility questions.
 - `agent/FIRST_MESSAGE.md` - read-only onboarding for a new agent.
 - `references/README.md` - source location and reference-handling guidance.
 
@@ -47,8 +48,8 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 
 ## Current review gate
 
-Task 2 is completed within its documented scope, preserving approved project conventions A-01 through A-05 separately from PDF requirements. A-06, physical parameters, latency and exceptional handling remain open. The seven Task 2 documents are authorized for staging review; wait for explicit commit approval. Task 3 HLD has not started and requires separate approval.
+Task 2 is completed within its documented scope, preserving approved project conventions A-01 through A-05 separately from PDF requirements. A-06, physical parameters, latency and exceptional handling remain open. The approved class JSON schema constrains later work, subject to version confirmation; accompanying CSV/prose is not automatically approved. The current documentation update authorizes no staging, commit, push or schema changes. Task 3 HLD has not started and requires separate approval.
 
 ## Public repository contents
 
-The Task 1 public commit contains nine documentation/configuration files. The Task 2 documentation remains local and uncommitted pending approval of its staged changes. The local inventory also includes `docs/LECTURE_NOTES.md`, which remains ignored. The assignment PDF, raw transcripts, course reference files, personal filesystem paths and credentials are excluded. Public task descriptions are original paraphrases rather than copied handout text.
+The published history includes Task 1 and Task 2 documentation and the mathematical-formatting correction. This contract-status documentation update remains local and uncommitted. `docs/LECTURE_NOTES.md` and the unchanged original `references/CONTRACT.md` remain ignored; publication permission for the class contract has not been confirmed. The assignment PDF, raw transcripts, course reference files, personal filesystem paths and credentials are excluded. Public task descriptions are original paraphrases rather than copied handout text.
