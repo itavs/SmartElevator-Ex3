@@ -1,5 +1,7 @@
 # Shared Class Contract - Final Authority and Compatibility Status
 
+**Task 10 subsequent owner decision:** [OUTPUT_CSV.md](OUTPUT_CSV.md) defines the approved project eligibility/rejection policy. Export succeeds only for completely representable successful runs; failed pickups, retries, cancellation/incomplete service and unsupported stop coverage fail explicitly without a CSV. C-02/C-03 are handled within that restricted scope, not made universally representable or declared new lecturer requirements. The historical analysis below remains the rationale; its earlier demand for clarification is superseded for this authorized implementation. The final source/schema is unchanged. Tasks 11/12 have not started.
+
 ## 1. Authority and exact local version
 
 The owner previously reported lecturer approval of the shared JSON schema on 2026-11-29 and has now explicitly confirmed that the exact supplied `references/CONTRACT.md` is the FINAL, AUTHORITATIVE class contract for SmartElevator-Ex3. This record relies on that owner confirmation; it does not invent the lecturer's original message date or a new revision identifier. No further version confirmation is required.

@@ -1,5 +1,7 @@
 # Task 4 - Approved Low-Level Design
 
+**Task 10 follow-up:** The approved [complete-run export policy](OUTPUT_CSV.md) now implements truthful CSV for eligible runs and explicit rejection otherwise. C-02/C-03 remain format limitations for failures/incomplete service; they no longer block the owner-authorized restricted export implementation. Historical stage/status statements below describe their original review; architecture/model decisions remain unchanged.
+
 ## 1. Status, scope and authority
 
 **Status: owner-approved; Task 4 is complete at the design/documentation level.** Class responsibilities, conceptual public method contracts, ownership, module boundaries, technology direction and the reviewed flows are approved. Exact type definitions, concrete error codes, compilable headers and the implementation dependencies in Section 15 remain open. No implementation is supplied. Task 5 has not started.

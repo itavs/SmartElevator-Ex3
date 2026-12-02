@@ -1,5 +1,7 @@
 # Task 3 - High-Level Design
 
+**Task 10 follow-up:** The approved [complete-run export policy](OUTPUT_CSV.md) now implements truthful CSV for eligible runs and explicit rejection otherwise. C-02/C-03 remain format limitations for failures/incomplete service; they no longer block the owner-authorized restricted export implementation. Historical stage/status statements below describe their original review; architecture/model decisions remain unchanged.
+
 ## 1. Draft status and authority
 
 **Status:** Task 3 architecturally completed with owner approval of H-01/H-02/H-03, major logical component boundaries and logical-trip/Request-attempt conventions. The reviewed draft was published; final-contract alignment and closure documentation remain local and uncommitted. C-02/C-03 remain unresolved Task 10 output-compatibility dependencies.

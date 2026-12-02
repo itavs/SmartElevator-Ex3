@@ -1,12 +1,16 @@
 #include "smartelevator/config.hpp"
 #include "smartelevator/generator.hpp"
 #include "smartelevator/run_coordinator.hpp"
+#include "smartelevator/output_csv.hpp"
 #include <iomanip>
 #include <iostream>
 #include <locale>
 using namespace smartelevator;
 int main(int argc,char** argv){
-    if(argc!=6){std::cerr<<"Usage: simulate CONFIG.json COUNT HORIZON_SECONDS PASSENGER_KG etd|nearest|both\n";return 2;}
+    if(argc!=6&&argc!=8){std::cerr<<"Usage: simulate CONFIG.json COUNT HORIZON_SECONDS PASSENGER_KG etd|nearest|both [--output OUTPUT.csv]\n";return 2;}
+    if(argc==8&&(std::string(argv[6])!="--output"||std::string(argv[5])=="both")){
+        std::cerr<<"Export requires --output PATH and one policy (etd or nearest), not both\n";return 2;
+    }
     auto config=loadConfig(argv[1]);auto count=parseRequestCount(argv[2]);auto horizon=parseHorizonMilliseconds(argv[3]);
     auto fail=[](const auto& result){if(auto* error=std::get_if<Error>(&result)){std::cerr<<error->message<<'\n';return true;}return false;};
     if(fail(config)||fail(count)||fail(horizon))return 2;
@@ -23,6 +27,10 @@ int main(int argc,char** argv){
         std::cout<<(policy==AllocationPolicy::estimated_destination?"ETD":"nearest-source")<<": originals="<<result.evaluation.originals<<" completed="<<result.evaluation.completed<<" physical_exits="<<exits<<" stops="<<stops<<" failed_pickups="<<failed<<" virtual_end_s="<<result.finished_s;
         if(result.evaluation.total_s)std::cout<<" total_call_to_destination_s="<<*result.evaluation.total_s;else {std::cout<<" INCOMPLETE partial_sum_s="<<result.evaluation.partial_sum_s;exit_code=1;}
         std::cout<<"\n"<<result.reason<<"\n";if(result.outcome!=RunOutcome::completed)exit_code=1;
+        if(argc==8){
+            try {auto exported=publishOutputCsv(std::filesystem::u8path(argv[7]),result);if(fail(exported))return 2;std::cout<<"Exported "<<std::get<std::size_t>(exported)<<" bytes\n";}
+            catch(const std::exception& e){std::cerr<<"CSV export failed: "<<e.what()<<'\n';return 2;}
+        }
     }
     return exit_code;
 }

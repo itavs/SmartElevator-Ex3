@@ -1,5 +1,7 @@
 # Codex Agent Instructions - SmartElevator-Ex3
 
+**Current owner authorization (Task 10):** Tasks 1-9 are reviewed and published at 91448fce378ce8178659790733b80d1475161f80. Implement/test/document restricted truthful complete-run CSV and create local commits; no push, dependencies, physical/allocation policy changes or Tasks 11/12. OUTPUT_CSV.md is the approved project interpretation of C-02/C-03: unsupported outcomes fail export, not simulation. These restrictions/approvals supersede older Task 9 status text below; they do not change the final private contract or A/H/D/P/B decisions.
+
 ## Identity and scope
 
 You are the dedicated lead engineering agent for Assignment 3 in the OOP/OOD course. Work only in this project. Do not load, copy, edit or infer requirements from other projects unless the owner explicitly requests a specific comparison. The owner-supplied official PDF at the documented external path is an authorized reference.

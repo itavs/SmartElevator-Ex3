@@ -1,5 +1,7 @@
 # SmartElevator-Ex3
 
+**Current gate:** Task 10 local implementation/review only; no push or Tasks 11/12. [OUTPUT_CSV.md](docs/OUTPUT_CSV.md) supersedes earlier Task 9 permission/publication wording below. `simulate ... etd --output PATH` or `nearest --output PATH` exports one eligible run, refuses existing files and returns an explicit error for nonrepresentable runs. No failure events or columns were added.
+
 Assignment 3 - Introduction to Software Engineering (OOP/OOD)
 
 ## Goal and official deliverables
@@ -12,7 +14,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including the Qt GUI and focused trace-portability correction. Task 9 testing strategy, assertion-based inventory and host verification are locally complete, pending independent owner review and separate publication approval. Tasks 10-12 have not started. The final local contract remains authoritative and original sources stay private.
+Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including the Qt GUI and focused trace-portability correction. Task 9 is reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 complete-run CSV export is locally implemented/verified under the approved eligibility/rejection policy, pending independent review and separate publication approval. Tasks 11/12 have not started. The final local contract remains authoritative and original sources stay private.
 
 ## Sources and evidence labels
 
@@ -39,6 +41,8 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/REQUEST_GENERATOR.md` - Task 7 implementation, deterministic protocol and executed verification.
 - `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A/8B/8C implementation and verification evidence, approved policies and remaining limitations.
 - `docs/GUI_USER_GUIDE.md` - verified Qt kit, build/launch instructions, controls, comparison, deployment checks and limitations.
+- `docs/OUTPUT_CSV.md` - Task 10 export conditions, deterministic output, explicit rejection and safe publication.
+- `docs/TASK10_VERIFICATION.md` - Task 10 focused tests and current regression evidence.
 - `docs/TEST_STRATEGY.md` - Task 9 requirements traceability, scenario oracles, regression gates and planned/blocked output/hardware checks.
 - `docs/TEST_EXECUTION_REPORT.md` - complete 16-entry CTest/assertion inventory and actual Task 9 verification evidence.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
@@ -65,7 +69,7 @@ Approved project recovery conventions distinguish one logical passenger trip fro
 
 Public repository: [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3).
 
-Published history includes Tasks 1-8, the Task 5 mathematical-rendering repair and Task 8C trace-portability follow-up. Task 9 documentation remains local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
+Published history includes Tasks 1-8, the Task 5 mathematical-rendering repair and Task 8C trace-portability follow-up. Task 9 is published; Task 10 export changes remain local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
 
 ## Headless build and run (Tasks 7, 8A and 8B)
 

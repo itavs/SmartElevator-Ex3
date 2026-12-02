@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 9 testing strategy, assertion-based coverage/traceability analysis, existing-test execution, documentation consistency and local documentation commits. No push, production/test source changes, Task 10 implementation, hardware or Task 12 final report. The final class contract, A-01 through A-05, HLD/LLD, D-01 through D-05 and B-01 through B-05 remain unchanged.
+**Current authorization (2026-12-02):** Task 10 restricted complete-run CSV export, focused tests, regression, documentation and local commits under [OUTPUT_CSV.md](OUTPUT_CSV.md). No push, hardware or Task 12 work; physical/allocation behavior and the external contract remain unchanged. The final class contract, A-01 through A-05, HLD/LLD, D-01 through D-05 and B-01 through B-05 remain unchanged.
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is locally complete for its strategy/inventory/evidence scope, pending independent owner review and separate publication approval. Official Tasks 10-12 have not started.
+**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is complete, reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 is locally implemented and verified for the owner-approved complete-run export/rejection scope, pending independent review/publication. Tasks 11/12 have not started.
 
 ## Reading the task entries
 
@@ -125,7 +125,7 @@ Document how the system will be tested.
 
 **Completion criteria (proposed project gate):** The owner has reviewed coverage, test inputs, expected outcomes and the evidence/reporting approach. The PDF specifies no particular framework or coverage threshold.
 
-**Status:** Locally complete for strategy, actual test inventory, requirement/scenario traceability and verification evidence; owner independent review and separate publication approval remain pending. See [TEST_STRATEGY.md](TEST_STRATEGY.md) and [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md). Fresh host builds passed 15/15 headless and 16/16 GUI-enabled entries. No numerical code-coverage percentage is claimed. C-02/C-03 remain BLOCKED output dependencies; hardware/final-result checks are planned only. No Task 10-12 execution is authorized.
+**Status:** Complete, independently reviewed and published at `91448fce378ce8178659790733b80d1475161f80` for strategy, actual test inventory, traceability and evidence. The original session is historical; Task 10 follow-up evidence is separate. See [TEST_STRATEGY.md](TEST_STRATEGY.md) and [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md). Fresh host builds passed 15/15 headless and 16/16 GUI-enabled entries. No numerical code-coverage percentage is claimed. C-02/C-03 were BLOCKED at Task 9 closure; the later owner-approved eligibility/rejection policy is in [OUTPUT_CSV.md](OUTPUT_CSV.md). Hardware/final-result checks remain planned only.
 
 ## Task 10 - Simulator output format
 
@@ -135,9 +135,9 @@ Extend the request-list output structure with allocation information, and emit a
 
 **Deliverables:** Simulator output using the request-list format with allocation information, plus a line for every stop including the elevator ID.
 
-**Completion criteria (proposed project gate):** Check allocation information and every actual stop with elevator ID. Resolve C-02/C-03: truthful every-stop, failed-attempt and incomplete-trip representation under the unchanged contract. Task 10 cannot be completed while these remain unresolved; internal evidence alone is insufficient. No extra events, columns or alternative output file.
+**Completion criteria (proposed project gate):** Check allocation information and every actual stop with elevator ID. Apply the owner-approved restricted export gate: certify full truthful every-stop/three-row coverage for eligible successful runs; reject nonrepresentable failures/incomplete service explicitly. This handles C-02/C-03 within project scope without claiming general failure representation; internal evidence alone is insufficient. No extra events, columns or alternative output file.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** Locally implemented and verified under the approved project interpretation; independent review/publication pending. See [OUTPUT_CSV.md](OUTPUT_CSV.md) and [TASK10_VERIFICATION.md](TASK10_VERIFICATION.md). Unsupported outcomes are explicitly rejected, not represented as success. Tasks 11/12 have not started.
 
 ## Task 11 - ESP32 implementation and BLE/WiFi integration
 
