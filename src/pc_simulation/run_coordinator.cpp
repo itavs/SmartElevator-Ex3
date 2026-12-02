@@ -184,6 +184,24 @@ Result<void> RunSession::cancel(){
 }
 const RunResult* RunSession::finalResult() const {return state_->stopped&&!state_->consumed?&state_->result:nullptr;}
 Result<RunResult> RunSession::takeResult(){if(!state_->stopped||state_->consumed)return Error{ErrorCode::not_ready,"Final result is unavailable"};state_->consumed=true;return std::move(state_->result);}
+Result<GuiSnapshot> RunSession::snapshot() const {
+    if(state_->consumed)return Error{ErrorCode::not_ready,"Result was already transferred"};
+    try {
+        const auto& s=*state_;const auto& floors=s.config.building.floors;
+        GuiSnapshot view{};view.sequence=s.sequence;view.virtual_time_s=s.engine.now();view.next_boundary_s=nextActionTime();view.paused=s.paused;view.terminal=s.stopped;
+        view.status=s.stopped?(s.result.outcome==RunOutcome::completed?"Completed":s.result.outcome==RunOutcome::cancelled?"Cancelled":s.result.outcome==RunOutcome::failed?"Failed":"Incomplete"):(s.paused?"Paused":"Running");
+        view.reason=s.stopped?s.result.reason:"";view.building_name=s.config.building.name;view.min_floor=floors.at(0);view.max_floor=floors.at(floors.size()-1);
+        const auto labels=std::min<std::uint64_t>(32,floors.size());for(std::uint64_t n=0;n<labels;++n)view.floor_labels.push_back(floors.at(labels==1?0:n*(floors.size()-1)/(labels-1)));
+        for(const auto& e:s.config.building.elevators){auto display=s.engine.display(e.id);SIM_CHECK(display);view.elevators.push_back(std::get<ElevatorDisplay>(std::move(display)));}
+        auto evaluation=Evaluator::evaluate(s.result.registry,s.result.journal,s.engine.now(),s.evidence_intact);SIM_CHECK(evaluation);view.evaluation=std::get<Evaluation>(evaluation);
+        view.released_originals=s.source.releasedCount();view.attempts=s.result.registry.attempts().size();view.failed_attempts=0;view.pending_retries=0;view.actual_stops=0;
+        for(const auto& pair:s.result.registry.attempts())view.failed_attempts+=pair.second.stage==AttemptStage::failed;
+        for(const auto& retry:s.pending)view.pending_retries+=retry.has_value();
+        const auto& records=s.result.journal.records();for(const auto& e:records)view.actual_stops+=e.kind==EventKind::actual_stop;
+        const auto start=records.size()>64?records.size()-64:0;view.recent_events.assign(records.begin()+static_cast<std::ptrdiff_t>(start),records.end());
+        return view;
+    }catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"Presentation snapshot allocation failed"};}
+}
 Result<RunResult> RunCoordinator::run(const SimulationConfig& c,const std::vector<Request>& r,const RunSettings& s,AllocationPolicy policy){
     auto prepared=RunSession::prepare(c,r,s,policy);SIM_CHECK(prepared);auto session=std::move(std::get<std::unique_ptr<RunSession>>(prepared));session->resume();
     while(!session->terminal())SIM_CHECK(session->advance());

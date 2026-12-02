@@ -79,8 +79,7 @@ Result<void> TripRegistry::apply(const RecordedEvent& e) {
 Result<Evaluation> Evaluator::evaluate(const TripRegistry& registry,const EventJournal& journal,double cutoff,bool intact) {
     if(!std::isfinite(cutoff)||cutoff<0)return Error{ErrorCode::invalid_input,"Invalid evaluation cutoff"};
     const auto& trips=registry.trips();std::vector<std::optional<double>> completion(trips.size());std::vector<bool> infeasible(trips.size(),false);
-    auto observed=journal.observedThrough(cutoff);if(auto* error=std::get_if<Error>(&observed))return *error;
-    for(const auto& e:std::get<std::vector<RecordedEvent>>(observed))if(e.trip){
+    for(const auto& e:journal.records())if(e.observed_s<=cutoff&&e.occurred_s<=cutoff&&e.trip){
         if(*e.trip>=trips.size())return Error{ErrorCode::conflict,"Evidence references unknown cohort member"};
         if(e.kind==EventKind::destination_complete){if(completion[*e.trip])return Error{ErrorCode::conflict,"Duplicate original completion"};completion[*e.trip]=e.occurred_s;}
         if(e.kind==EventKind::infeasible_trip)infeasible[*e.trip]=true;

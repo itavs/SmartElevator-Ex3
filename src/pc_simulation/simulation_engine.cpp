@@ -95,18 +95,44 @@ Result<PhysicalView> SimulationEngine::physical(const std::string& id) const {
     auto i=index(id);if(!i)return Error{ErrorCode::invalid_input,"Unknown physical elevator"};const auto& c=cars_[*i];
     return PhysicalView{position(*i),c.phase,c.onboard.size(),c.load,c.phase==PhysicalPhase::entering};
 }
-Result<ElevatorState> SimulationEngine::observe(const std::string& id) const {
-    auto i=index(id);if(!i)return Error{ErrorCode::invalid_input,"Unknown physical elevator"};const auto& c=cars_[*i];
+Floor SimulationEngine::reportedFloor(std::size_t i) const {
+    const auto& c=cars_[i];
     Floor floor=c.rest_floor;
     if(c.phase==PhysicalPhase::moving){
-        const double p=position(*i);const bool up=target(c.work.front())>=c.leg_from;const auto& f=config_.building.floors;
+        const double p=position(i);const bool up=target(c.work.front())>=c.leg_from;const auto& f=config_.building.floors;
         if(f.range)floor=static_cast<Floor>(up?std::floor(p):std::ceil(p));
         else if(up){auto j=std::upper_bound(f.values.begin(),f.values.end(),p);floor=*(j-1);}
         else {auto j=std::lower_bound(f.values.begin(),f.values.end(),p);floor=*j;}
     }
+    return floor;
+}
+Result<ElevatorState> SimulationEngine::observe(const std::string& id) const {
+    auto i=index(id);if(!i)return Error{ErrorCode::invalid_input,"Unknown physical elevator"};const auto& c=cars_[*i];
+    const Floor floor=reportedFloor(*i);
     ElevatorState result{id,now_,floor,{},static_cast<std::uint64_t>(c.onboard.size()),c.load};
     for(const auto& v:c.work)result.queue.push_back(target(v));
     return result;
+}
+Result<ElevatorDisplay> SimulationEngine::display(const std::string& id,std::size_t limit) const {
+    auto i=index(id);if(!i)return Error{ErrorCode::invalid_input,"Unknown display elevator"};const auto& c=cars_[*i];const auto& spec=config_.building.elevators[*i];
+    ElevatorDisplay view{id,std::get<PhysicalView>(physical(id)),reportedFloor(*i),{},c.work.size(),spec.max_persons,spec.max_weight_kg,std::nullopt,"",0,0};
+    for(std::size_t n=0;n<std::min(limit,c.work.size());++n)view.stop_preview.push_back(target(c.work[n]));
+    if(c.phase==PhysicalPhase::moving)view.motion=MotionSegment{static_cast<double>(c.leg_from),static_cast<double>(target(c.work.front())),c.leg_start,c.leg_duration,spec.acceleration_floors_per_s2,c.accel_time,c.cruise_time,c.peak_speed};
+    if(spec.floors.range)view.service_floors=std::to_string(spec.floors.min)+".."+std::to_string(spec.floors.max);
+    else {for(std::size_t n=0;n<std::min<std::size_t>(8,spec.floors.values.size());++n){if(n)view.service_floors+=", ";view.service_floors+=std::to_string(spec.floors.values[n]);}if(spec.floors.values.size()>8)view.service_floors+=" ...";}
+    view.phase_end_s=c.due;
+    if(c.phase==PhysicalPhase::opening)view.phase_start_s=c.due-spec.door_open_s;
+    else if(c.phase==PhysicalPhase::closing)view.phase_start_s=c.due-spec.door_close_s;
+    else view.phase_start_s=now_;
+    return view;
+}
+double presentationPosition(const ElevatorDisplay& car,double time){
+    if(!car.motion||!std::isfinite(time))return car.physical.position;
+    const auto& m=*car.motion;const double t=std::max(0.0,std::min(m.duration_s,time-m.start_s)),d=std::abs(m.to-m.from);double travelled;
+    if(t<=m.accel_time)travelled=0.5*m.acceleration*t*t;
+    else if(t<=m.accel_time+m.cruise_time)travelled=0.5*m.acceleration*m.accel_time*m.accel_time+m.peak_speed*(t-m.accel_time);
+    else {const double left=m.duration_s-t;travelled=d-0.5*m.acceleration*left*left;}
+    return m.from+(m.to>=m.from?1:-1)*std::max(0.0,std::min(d,travelled));
 }
 bool SimulationEngine::canBoard(const std::string& id,double weight) const {
     auto i=index(id);if(!i||!std::isfinite(weight)||weight<=0)return false;const auto& c=cars_[*i];const auto& e=config_.building.elevators[*i];

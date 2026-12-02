@@ -3,6 +3,7 @@
 #include "local_allocation.hpp"
 #include "scenario_source.hpp"
 #include "simulation_engine.hpp"
+#include "gui_snapshot.hpp"
 #include <memory>
 
 namespace smartelevator {
@@ -40,6 +41,7 @@ public:
     double now() const;
     std::uint64_t sequence() const;
     std::optional<double> nextActionTime() const;
+    Result<GuiSnapshot> snapshot() const;
     const RunResult* finalResult() const;
     Result<RunResult> takeResult();
 private:
