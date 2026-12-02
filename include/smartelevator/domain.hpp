@@ -7,9 +7,11 @@
 #include <vector>
 
 namespace smartelevator {
-enum class ErrorCode { invalid_input, unsupported_domain, resource_limit, infeasible, io };
+enum class ErrorCode { invalid_input, unsupported_domain, resource_limit, infeasible, io, not_ready, conflict, session_fault, numeric };
 struct Error { ErrorCode code; std::string message; };
-template<class T> using Result = std::variant<T, Error>;
+template<class T> struct ResultStorage { using type = std::variant<T, Error>; };
+template<> struct ResultStorage<void> { using type = std::variant<std::monostate, Error>; };
+template<class T> using Result = typename ResultStorage<T>::type;
 using Floor = std::int64_t;
 struct Floors {
     bool range = false;
