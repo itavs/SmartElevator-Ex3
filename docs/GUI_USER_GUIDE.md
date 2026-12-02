@@ -4,7 +4,7 @@
 
 The Windows application implements the approved Qt 6 Widgets/QGraphicsView direction. The PC engine owns physical state/time; the PC scheduler owns executable stops; the portable allocator chooses a car. GUI objects render owned snapshots and send control intentions only. It is live incremental execution, not a precomputed replay. [Task 8 evidence](TASK8_IMPLEMENTATION_PLAN.md) records the checks and remaining limits; [HLD](HLD.md), [LLD](LLD.md), [Task 5](ALLOCATION_METHOD.md) and the final local contract retain their authority.
 
-Task 8 is implementation/verification complete locally, pending owner source review and separate publication approval. Task 9 has not started. C-02/C-03 remain unresolved [Task 10 dependencies](CONTRACT_STATUS.md); the activity display and internal journal do not fulfill the external output requirement.
+Task 8 is complete, independently reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 subsequently received separate authorization; see [TEST_STRATEGY.md](TEST_STRATEGY.md) and the current [test execution report](TEST_EXECUTION_REPORT.md). C-02/C-03 remain unresolved [Task 10 dependencies](CONTRACT_STATUS.md); the activity display and internal journal do not fulfill the external output requirement.
 
 ## Verified Windows kit and provenance
 
@@ -137,4 +137,4 @@ windeployqt reported absent translation catalog metadata (English UI; translatio
 - No Task 8C ASan/UBSan run is claimed: the existing MinGW kit lacks the required sanitizer runtimes. No additional diagnostic toolchain was installed.
 - Actual Windows verification used the local screen/kit. Alternative compilers, high-DPI/multiple-monitor layouts, clean-machine deployment and redistribution packaging remain unverified.
 - Append-only scheduling intentionally limits ride sharing; no physical or allocation policy was changed to improve the visual comparison.
-- C-02/C-03 remain unresolved Task 10 dependencies. No output.csv writer, external STOP event, new column, alternate output file, ESP32 firmware or wireless transport was introduced. Task 9 has not started.
+- C-02/C-03 remain unresolved Task 10 dependencies. No output.csv writer, external STOP event, new column, alternate output file, ESP32 firmware or wireless transport was introduced. Task 9 strategy work is recorded separately; Tasks 10-12 have not started.

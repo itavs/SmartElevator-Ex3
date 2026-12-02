@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-Task 8 is **COMPLETE at the local implementation/verification gate**, with owner source review and separate publication approval pending. Internal milestones 8A/8B are published; the 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Task 8C implements and verifies a live Qt GUI, incremental execution and fair two-policy comparison. Official Tasks 9-12 have NOT STARTED. The owner approved B-01 through B-05 for 8B, then authorized 8C implementation, compatible targeted Qt setup, ordinary corrections, verification and local commits. Push is not authorized.
+Task 8 is **COMPLETE, independently reviewed and published** at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including Task 8C GUI/incremental integration and the focused trace-portability correction. The historical 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Approved policies and the verification record below are unchanged. Task 9 subsequently received separate documentation/verification/local-commit authorization; see [TEST_STRATEGY.md](TEST_STRATEGY.md). Its publication remains a separate gate. Tasks 10-12 have not started.
 
 Authority: official PDF page 2 Task 8, the final private class contract, [HLD](HLD.md), [LLD](LLD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [Task 5](ALLOCATION_METHOD.md), [Task 6](SIMULATION_PARAMETERS.md), [Task 7](REQUEST_GENERATOR.md), [decisions](DECISIONS.md), [contract status](CONTRACT_STATUS.md) and the owner's Task 8B/8C instructions. H-01 through H-04, Architecture A, A-01 through A-05, D-01 through D-05 and P-01 through P-08 are unchanged. B policies are approved project conventions, not extra lecturer requirements or new contract fields. Original sources remain private. Historical status text in older specifications does not override subsequent owner approvals.
 
@@ -108,7 +108,7 @@ The implemented GUI retains Qt 6 Widgets/QGraphicsView. Widgets/graphics stay on
 
 ## Review gates and downstream evidence
 
-Task 8B passed independent owner review and was published. Task 8C is implemented and verified locally, ready for owner source review and separate push approval. Full configuration/readiness, one-in-flight P-02 queue completeness, original-clock retry tracking and plan failure handling remain exercised with actual engine events. GUI verification now includes actual Windows interaction as well as offscreen Qt Test; it does not verify firmware or remote latency.
+Tasks 8B/8C passed independent owner review and were published, with the final Task 8 commit identified above. Full configuration/readiness, one-in-flight P-02 queue completeness, original-clock retry tracking and plan failure handling remain exercised with actual engine events. GUI evidence includes actual Windows interaction as well as offscreen Qt Test; it does not verify firmware or remote latency. Current Task 9 evidence is recorded separately in [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md).
 
 **C-02 and C-03 remain unresolved Task 10 output-compatibility dependencies.** The internal journal retains actual stops, failed pickups, boarding, destination completion, physical exit and unfinished-run evidence. This alone does not fulfill Task 10. No STOP event, extra CSV columns, fabricated success rows or alternative output file is introduced. No output.csv writer is implemented.
 
@@ -258,7 +258,7 @@ The final self-review checked authority separation, deterministic traces, causal
 
 GUI admission is explicitly limited to 5,000 originals and 64 cars; weight input is 0.01-1,000,000 kg with two decimal places. Existing physical numeric/evidence limits still apply. Floor graphics are a bounded overview, not one widget per floor; very large ranges compress nearby floors and long stop/service descriptions are abbreviated. Pan/zoom and tooltips help, but this is not an individual-floor explorer for million-floor scenarios. Snapshot/evaluation construction scans retained evidence and is not a constant-time/real-time guarantee. Logical record budgets do not prove a heap ceiling; exhausted-heap injection, soak/FPS measurements, alternative kits, high-DPI/multiple-monitor configurations and clean-machine redistribution remain unverified.
 
-Official Task 8's local implementation gate is satisfied: actual building/elevator simulation, timestamped requests, original-clock evaluation and a working graphical allocation demonstration. Owner review and push approval remain separate. **Task 9 has not started; C-02/C-03 remain unresolved Task 10 dependencies; no ESP32, BLE/WiFi or output.csv implementation was added.**
+Official Task 8 is complete and published: actual building/elevator simulation, timestamped requests, original-clock evaluation and a working graphical allocation demonstration were reviewed. Task 9 is documented separately under its later authorization. **C-02/C-03 remain unresolved Task 10 dependencies; no ESP32, BLE/WiFi or output.csv implementation was added.**
 
 ## Independent-review follow-up: trace portability and x87 diagnostic
 

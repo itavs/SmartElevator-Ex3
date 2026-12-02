@@ -12,7 +12,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-7 and milestones 8A/8B are complete and published; the published 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Task 8C adds a live Qt 6 desktop GUI, incremental execution and equivalent two-policy evaluation. Official Task 8 is implementation/verification complete locally, with owner review and separate publication approval pending. Task 9, output.csv implementation and hardware integration have not started. The final local contract remains authoritative and original sources stay private.
+Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including the Qt GUI and focused trace-portability correction. Task 9 testing strategy, assertion-based inventory and host verification are locally complete, pending independent owner review and separate publication approval. Tasks 10-12 have not started. The final local contract remains authoritative and original sources stay private.
 
 ## Sources and evidence labels
 
@@ -39,6 +39,8 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/REQUEST_GENERATOR.md` - Task 7 implementation, deterministic protocol and executed verification.
 - `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A/8B/8C implementation and verification evidence, approved policies and remaining limitations.
 - `docs/GUI_USER_GUIDE.md` - verified Qt kit, build/launch instructions, controls, comparison, deployment checks and limitations.
+- `docs/TEST_STRATEGY.md` - Task 9 requirements traceability, scenario oracles, regression gates and planned/blocked output/hardware checks.
+- `docs/TEST_EXECUTION_REPORT.md` - complete 16-entry CTest/assertion inventory and actual Task 9 verification evidence.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
 - `docs/CONTRACT_STATUS.md` - final authority, binding behavior, approved conventions and open Task 10 dependencies.
 - `agent/FIRST_MESSAGE.md` - read-only onboarding for a new agent.
@@ -51,11 +53,11 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - Follow official Tasks 1-12 in order. Obtain owner approval before starting each task.
 - Use a top-down approach: problem definition, HLD, LLD and allocation design precede implementation.
 - Git initialization, external repository creation, commits, pushes, dependency installation and hardware connection require explicit authorization for the action.
-- Repository visibility is public by owner decision. C++17, CMake, Qt 6 Widgets/QGraphicsView and ESP-IDF are approved directions; Task 7 implements only PC preparation. Exact deployment/toolchain choices and BLE versus WiFi remain later work.
+- Repository visibility is public by owner decision. C++17/CMake and the matching Windows Qt 6 Widgets/QGraphicsView kit are implemented and verified for host work. ESP-IDF remains the approved future direction; exact embedded deployment/toolchain choices and BLE versus WiFi remain later work.
 
 ## Current review gate
 
-Task 8A/8B are published. Task 8C has been implemented and verified locally, including an actual Windows GUI demonstration; see [TASK8_IMPLEMENTATION_PLAN.md](docs/TASK8_IMPLEMENTATION_PLAN.md) and [GUI_USER_GUIDE.md](docs/GUI_USER_GUIDE.md). The owner approved implementation, verification and local commits; push still needs separate approval. B-01 through B-05 are unchanged; the older 1 ms delay/periodic retry/100-attempt proposals were not adopted. Routine verification does not begin Task 9.
+Task 8C passed independent source/test/visual review and was published with separate authorization. Task 9 is now separately authorized and locally complete; review [TEST_STRATEGY.md](docs/TEST_STRATEGY.md) and [TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md). Documentation/local commits are authorized; push and Tasks 10-12 are not. B-01 through B-05 are unchanged; the older 1 ms delay/periodic retry/100-attempt proposals were not adopted.
 
 Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 
@@ -63,7 +65,7 @@ Approved project recovery conventions distinguish one logical passenger trip fro
 
 Public repository: [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3).
 
-Published history includes Tasks 1-7, the Task 5 mathematical-rendering repair and Task 8A/8B. Task 8C changes remain local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
+Published history includes Tasks 1-8, the Task 5 mathematical-rendering repair and Task 8C trace-portability follow-up. Task 9 documentation remains local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
 
 ## Headless build and run (Tasks 7, 8A and 8B)
 

@@ -2,6 +2,8 @@
 
 ## Status and purpose
 
+**Current execution status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 strategy/inventory/evidence is locally complete pending review/publication; see [TEST_STRATEGY.md](TEST_STRATEGY.md). The earlier execution-status/proposal paragraphs below are a historical Task 3 source-alignment snapshot, not current permissions or a reversal of later approvals. O-01 through O-13 remain the source identifiers; Tasks 10-12 have not started. C-02/C-03 remain unresolved.
+
 This remains a source-alignment inventory, not an approved SRS. Tasks 1/2 are complete within scope; Task 3 has architectural completion approval in HLD.md. A-01 through A-05 and the objective are unchanged, supplemented by approved exceptional retry. Final alignment/closure updates are local and uncommitted; Tasks 4-12 remain pending. No class/interface, parameter or implementation design is performed here.
 
 Primary source: `I2SE_Exe3.docx.pdf`, supplied and reviewed on 2026-11-25; private source handling is described in `references/README.md`. Original English task summaries in official sequence are in `docs/ROADMAP.md`. No course source is reproduced here.
