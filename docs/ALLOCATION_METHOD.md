@@ -28,9 +28,9 @@ No allocation algorithm is implemented, no concrete PC scheduling policy is sele
 
 For a completed fixed original logical-passenger cohort `V`, the unchanged Task 2 objective is:
 
-$$
+```math
 J_V=\sum_{i\in V}(c_i-t_i).
-$$
+```
 
 Here `t_i` is the original passenger call time and `c_i` is observed destination completion: the elevator is stopped and doors permit alighting under A-04. Physical exit and release of capacity occur separately. Incomplete or infeasible trips cannot be silently omitted to produce a complete finite score. Predictions in this document are not measured completions.
 
@@ -55,11 +55,11 @@ Evaluate nominal destination-completion time using the reported queue and known 
 
 For a Request `r` with creation time `t_r` and candidate `e`:
 
-$$
+```math
 S_e(r)=\widehat c_{r,e}-t_r.
-$$
+```
 
-Because `t_r` is identical across candidates, ranking by `S_e` is equivalent to ranking by $\widehat c_{r,e}$. If a common reference $t_{\mathrm{ref}}$ is valid, write $\widehat c_{r,e}=t_{\mathrm{ref}}+\widehat D_{r,e}$ and compare residual estimates. Never compare residual durations anchored at different times without an explicit consistent conversion.
+Because `t_r` is identical across candidates, ranking by `S_e` is equivalent to ranking by $`\widehat c_{r,e}`$. If a common reference $`t_{\mathrm{ref}}`$ is valid, write $`\widehat c_{r,e}=t_{\mathrm{ref}}+\widehat D_{r,e}`$ and compare residual estimates. Never compare residual durations anchored at different times without an explicit consistent conversion.
 
 After retries, `t_r` belongs to that attempt, not the original passenger. Its subtraction is only a constant used in that allocation comparison; the score is not the original trip's measured duration. The PC evaluator keeps the original clock.
 
@@ -81,9 +81,9 @@ In the approved append-style prediction below, existing service is not displaced
 
 **Binding candidate set:**
 
-$$
+```math
 E_r=\{e\in E:\ s_r\in F_e\ \land\ d_r\in F_e\},
-$$
+```
 
 where `F_e` is the elevator's service-floor set. Request endpoints must exist and differ, IDs and configuration must be valid, and the selected Response elevator must serve both endpoints. Retain ranges/list semantics and negative/noncontiguous floor identifiers.
 
@@ -224,7 +224,7 @@ With qualifying refreshes the shadow suffix does not grow from old acknowledged 
 
 For fully specified prediction inputs:
 
-$$
+```math
 \widehat D_{r,e}
 =
 \widehat W_e
@@ -232,9 +232,9 @@ $$
 +o_e+\widehat b_e+k_e
 +T_e(|s_r-d_r|)
 +o_e.
-$$
+```
 
-Here $\widehat W_e$ is estimated time to finish the modeled existing workload, including its necessary final service/closure; $f_e^{\mathrm{tail}}$ is the modeled position afterward; `o_e` and `k_e` are door-opening and door-closing times; and $\widehat b_e$ is estimated entry duration for one passenger. For a known stationary, doors-closed, idle start, workload is zero and the tail is that starting floor. This is not a default for every empty queue. Necessary current door/motion residuals belong in the initial-state approximation, not an unexplained extra constant.
+Here $`\widehat W_e`$ is estimated time to finish the modeled existing workload, including its necessary final service/closure; $`f_e^{\mathrm{tail}}`$ is the modeled position afterward; `o_e` and `k_e` are door-opening and door-closing times; and $`\widehat b_e`$ is estimated entry duration for one passenger. For a known stationary, doors-closed, idle start, workload is zero and the tail is that starting floor. This is not a default for every empty queue. Necessary current door/motion residuals belong in the initial-state approximation, not an unexplained extra constant.
 
 An existing passenger's exit duration matters before subsequent movement and for capacity, even though their measured completion happened earlier. The new passenger's own destination exit duration is not added to their completion score, but remains relevant to predicted subsequent workload.
 
@@ -253,46 +253,46 @@ When existing stop passenger counts, current phase or occupancy cannot be inferr
 
 The numerical estimate is therefore a **conditional nominal ETD**, not an exact expectation or a guaranteed capacity-feasible arrival. In particular, an anonymous stop serving several passengers can be underestimated. Complete service-cost prediction cannot be derived from these fields alone; this coarse component sum is the recommended minimal approximation rather than an invented manifest or calibrated penalty.
 
-For precision, the nominal cost of one anonymous raw-queue visit from modeled floor $x$ to $y$ is $T_e(|x-y|)+o_e+k_e$. The cost of a complete older shadow trip $(s,d)$ from a modeled tail $x$ is:
+For precision, the nominal cost of one anonymous raw-queue visit from modeled floor $`x`$ to $`y`$ is $`T_e(|x-y|)+o_e+k_e`$. The cost of a complete older shadow trip $`(s,d)`$ from a modeled tail $`x`$ is:
 
-$$
+```math
 T_e(|x-s|)+o_e+\widehat b_e+k_e
 +T_e(|s-d|)+o_e+\widehat b_e+k_e.
-$$
+```
 
-The second service-duration term represents that hypothetical passenger's physical exit before later modeled work; it is not added to their own destination-completion metric. Sum these prefix components once to obtain $\widehat W_e$. The incoming Request then uses the earlier completion formula. Neither source nor destination is omitted when distance is zero; necessary nominal door/service components remain.
+The second service-duration term represents that hypothetical passenger's physical exit before later modeled work; it is not added to their own destination-completion metric. Sum these prefix components once to obtain $`\widehat W_e`$. The incoming Request then uses the earlier completion formula. Neither source nor destination is omitted when distance is zero; necessary nominal door/service components remain.
 
 The approved common nominal scoring origin is:
 
-$$
-t_*=\max\!\left(\{t_j:j\in\mathcal H_r\}\cup\{h_e:e\in E_{obs}\}\right),
+```math
+t_{\ast}=\max\!\left(\{t_j:j\in\mathcal H_r\}\cup\{h_e:e\in E_{obs}\}\right),
 \qquad
-\widehat c^{\,nom}_{r,e}=t_*+\widehat D^{\,nom}_{r,e}.
-$$
+\widehat c^{\,nom}_{r,e}=t_{\ast}+\widehat D^{\,nom}_{r,e}.
+```
 
-Here $\mathcal H_r$ indexes Requests already released to this core, including the current attempt; $E_{obs}$ contains elevators with accepted reports, $h_e$ are their report times and $t_j$ are released attempt creation times. Track this maximum incrementally; do not inspect unreleased Requests. This is a common **nominal reference label**, not actual decision time, PC receipt time or an estimate of communication delay. Restarting all workload estimates from their report anchors at that label deliberately ignores differing elapsed ages; retain $t_*-h_e$ as diagnostic age, not a penalty. Creation time may be older than some observed state after delayed release.
+Here $`\mathcal H_r`$ indexes Requests already released to this core, including the current attempt; $`E_{obs}`$ contains elevators with accepted reports, $`h_e`$ are their report times and $`t_j`$ are released attempt creation times. Track this maximum incrementally; do not inspect unreleased Requests. This is a common **nominal reference label**, not actual decision time, PC receipt time or an estimate of communication delay. Restarting all workload estimates from their report anchors at that label deliberately ignores differing elapsed ages; retain $`t_{\ast}-h_e`$ as diagnostic age, not a penalty. Creation time may be older than some observed state after delayed release.
 
-Compare residual nominal durations to avoid precision loss from adding a large common time. Use $\widehat c^{\,nom}-t_r$ only as the equivalent conceptual score. This defines an implementable ranking without claiming to know a hidden current clock. It does not solve evaluation-time/receipt-time mapping in LLD; later actual completions remain authoritative.
+Compare residual nominal durations to avoid precision loss from adding a large common time. Use $`\widehat c^{\,nom}-t_r`$ only as the equivalent conceptual score. This defines an implementable ranking without claiming to know a hidden current clock. It does not solve evaluation-time/receipt-time mapping in LLD; later actual completions remain authoritative.
 
 Use the required qualifying snapshots at decision boundaries under P-02 rather than inventing a universal staleness threshold. If older but valid reports are intentionally used, score all candidates with the declared nominal approximation and flag age; missing freshness cannot be renamed "accurate". Missing/corrupt initialization or broken ordering is an explicit failure, not a new eligible-floor filter.
 
 ### 7.1 Movement time and its limits
 
-For distance $d\ge0$, maximum speed `v_e>0` and equal acceleration/deceleration magnitude `a_e>0`, motion **starting and ending at rest** gives:
+For distance $`d\ge0`$, maximum speed `v_e>0` and equal acceleration/deceleration magnitude `a_e>0`, motion **starting and ending at rest** gives:
 
-$$
+```math
 T_e(d)=
 \begin{cases}
 2\sqrt{d/a_e}, & 0\le d\le v_e^2/a_e,\\
 d/v_e+v_e/a_e, & d>v_e^2/a_e.
 \end{cases}
-$$
+```
 
 The branches agree at the threshold and `T_e(0)=0`. Units are floors, seconds and floors/second, as defined in the contract. Door times are separate. Passing a non-service floor does not create a stop.
 
-**Independent derivation:** accelerating to speed $v_e$ takes $v_e/a_e$ seconds and distance $v_e^2/(2a_e)$. Equal braking consumes the same distance, so the threshold is $v_e^2/a_e$. Below it, peak speed is $\sqrt{a_e d}$ and the two acceleration phases take $2\sqrt{d/a_e}$. Above it, two acceleration phases plus cruise give $2v_e/a_e+(d-v_e^2/a_e)/v_e=d/v_e+v_e/a_e$.
+**Independent derivation:** accelerating to speed $`v_e`$ takes $`v_e/a_e`$ seconds and distance $`v_e^2/(2a_e)`$. Equal braking consumes the same distance, so the threshold is $`v_e^2/a_e`$. Below it, peak speed is $`\sqrt{a_e d}`$ and the two acceleration phases take $`2\sqrt{d/a_e}`$. Above it, two acceleration phases plus cruise give $`2v_e/a_e+(d-v_e^2/a_e)/v_e=d/v_e+v_e/a_e`$.
 
-Both terms have seconds as units; times are nonnegative and increasing, the boundary value is $2v_e/a_e$, and the first derivatives also agree at the boundary. Each intermediate *stop* ends one leg and starts another; simply applying T to total traveled distance loses acceleration and stop-service costs. For finite representable inputs, avoid overflow/underflow in squared-speed thresholds and intermediate arithmetic; a nonfinite result is an explicit resource/numeric error, not a cheap score. Exact robust arithmetic details belong to implementation.
+Both terms have seconds as units; times are nonnegative and increasing, the boundary value is $`2v_e/a_e`$, and the first derivatives also agree at the boundary. Each intermediate *stop* ends one leg and starts another; simply applying T to total traveled distance loses acceleration and stop-service costs. For finite representable inputs, avoid overflow/underflow in squared-speed thresholds and intermediate arithmetic; a nonfinite result is an explicit resource/numeric error, not a cheap score. Exact robust arithmetic details belong to implementation.
 
 The formula is derived from the binding acceleration/cruise/deceleration model; applying it to the first leg from an integer report is an additional approximation if motion/phase is unknown. The last floor passed is not exact position or zero velocity. Apply the approved nominal rest-anchor approximation and the capture-time/freshness rules in Sections 6 and 7.0; do not replace them with an unapproved physical extrapolation. This formula is not a selected reversal/braking/scheduling policy.
 
@@ -300,15 +300,15 @@ The formula is derived from the binding acceleration/cruise/deceleration model; 
 
 The contract uses a normal draw clamped below by a minimum, with its stated entry/exit relation. The allocator must not reproduce actual future draws using seed.
 
-**APPROVED (D-02 / P-03), expectation estimator:** if `X` has mean $\mu$ and standard deviation $\sigma$, and minimum $m\le\mu$, estimate service duration by $E[\max(m,X)]$. For $\sigma>0$, with $z=(m-\mu)/\sigma$:
+**APPROVED (D-02 / P-03), expectation estimator:** if `X` has mean $`\mu`$ and standard deviation $`\sigma`$, and minimum $`m\le\mu`$, estimate service duration by $`E[\max(m,X)]`$. For $`\sigma>0`$, with $`z=(m-\mu)/\sigma`$:
 
-$$
+```math
 \widehat b
 =
 \mu+(m-\mu)\Phi(z)+\sigma\phi(z).
-$$
+```
 
-Here $\Phi$ and $\phi$ are the standard normal cumulative distribution and density. For $\sigma=0$, use $\widehat b=\mu$. The estimator is approved; its exact numeric realization and special-function implementation are deferred implementation details.
+Here $`\Phi`$ and $`\phi`$ are the standard normal cumulative distribution and density. For $`\sigma=0`$, use $`\widehat b=\mu`$. The estimator is approved; its exact numeric realization and special-function implementation are deferred implementation details.
 
 This is an expectation of one service duration, not the realized sample or an exact expected total completion time. Known service multiplicities may be aggregated linearly; unknown multiplicities cannot be manufactured. Shared entry/exit timing dependence does not authorize knowledge of actual draws.
 
@@ -333,20 +333,20 @@ Different prediction errors across elevators can reverse the ranking. A changed 
 
 Define an observed no-headroom flag:
 
-$$
+```math
 \mathrm{FullObs}_e=
 [\mathrm{persons}_e\text{ reported}\land\mathrm{persons}_e\ge K_e]
 \lor
 [\mathrm{load}_e\text{ reported}\land\mathrm{load}_e\ge M_e],
-$$
+```
 
-where $K_e$ is max_persons and $M_e$ is max_weight_kg. This uses the last accepted report, not current hidden occupancy. A missing dimension is unknown; an absent comparison is not affirmative evidence of fullness. Missing both dimensions produces no adverse evidence, **not** a conclusion of spare capacity. Impossible aggregates are a consistency error, not silently clamped.
+where $`K_e`$ is max_persons and $`M_e`$ is max_weight_kg. This uses the last accepted report, not current hidden occupancy. A missing dimension is unknown; an absent comparison is not affirmative evidence of fullness. Missing both dimensions produces no adverse evidence, **not** a conclusion of spare capacity. Impossible aggregates are a consistency error, not silently clamped.
 
-Define a coarse prior-service-opportunity flag $U_e$ to be true when the modeled prefix before the incoming source contains at least one raw stop or shadow trip. In this append predictor that is $q_e+p_e>0$. A stop can permit unloading, but it does not prove it; no passenger identity is inferred. A raw stop at the same floor or a hypothetical shadow destination is only an opportunity within this model.
+Define a coarse prior-service-opportunity flag $`U_e`$ to be true when the modeled prefix before the incoming source contains at least one raw stop or shadow trip. In this append predictor that is $`q_e+p_e>0`$. A stop can permit unloading, but it does not prove it; no passenger identity is inferred. A raw stop at the same floor or a hypothetical shadow destination is only an opportunity within this model.
 
 Set the adverse-risk marker and preferred pool to:
 
-$$
+```math
 R_e=
 \begin{cases}
 1,&\mathrm{FullObs}_e\land\neg U_e,\\
@@ -358,9 +358,9 @@ E_r^{pref}=
 \{e\in E_r:R_e=0\},&\text{if nonempty},\\
 E_r,&\text{otherwise}.
 \end{cases}
-$$
+```
 
-Choose minimum nominal ETD within $E_r^{pref}$, then exact-score ID tie-break. All structurally eligible elevators remain valid candidates; a marked car can still be chosen when no unmarked one exists. A full car with modeled prior stops is not demoted merely for current fullness because it may unload before pickup.
+Choose minimum nominal ETD within $`E_r^{pref}`$, then exact-score ID tie-break. All structurally eligible elevators remain valid candidates; a marked car can still be chosen when no unmarked one exists. A full car with modeled prior stops is not demoted merely for current fullness because it may unload before pickup.
 
 This is an **approved project preference before ETD**, not a fabricated estimate of retry delay, a proven capacity check, or an unchanged strict ETD argmin across the entire fleet. It can prefer an unknown-load car to a reported-full one without asserting that the unknown car is empty. A full car with no reported prior stop could physically be finishing an unobserved exit and become available shortly; the preference may then be unnecessarily conservative. Conversely a busy full car may never unload as hoped. These limitations are explicitly accepted modeling tradeoffs under D-03, not guarantees of later effectiveness.
 
@@ -470,38 +470,38 @@ Baseline execution shares validation, session, duplicate and final-assignment in
 
 Let:
 
-- $E$ be fleet size.
-- $q_e$ be accepted raw queue length for elevator $e$, including repetitions; $Q=\max_e q_e$.
-- $P=\sum_e p_e$ be total **unabsorbed shadow Request records** examined for a decision. Replay-ledger history is not included in this active prediction scan.
-- $D$ be retained Request/Response replay entries, including any retained pending-ID records. For exact replay of all prior IDs in a finite run, $D$ grows with the number of seen distinct attempts, including full-pickup retries.
-- $F$ be configuration/floor-index storage. ID lengths and numeric representation sizes are additional real costs.
+- $`E`$ be fleet size.
+- $`q_e`$ be accepted raw queue length for elevator $`e`$, including repetitions; $`Q=\max_e q_e`$.
+- $`P=\sum_e p_e`$ be total **unabsorbed shadow Request records** examined for a decision. Replay-ledger history is not included in this active prediction scan.
+- $`D`$ be retained Request/Response replay entries, including any retained pending-ID records. For exact replay of all prior IDs in a finite run, $`D`$ grows with the number of seen distinct attempts, including full-pickup retries.
+- $`F`$ be configuration/floor-index storage. ID lengths and numeric representation sizes are additional real costs.
 
 **Prediction and candidate-scan cost:**
 
-$$
+```math
 O\!\left(E+\sum_e q_e+P\right)
 \subseteq O\!\left(E(1+Q)+P\right).
-$$
+```
 
-The older $O(EQ+P)$ shorthand omits fleet iteration when $Q=0$; use the expression above. It requires a single pass per queue and shadow suffix, no full-history scan inside a candidate loop, and no route-insertion search. Grouping shadow work once costs $O(E+P)$; per-elevator storage avoids that regrouping. A nested scan of every shadow record for every elevator would instead add $O(EP)$.
+The older $`O(EQ+P)`$ shorthand omits fleet iteration when $`Q=0`$; use the expression above. It requires a single pass per queue and shadow suffix, no full-history scan inside a candidate loop, and no route-insertion search. Grouping shadow work once costs $`O(E+P)`$; per-elevator storage avoids that regrouping. A nested scan of every shadow record for every elevator would instead add $`O(EP)`$.
 
-**Lookup costs are separate assumptions.** With expected constant-time hash lookup for IDs and floor membership, the displayed bound describes expected per-allocation work under fixed-size key arithmetic. This is not a collision-independent worst-case guarantee. Ordered replay maps add $O(\log(D+1))$ comparisons; sorted explicit floor lists add up to $O(E\log(L+1))$ membership work for maximum list length $L$. Strings and arbitrarily large contract numbers are not unit-cost in reality. Retain only one best candidate while scanning; no $O(E\log E)$ full-score sort is needed.
+**Lookup costs are separate assumptions.** With expected constant-time hash lookup for IDs and floor membership, the displayed bound describes expected per-allocation work under fixed-size key arithmetic. This is not a collision-independent worst-case guarantee. Ordered replay maps add $`O(\log(D+1))`$ comparisons; sorted explicit floor lists add up to $`O(E\log(L+1))`$ membership work for maximum list length $`L`$. Strings and arbitrarily large contract numbers are not unit-cost in reality. Retain only one best candidate while scanning; no $`O(E\log E)`$ full-score sort is needed.
 
 Clamped service expectation can be precomputed per elevator at configuration time. Each leg then uses bounded arithmetic/square-root work at the selected numeric precision. No Monte Carlo, generator calls, hidden future demand or exponential ambiguity search is present. Numerical overflow or unsupported representation is explicit failure.
 
-**State updates:** accepting/validating one fresh report costs $O(q_e^{old}+q_e^{new}+p_e)$ in a simple implementation, including replacing queue storage and releasing absorbed shadow work; none of that proves passenger completion. There is no field-based state replay detector under P-02; the adapter must supply single-delivery logical dispatch. Timestamp/ID lookups and input validation costs are additional as stated above.
+**State updates:** accepting/validating one fresh report costs $`O(q_e^{old}+q_e^{new}+p_e)`$ in a simple implementation, including replacing queue storage and releasing absorbed shadow work; none of that proves passenger completion. There is no field-based state replay detector under P-02; the adapter must supply single-delivery logical dispatch. Timestamp/ID lookups and input validation costs are additional as stated above.
 
 | Resource category | Conditional cost / limitation |
 |---|---|
-| Persistent prediction state | $O(E+\sum_e q_e+P)$, separate from static configuration and replay ledger. |
-| Persistent whole core state | $O(F+E+\sum_e q_e+P+D)$ under bounded-size values. |
-| Temporary scoring memory | Constant scalar accumulator/tail position per candidate can stream over stored queues/suffixes; no full history copy is required. A copied single-candidate work buffer would instead need $O(Q+\max_e p_e)$. |
-| Duplicate-request history | Exact full-run replay requires $O(D)$ storage, even after shadow work is absorbed. Keeping only hashes is insufficient for guaranteed conflict detection. |
+| Persistent prediction state | $`O(E+\sum_e q_e+P)`$, separate from static configuration and replay ledger. |
+| Persistent whole core state | $`O(F+E+\sum_e q_e+P+D)`$ under bounded-size values. |
+| Temporary scoring memory | Constant scalar accumulator/tail position per candidate can stream over stored queues/suffixes; no full history copy is required. A copied single-candidate work buffer would instead need $`O(Q+\max_e p_e)`$. |
+| Duplicate-request history | Exact full-run replay requires $`O(D)`$ storage, even after shadow work is absorbed. Keeping only hashes is insufficient for guaranteed conflict detection. |
 | Outside allocation_core | JSON/CSV parsing, encoding, transport buffering, PC simulation, GUI and event evidence have their own costs; they are not included in the allocation bound. |
 
 **APPROVED (D-05 / P-08), resource policy:** retain complete parsed Request and final Response entries for a finite supported run, with an explicit internal memory/entry budget to be verified for the selected board before supported execution. Do not silently evict old IDs or final choices. If capacity cannot be reserved for a new entry, return explicit resource failure before fixing that new assignment. The budget is a platform resource limit, not the actual future scenario length and not a new SimulationConfig field. The PC may validate scenario support privately, but must not send actual future demand/count as allocator knowledge.
 
-Under the approved healthy-session profile, $P\le1$: one newly fixed choice can add one shadow record; every required refresh is consumed before a second new choice, while Request replay adds none. At the next new decision $P=0$. Missing refreshes prevent another new choice, and identical *fresh* snapshots absorb work normally. This bound is conditional on P-02, not a property promised by the class contract alone. The active model can use one pending record/reference to replay history rather than a new queue framework. Full history still has $D$ growing with distinct attempts/retries, so an unlimited-run memory guarantee is false. Resource failure cannot erase cohort members or imply complete service.
+Under the approved healthy-session profile, $`P\le1`$: one newly fixed choice can add one shadow record; every required refresh is consumed before a second new choice, while Request replay adds none. At the next new decision $`P=0`$. Missing refreshes prevent another new choice, and identical *fresh* snapshots absorb work normally. This bound is conditional on P-02, not a property promised by the class contract alone. The active model can use one pending record/reference to replay history rather than a new queue framework. Full history still has $`D`$ growing with distinct attempts/retries, so an unlimited-run memory guarantee is false. Resource failure cannot erase cohort members or imply complete service.
 
 All prediction/ranking and replay rules use portable C++17 values, without Qt, ESP-IDF, FreeRTOS, sockets, file access or platform clocks. LocalAllocationAdapter and ESP32AllocationHost invoke the same core behavior. Transport ordering/readiness is enforced outside the core; it cannot become a hidden alternate allocator.
 
@@ -538,7 +538,7 @@ A is stationary/idle at source floor 2, with maximum speed 1 and acceleration 1.
 | New destination | A: travel to source + source service + trip + destination opening | B: same components | Principal prediction |
 |---|---|---|---|
 | 10 | `0+3+9+1=13` | `2+3+5+1=11` | B |
-| 3 | `0+3+2+1=6` | $2+3+\sqrt{2}+1\approx7.414$ | A |
+| 3 | `0+3+2+1=6` | $`2+3+\sqrt{2}+1\approx7.414`$ | A |
 
 The baseline chooses A for both because it is at the source. Considering destination travel makes the faster, more distant B preferable for the longer trip. The new passenger's own physical exit is excluded from these completion durations.
 
