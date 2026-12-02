@@ -62,7 +62,7 @@ Result<void> validateRequest(const OnlineRequest& r,const SimulationConfig& c) {
 }
 Result<OnlineRequest> allocationView(const Request& r) {
     // A conservative bridge limit; Task 7 can still serialize its wider exact domain.
-    if(r.time_ms>9007199254740991ull)return Error{ErrorCode::unsupported_domain,"Generated time exceeds 8A conversion domain"};
+    if(r.time_ms>4503599627370495ull)return Error{ErrorCode::unsupported_domain,"Generated time exceeds 8A conversion domain"};
     return OnlineRequest{r.request_id,static_cast<double>(r.time_ms)/1000.0,r.src,r.dst};
 }
 Result<double> travelTime(double d,double v,double a) {
