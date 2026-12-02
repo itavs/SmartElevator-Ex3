@@ -120,7 +120,11 @@ bool decimalGreater(std::string a, std::string b) {
     auto normalize=[](std::string s) {
         if(s.front()=='-') s.erase(0,1); // negative zero is allowed here
         auto ep=s.find_first_of("eE"); int exp=0;
-        if(ep!=std::string::npos) { exp=std::stoi(s.substr(ep+1)); s.resize(ep); }
+        if(ep!=std::string::npos) {
+            try { exp=std::stoi(s.substr(ep+1)); }
+            catch(const std::out_of_range&) { fail("Numeric exponent unsupported",ErrorCode::unsupported_domain); }
+            s.resize(ep);
+        }
         auto dot=s.find('.');
         if(dot!=std::string::npos) { exp-=int(s.size()-dot-1); s.erase(dot,1); }
         auto start=s.find_first_not_of('0');
@@ -192,11 +196,6 @@ SimulationConfig decode(const Node& n) {
     return c;
 }
 } // namespace
-Floor Floors::at(std::uint64_t i) const {
-    if(i>=size()) throw std::out_of_range("Floor index");
-    if(!range) return values.at(std::size_t(i));
-    return min+static_cast<Floor>(i); // cardinality <= INT64_MAX, result <= max
-}
 Result<std::string> canonicalInteger(std::string_view token) {
     try { return integer(std::string(token)); } catch(const Failure& f) { return f.error; }
 }
