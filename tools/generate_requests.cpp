@@ -1,7 +1,6 @@
 #include "smartelevator/config.hpp"
 #include "smartelevator/generator.hpp"
-#include <filesystem>
-#include <fstream>
+#include <cstdio>
 #include <iostream>
 
 using namespace smartelevator;
@@ -16,10 +15,13 @@ int main(int argc,char** argv) {
         auto csv=requestsCsv(std::get<std::vector<Request>>(generated));
         if(auto* e=std::get_if<Error>(&csv)) { std::cerr<<e->message<<'\n'; return 2; }
         // Refuse existing targets, including the input. No silent overwrite of user work.
-        if(std::filesystem::exists(argv[4])) { std::cerr<<"Output already exists; choose a new path\n"; return 2; }
-        std::ofstream out(argv[4],std::ios::binary);
-        const auto& bytes=std::get<std::string>(csv); out.write(bytes.data(),std::streamsize(bytes.size())); out.close();
-        if(!out) { std::cerr<<"Cannot write output\n"; return 2; }
+        // C11 exclusive creation avoids the exists-then-truncate race in C++17 streams.
+        auto* out=std::fopen(argv[4],"wbx");
+        if(!out) { std::cerr<<"Cannot create output exclusively (existing path or I/O failure)\n"; return 2; }
+        const auto& bytes=std::get<std::string>(csv);
+        auto written=std::fwrite(bytes.data(),1,bytes.size(),out);
+        auto closed=std::fclose(out);
+        if(written!=bytes.size() || closed!=0) { std::cerr<<"Cannot write complete output\n"; return 2; }
         std::cout<<"Generated "<<std::get<std::vector<Request>>(generated).size()<<" original requests\n";
     } catch(const std::exception& e) { std::cerr<<"Generation failed: "<<e.what()<<'\n'; return 2; }
 }

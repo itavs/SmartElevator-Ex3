@@ -12,7 +12,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1 and 2 are complete within their documented scopes and were committed and published with separate approval. Task 3 has architectural completion approval: H-01 PC simulation authority, H-02 independent local/ESP32 allocation, H-03 Architecture A with PC-owned executable stop scheduling, and the major logical component boundaries. The reviewed HLD draft was published at dae008d; final-contract alignment, architectural closure and this consistency update remain local and uncommitted. Tasks 4-12 have not started and require separate approval. The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. Current authorization is documentation consistency alignment only: no staging, commit, push, implementation, dependencies or Task 4. No application implementation, allocation algorithm, test suite or GUI exists.
+Tasks 1-6 are completed within their approved scopes and published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`. Task 7 now supplies a compiled and tested C++17 PC request generator, with local commits awaiting separate push approval. Task 8 has not started. The final local class contract remains authoritative; original sources stay private. No allocation engine, physical simulation, GUI or ESP32 integration is implemented.
 
 ## Sources and evidence labels
 
@@ -32,7 +32,11 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/OPTIMIZATION_PROBLEM.md` - completed Task 2 problem definition: mathematical objective, request/allocation semantics, online boundary, proposed constraints and review questions.
 - `docs/LECTURE_NOTES.md` - optional local-only lecture summaries, retained on the owner's machine and excluded from Git; unavailable in a public clone.
 - `docs/ARCHITECTURE_PLAN.md` - historical sketch superseded by approved docs/HLD.md; its class names and optional features remain unapproved.
-- `docs/HLD.md` - architecturally completed Task 3; final closure documentation is local and uncommitted.
+- `docs/HLD.md` - completed and published Task 3 architecture.
+- `docs/LLD.md` - completed and published Task 4 class/interface design.
+- `docs/ALLOCATION_METHOD.md` - completed and published Task 5 allocation design.
+- `docs/SIMULATION_PARAMETERS.md` - completed and published Task 6 configuration inventory.
+- `docs/REQUEST_GENERATOR.md` - Task 7 implementation, deterministic protocol and executed verification.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
 - `docs/CONTRACT_STATUS.md` - final authority, binding behavior, approved conventions and open Task 10 dependencies.
 - `agent/FIRST_MESSAGE.md` - read-only onboarding for a new agent.
@@ -45,14 +49,30 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - Follow official Tasks 1-12 in order. Obtain owner approval before starting each task.
 - Use a top-down approach: problem definition, HLD, LLD and allocation design precede implementation.
 - Git initialization, external repository creation, commits, pushes, dependency installation and hardware connection require explicit authorization for the action.
-- Repository visibility is public by owner decision. Implementation language, framework and wireless transport remain undecided.
+- Repository visibility is public by owner decision. C++17, CMake, Qt 6 Widgets/QGraphicsView and ESP-IDF are approved directions; Task 7 implements only PC preparation. Exact deployment/toolchain choices and BLE versus WiFi remain later work.
 
 ## Current review gate
 
-Task 3 architectural completion is approved; final documentation awaits Git review. Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open. Task 4 requires separate approval.
+Task 7 is complete for original-request generation and its executed checks; see [REQUEST_GENERATOR.md](docs/REQUEST_GENERATOR.md). Review the local commits before separately authorizing push. Task 8 has not started.
+
+Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 
 ## Public repository contents
 
 Public repository: [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3).
 
-Published history includes Tasks 1/2, their formatting correction, the earlier shared-schema approval record and reviewed HLD draft. Final-contract alignment and Task 3 closure/consistency updates remain local and uncommitted. Lecture notes and original references/CONTRACT.md remain unchanged and ignored; source-publication permission is unconfirmed. Official PDF and restricted course materials are excluded; public task summaries are original paraphrases.
+Published history includes Tasks 1-6 and the Task 5 mathematical-rendering repair. Task 7 implementation is local pending push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
+
+## Task 7 build and run
+
+Requires a C++17 compiler, CMake >= 3.20 and a compatible generator. The version-pinned MIT JSON parser is vendored; no dependency download, Qt or ESP32 SDK is needed.
+
+```powershell
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/generate_requests.exe examples/simulation-config.example.json 200 1.003 build/requests.csv
+Get-Content build/requests.csv -TotalCount 8
+```
+
+Supply COUNT and HORIZON_SECONDS explicitly; these are separate preparation inputs, never additional JSON fields. Existing output paths are refused. Choose a fresh path for another run. See [REQUEST_GENERATOR.md](docs/REQUEST_GENERATOR.md) for the exact random protocol, validation, supported numeric/resource domain and test evidence. CMake compiler/generator options may be needed when tools are not on PATH.

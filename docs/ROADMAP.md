@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Focused Task 5 rendering repair and Task 6 configuration specification, with at most two separately scoped local commits after verification. No push, application implementation, dependencies or Task 7. The supplied local references/CONTRACT.md remains final and authoritative; full schema and original course sources stay private. Preserve A-01 through A-05, the Task 2 objective and unresolved C-02/C-03. See [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md).
+**Current authorization (2026-12-02):** Task 7 PC request generation, configuration support, tests and documentation with verified local commits. No push or Task 8. The final supplied class contract, A-01 through A-05, approved HLD/LLD and ETD boundaries remain unchanged.
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-5 are completed within their approved scopes and published. Task 3 architectural closure was published at `6940f54a9a0ea0ed9bc40db0ad46edba21a2c601`, Task 4 design at `e5a6999af6531abb38ebc488ac6ffb8240f2d101`, and Task 5 design at `78e0f7d6c93ba21b77e4024a97a4878e486508fc`. The subsequent Task 5 rendering repair is a local commit awaiting publication. Task 6 specification is completed subject to the recorded verification gate; its local Git handoff/publication are separate. Tasks 7-12 have not started.
+**Status:** Tasks 1-6 are complete within scope and published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`, including the Task 5 rendering repair. Task 7 generation implementation and executed verification are complete; local commits await separate publication approval. Tasks 8-12 have not started.
 
 ## Reading the task entries
 
@@ -77,7 +77,7 @@ Specify the approach that will make elevator-allocation decisions.
 
 **Completion criteria (proposed project gate):** The owner can follow an allocation decision from a request and current state; tradeoffs and assumptions are explicit. No optimality claim is made without evidence.
 
-**Status:** Algorithmic design/documentation completed with owner approval and published at `78e0f7d6c93ba21b77e4024a97a4878e486508fc`; see [ALLOCATION_METHOD.md](ALLOCATION_METHOD.md). The later presentational repair is locally committed, not pushed; algorithm rules are unchanged.
+**Status:** Algorithmic design/documentation completed with owner approval and published at `78e0f7d6c93ba21b77e4024a97a4878e486508fc`; see [ALLOCATION_METHOD.md](ALLOCATION_METHOD.md). The later presentational repair was published at `054642144fd12eb39fd224cd0d5ce9a2c53d2d07`; algorithm rules are unchanged.
 
 ## Task 6 - Simulation parameters in JSON
 
@@ -89,7 +89,7 @@ Enumerate the simulation settings in a JSON representation and coordinate agreem
 
 **Completion criteria (proposed project gate):** Document parameters and check configurations against the final supplied schema and explicit semantic/CSV rules. Class agreement and exact artifact identification are settled. No competing schema, incompatible fields or invented defaults.
 
-**Status:** Specification completed under the owner's Task 6 authorization; see [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md) and the [original JSON instance](../examples/simulation-config.example.json). Class agreement/final contract identification were already settled. Schema/semantic and documentation verification gates apply before the authorized local commit; publication awaits separate approval. Task 7 has not started.
+**Status:** Specification completed under the owner's Task 6 authorization; see [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md) and the [original JSON instance](../examples/simulation-config.example.json). Class agreement/final contract identification were already settled. Schema/semantic and documentation verification passed; published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`. Task 7 subsequently received separate authorization.
 
 ## Task 7 - Time-based requests and auto-generator
 
@@ -101,7 +101,7 @@ Describe requests as a chronological list containing time, src and target, and d
 
 **Completion criteria (proposed project gate):** The generator accepts the agreed JSON and produces requests in the defined format. Checks against the agreed configuration and actual execution results are recorded.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** Completed within the authorized generator scope; see [REQUEST_GENERATOR.md](REQUEST_GENERATOR.md). C++17 JSON input, explicit count/horizon settings, deterministic original Requests and canonical requests.csv are implemented. Compiled configuration/generator and separate-process CLI verification passed. Local commits await separate push approval; Task 8 is not started.
 
 ## Task 8 - Complete simulation and allocation GUI
 
@@ -181,7 +181,7 @@ This table preserves useful context without retaining the former execution order
 
 ## Requirement boundaries and open questions
 
-- JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; the Task 6 specification is recorded in [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md). Publication still requires separate approval.
+- JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; the Task 6 specification is recorded in [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md). Task 6 was subsequently published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`.
 - Time-based requests and their JSON-driven auto-generator are explicit in Task 7.
 - An allocation GUI is required in Task 8; its design is open. A 2D view and speed controls are lecture recommendations, not mandated designs.
 - ESP32 is named in Task 3; Task 11 requires an ESP allocation implementation and BLE or WiFi communication. The protocol and board details are open.

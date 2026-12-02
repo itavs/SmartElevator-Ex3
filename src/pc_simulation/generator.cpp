@@ -43,6 +43,21 @@ std::string timeText(std::uint64_t ms) {
     auto fraction=std::to_string(ms%1000);
     return std::to_string(ms/1000)+"."+std::string(3-fraction.size(),'0')+fraction;
 }
+bool validUtf8(const std::string& s) {
+    for(std::size_t i=0;i<s.size();) {
+        auto first=static_cast<unsigned char>(s[i++]);
+        if(first<0x80) continue;
+        unsigned length=0; std::uint32_t value=0, minimum=0;
+        if(first>=0xc2 && first<=0xdf) {length=1;value=first&31;minimum=0x80;}
+        else if(first>=0xe0 && first<=0xef) {length=2;value=first&15;minimum=0x800;}
+        else if(first>=0xf0 && first<=0xf4) {length=3;value=first&7;minimum=0x10000;}
+        else return false;
+        if(i+length>s.size()) return false;
+        while(length--) {auto c=static_cast<unsigned char>(s[i++]);if((c&0xc0)!=0x80) return false;value=(value<<6)|(c&63);}
+        if(value<minimum || value>0x10ffff || (value>=0xd800 && value<=0xdfff)) return false;
+    }
+    return true;
+}
 }
 Result<std::uint64_t> parseRequestCount(std::string_view s) {
     if(s.empty()) return Error{ErrorCode::invalid_input,"Empty unsigned integer"};
@@ -104,7 +119,7 @@ Result<std::string> requestsCsv(const std::vector<Request>& requests) {
         std::set<std::string> ids;
         std::string output="request_id,time_s,src,dst\n";
         for(const auto& r:requests) {
-            if(r.src==r.dst || r.request_id.empty() || !ids.insert(r.request_id).second) return Error{ErrorCode::invalid_input,"Invalid or duplicate Request"};
+            if(r.src==r.dst || r.request_id.empty() || !validUtf8(r.request_id) || !ids.insert(r.request_id).second) return Error{ErrorCode::invalid_input,"Invalid or duplicate Request"};
             // Generated IDs are ASCII. Accept safe UTF-8 identifiers via proper CSV quoting.
             std::string id="\"";
             for(char c:r.request_id) { if(c=='\"') id+='\"'; id+=c; }
