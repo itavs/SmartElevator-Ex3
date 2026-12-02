@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 10 restricted complete-run CSV export, focused tests, regression, documentation and local commits under [OUTPUT_CSV.md](OUTPUT_CSV.md). No push, hardware or Task 12 work; physical/allocation behavior and the external contract remain unchanged. The final class contract, A-01 through A-05, HLD/LLD, D-01 through D-05 and B-01 through B-05 remain unchanged.
+**Current authorization (2026-12-02):** Task 11B only: isolated ESP-IDF v5.5.6, ESP32-S3 C++17/exception build of the existing core, diagnostic/host reference verification, documentation and local commits. No push, flashing, Wi-Fi/TCP/BLE, remote endpoint, PC timing/physics/GUI/CSV policy changes or Task 12. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is complete, reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 is locally implemented and verified for the owner-approved complete-run export/rejection scope, pending independent review/publication. Tasks 11/12 have not started.
+**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is complete, reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 is reviewed/published at `5812a67d498007a28f66a7efa9f79fb632875717` within its approved complete-run export/rejection scope. Task 11 is IN PROGRESS: 11A reviewed and 11B locally compile-verified pending independent review/publication. Wireless/device execution remains unverified; Task 12 has not started.
 
 ## Reading the task entries
 
@@ -137,7 +137,7 @@ Extend the request-list output structure with allocation information, and emit a
 
 **Completion criteria (proposed project gate):** Check allocation information and every actual stop with elevator ID. Apply the owner-approved restricted export gate: certify full truthful every-stop/three-row coverage for eligible successful runs; reject nonrepresentable failures/incomplete service explicitly. This handles C-02/C-03 within project scope without claiming general failure representation; internal evidence alone is insufficient. No extra events, columns or alternative output file.
 
-**Status:** Locally implemented and verified under the approved project interpretation; independent review/publication pending. See [OUTPUT_CSV.md](OUTPUT_CSV.md) and [TASK10_VERIFICATION.md](TASK10_VERIFICATION.md). Unsupported outcomes are explicitly rejected, not represented as success. Tasks 11/12 have not started.
+**Status:** Complete within the approved project interpretation, independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. See [OUTPUT_CSV.md](OUTPUT_CSV.md) and [TASK10_VERIFICATION.md](TASK10_VERIFICATION.md). Unsupported outcomes are explicitly rejected, not represented as success. Task 11B subsequently received separate authorization; Task 12 has not started.
 
 ## Task 11 - ESP32 implementation and BLE/WiFi integration
 
@@ -149,7 +149,7 @@ Run the allocation approach on an ESP device and link it wirelessly to the PC si
 
 **Completion criteria (proposed project gate):** An end-to-end run demonstrates the allocation method executing on the ESP and a source-destination request sent by the PC over the selected wireless link; observed communication and allocation behavior are recorded.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** IN PROGRESS. Task 11A readiness review is complete; Task 11B now compiles/links the unchanged real core with ESP-IDF v5.5.6 for the ESP32-S3 reference target and passes host regression. It is locally complete for compile-only scope, pending independent review/publication. No board was detected, flashed or run. 11C/11D/11E wireless/session/timing integration and physical evidence have not started. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md). This does not complete official Task 11.
 
 ## Task 12 - Results and conclusion
 
