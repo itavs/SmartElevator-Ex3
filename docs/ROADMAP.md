@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-11-29):** Documentation consistency alignment only: no staging, commit, push, implementation, dependencies or Task 4. The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. Preserve A-01 through A-05 and the Task 2 objective. See [HLD.md](HLD.md) and [CONTRACT_STATUS.md](CONTRACT_STATUS.md).
+**Current authorization (2026-12-02):** Focused Task 5 rendering repair and Task 6 configuration specification, with at most two separately scoped local commits after verification. No push, application implementation, dependencies or Task 7. The supplied local references/CONTRACT.md remains final and authoritative; full schema and original course sources stay private. Preserve A-01 through A-05, the Task 2 objective and unresolved C-02/C-03. See [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1 and 2 are complete within their documented scopes and were committed and published with separate approval. Task 3 has architectural completion approval: H-01 PC simulation authority, H-02 independent local/ESP32 allocation, H-03 Architecture A with PC-owned executable stop scheduling, and the major logical component boundaries. The reviewed HLD draft was published at dae008d; final-contract alignment, architectural closure and this consistency update remain local and uncommitted. Tasks 4-12 have not started and require separate approval.
+**Status:** Tasks 1-5 are completed within their approved scopes and published. Task 3 architectural closure was published at `6940f54a9a0ea0ed9bc40db0ad46edba21a2c601`, Task 4 design at `e5a6999af6531abb38ebc488ac6ffb8240f2d101`, and Task 5 design at `78e0f7d6c93ba21b77e4024a97a4878e486508fc`. The subsequent Task 5 rendering repair is a local commit awaiting publication. Task 6 specification is completed subject to the recorded verification gate; its local Git handoff/publication are separate. Tasks 7-12 have not started.
 
 ## Reading the task entries
 
@@ -53,7 +53,7 @@ Identify the major software components at HLD level, accounting for both simulat
 
 **Completion criteria (proposed project gate):** The owner has reviewed the component boundaries and PC/ESP32 responsibilities; unresolved transport details remain explicit. No class-level design is required here.
 
-**Status:** Architecturally completed with owner approval; see [HLD.md](HLD.md). H-01/H-02/H-03, logical component boundaries and trip/attempt conventions are approved. Final closure/alignment updates are local and uncommitted; the reviewed draft was published. C-02/C-03 remain unresolved Task 10 dependencies. Task 4 is not started.
+**Status:** Architecturally completed and published at `6940f54a9a0ea0ed9bc40db0ad46edba21a2c601`; see [HLD.md](HLD.md). H-01 through H-04, Architecture A and trip/attempt conventions remain approved. C-02/C-03 remain unresolved Task 10 dependencies.
 
 ## Task 4 - Low-level design
 
@@ -65,7 +65,7 @@ Develop the LLD abstraction and identify the principal classes, including their 
 
 **Completion criteria (proposed project gate):** The main class contracts are reviewable and traceable to the HLD; unresolved signatures or semantics are marked. No implementation is required.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** Design/documentation completed with owner approval and published at `e5a6999af6531abb38ebc488ac6ffb8240f2d101`; see [LLD.md](LLD.md). Implementation dependencies remain open.
 
 ## Task 5 - Design the allocation method
 
@@ -77,7 +77,7 @@ Specify the approach that will make elevator-allocation decisions.
 
 **Completion criteria (proposed project gate):** The owner can follow an allocation decision from a request and current state; tradeoffs and assumptions are explicit. No optimality claim is made without evidence.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** Algorithmic design/documentation completed with owner approval and published at `78e0f7d6c93ba21b77e4024a97a4878e486508fc`; see [ALLOCATION_METHOD.md](ALLOCATION_METHOD.md). The later presentational repair is locally committed, not pushed; algorithm rules are unchanged.
 
 ## Task 6 - Simulation parameters in JSON
 
@@ -89,7 +89,7 @@ Enumerate the simulation settings in a JSON representation and coordinate agreem
 
 **Completion criteria (proposed project gate):** Document parameters and check configurations against the final supplied schema and explicit semantic/CSV rules. Class agreement and exact artifact identification are settled. No competing schema, incompatible fields or invented defaults.
 
-**Status:** Class-level agreement reached, based on the owner's 2026-11-29 report of lecturer approval. Project Task 6 execution remains pending and requires task-specific approval; approval news alone does not complete it.
+**Status:** Specification completed under the owner's Task 6 authorization; see [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md) and the [original JSON instance](../examples/simulation-config.example.json). Class agreement/final contract identification were already settled. Schema/semantic and documentation verification gates apply before the authorized local commit; publication awaits separate approval. Task 7 has not started.
 
 ## Task 7 - Time-based requests and auto-generator
 
@@ -181,7 +181,7 @@ This table preserves useful context without retaining the former execution order
 
 ## Requirement boundaries and open questions
 
-- JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; project Task 6 execution remains pending.
+- JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; the Task 6 specification is recorded in [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md). Publication still requires separate approval.
 - Time-based requests and their JSON-driven auto-generator are explicit in Task 7.
 - An allocation GUI is required in Task 8; its design is open. A 2D view and speed controls are lecture recommendations, not mandated designs.
 - ESP32 is named in Task 3; Task 11 requires an ESP allocation implementation and BLE or WiFi communication. The protocol and board details are open.
