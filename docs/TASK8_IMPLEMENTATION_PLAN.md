@@ -1,10 +1,10 @@
-# Task 8 implementation plan and Task 8A/8B evidence
+# Task 8 implementation plan and Task 8A/8B/8C evidence
 
 ## Status and authority
 
-Task 8 is **IN PROGRESS**. Internal milestone 8A is complete and published at `5184882cc0800d01e4f2ffe3cd03ff7c8d5c3200`. Task 8B headless physical implementation is complete within its authorized scope, tested locally and ready for independent owner review; its commits are not pushed. Task 8C GUI and official Tasks 9-12 have NOT STARTED. The owner explicitly approved B-01 through B-05 for 8B, superseding the previous proposals. Local commits are authorized; push is not authorized.
+Task 8 is **COMPLETE at the local implementation/verification gate**, with owner source review and separate publication approval pending. Internal milestones 8A/8B are published; the 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Task 8C implements and verifies a live Qt GUI, incremental execution and fair two-policy comparison. Official Tasks 9-12 have NOT STARTED. The owner approved B-01 through B-05 for 8B, then authorized 8C implementation, compatible targeted Qt setup, ordinary corrections, verification and local commits. Push is not authorized.
 
-Authority: official PDF page 2 Task 8, the final private class contract, [HLD](HLD.md), [LLD](LLD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [Task 5](ALLOCATION_METHOD.md), [Task 6](SIMULATION_PARAMETERS.md), [Task 7](REQUEST_GENERATOR.md), [decisions](DECISIONS.md), [contract status](CONTRACT_STATUS.md) and the owner's Task 8B instruction. H-01 through H-04, Architecture A, A-01 through A-05, D-01 through D-05 and P-01 through P-08 are unchanged. B policies are approved project conventions, not extra lecturer requirements or new contract fields. Original sources remain private. Historical status text in older specifications does not override subsequent owner approvals.
+Authority: official PDF page 2 Task 8, the final private class contract, [HLD](HLD.md), [LLD](LLD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [Task 5](ALLOCATION_METHOD.md), [Task 6](SIMULATION_PARAMETERS.md), [Task 7](REQUEST_GENERATOR.md), [decisions](DECISIONS.md), [contract status](CONTRACT_STATUS.md) and the owner's Task 8B/8C instructions. H-01 through H-04, Architecture A, A-01 through A-05, D-01 through D-05 and P-01 through P-08 are unchanged. B policies are approved project conventions, not extra lecturer requirements or new contract fields. Original sources remain private. Historical status text in older specifications does not override subsequent owner approvals.
 
 ## Task 8A modules and inventory
 
@@ -100,15 +100,15 @@ The owner's Task 8B instruction explicitly approves the following policies. The 
 
 The precise opportunity-token, equal-time tie, sampled-value and support-limit details below are implementation refinements within these approvals. No allocation rule or external schema is changed.
 
-## GUI/tooling readiness and Task 8C proposal
+## GUI/tooling gate history and verified Task 8C setup
 
-Qt 6 tools were not found on PATH (`qmake`, `qmake6`, `qtpaths6`), in the conventional C:/Qt location or inspected MSYS2 UCRT64/MINGW64/CLANG64 Qt6 CMake directories. This is limited tooling evidence, not an exhaustive filesystem inventory. No Qt version or compatible kit was verified. Qt installation/selection requires separate approval; do not assume an MSVC Qt binary works with the current MinGW/UCRT compiler.
+The 8B scan did not find Qt on PATH, in C:/Qt or inspected MSYS2 Qt CMake directories. The 8C audit confirmed a matching x86_64 MinGW/UCRT64 compiler and an inspectable targeted package transaction. Under the owner's conditional authorization, only Qt base and 14 new dependencies were installed; no package upgrade, removal or compiler replacement occurred. Qt 6.11.2-2 was built with UCRT64 GCC 16.2.0-3; the existing compiler remains GCC 16.2.0-4. CMake 4.3.1/Ninja 1.13.2 configured and built a separate Widgets smoke target, and its real Windows window loaded qwindows successfully before the application GUI was developed. No Qt Creator installation was found in the audit; it is not required. Exact provenance, licenses, runtime and build instructions are in [GUI_USER_GUIDE.md](GUI_USER_GUIDE.md).
 
-Retain approved Qt 6 Widgets/QGraphicsView. Before 8C, verify a matched compiler/Qt kit, `find_package(Qt6 COMPONENTS Widgets)` in a separate GUI target, minimal build/run and Windows deployment dependencies. Keep all Widgets/QGraphics objects on the GUI thread, serialize mutable run state on the simulation worker, and deliver owned immutable snapshots. Coalesce display snapshots if needed, never evidence/events. Rendering cadence/animation interpolates display only; it cannot advance time or mutate physical state. Use explicit cancellation/worker join and GUI lifetime handling for graceful shutdown. These are readiness recommendations, not implemented GUI/thread behavior. No framework change is proposed.
+The implemented GUI retains Qt 6 Widgets/QGraphicsView. Widgets/graphics stay on the GUI thread; the worker serializes run state and delivers immutable owned values. Display coalescing is bounded and does not coalesce evidence. Presentation interpolates committed motion segments and door phases only. Shutdown requests interruption, cancels pending work and joins the thread. The local deployed-folder launch also succeeded without the kit on process PATH, with application-local Qt and qwindows modules verified. This is not a clean-machine installer or redistribution verification.
 
 ## Review gates and downstream evidence
 
-Task 8B is ready for independent source review and subsequent separate push approval. Task 8C needs explicit authorization and a verified Qt/compiler kit. Full configuration/readiness, one-in-flight P-02 queue completeness, original-clock retry tracking and plan failure handling are now exercised with actual engine events. Host verification is not GUI, firmware or remote-latency verification.
+Task 8B passed independent owner review and was published. Task 8C is implemented and verified locally, ready for owner source review and separate push approval. Full configuration/readiness, one-in-flight P-02 queue completeness, original-clock retry tracking and plan failure handling remain exercised with actual engine events. GUI verification now includes actual Windows interaction as well as offscreen Qt Test; it does not verify firmware or remote latency.
 
 **C-02 and C-03 remain unresolved Task 10 output-compatibility dependencies.** The internal journal retains actual stops, failed pickups, boarding, destination completion, physical exit and unfinished-run evidence. This alone does not fulfill Task 10. No STOP event, extra CSV columns, fabricated success rows or alternative output file is introduced. No output.csv writer is implemented.
 
@@ -208,4 +208,54 @@ For the existing example configuration, count=20, horizon=30 seconds, explicit w
 
 Both use identical original requests, weight, private latent draws and append-only physical policy. ETD improves the measured sum in THIS example; no universal superiority/global-optimum claim follows.
 
-The final ten-perspective self-review covered physical events, causal time, accepted scheduling, trip/attempt identity, capacity/service, fixed-cohort evaluation, D-01 snapshots, portable-core isolation, repeatability/comparison and build/resource/Git integrity. Counterexamples are covered in the listed tests and limitations. Next gate is independent owner code review and separate push authorization; Task 8C, Task 9, output.csv and hardware remain out of scope.
+The 8B ten-perspective self-review covered physical events, causal time, accepted scheduling, trip/attempt identity, capacity/service, fixed-cohort evaluation, D-01 snapshots, portable-core isolation, repeatability/comparison and build/resource/Git integrity. Counterexamples are covered in the listed tests and limitations. Owner review/publication subsequently completed 8B. The 8C extension below preserves these policies; Task 9, output.csv and hardware remain out of scope.
+
+## Task 8C incremental execution and ownership
+
+`RunSession` owns a prepared scenario, engine, local endpoint, registry, journal and retry state. It starts paused. `advance` runs only while resumed; `singleStep` runs only while paused. Each commits one physical fact with its journal/registry/follow-up consequences, or one Request/retry allocation with plan acceptance and P-02 refresh. A clock-only jump is not an exposed half-step. Equal-time zero-duration transitions remain separate ordered causal actions. A terminal action can establish quiescence/cutoff; cancellation stops at the last committed time and records truthful retained obligations. `RunCoordinator::run` uses this same session, not a second simulator. Final result transfer is terminal-only and once-only.
+
+`GuiSnapshot` contains owned PC-side presentation values, original-cohort evaluation and at most 64 recent evidence records, 32 floor labels and 16 preview stops per car. Engine-derived motion segments and phase bounds support interpolation; no last-reported integer-floor guess drives actual movement. Committed time and the presentation cursor are labeled separately. The cursor cannot pass the next causal boundary or a terminal state; no interpolation writes physical state, completion clocks or capacity.
+
+The Qt worker owns independent ETD and nearest sessions with the same config, originals, weight and private draws. A tick processes at most 64 actions per policy before yielding. GUI polling takes a two-slot mailbox of immutable shared snapshots; generation/serial checks reject stale reset/run frames. Terminal evidence moves once into shared const ownership, without copying the whole journal per frame. Only display frames may be replaced. Journal records are never dropped to satisfy rendering. Evaluator traversal now filters the original const evidence directly instead of copying a complete cutoff vector; timing semantics are unchanged.
+
+The native Qt worker initially exposed a last-bit total discrepancy caused by a different Windows floating-point environment, although event times matched. The PC adapter now captures the caller environment and establishes it on worker initialization, failing explicitly if unavailable. Strict full-trace and exact-total comparisons pass. This corrects thread numeric setup; no physical, allocation or scoring policy was changed. Exact cross-toolchain or ESP32 numeric equivalence is not claimed.
+
+## Task 8C implementation inventory
+
+| Boundary | Files and responsibility |
+|---|---|
+| Headless session | `run_coordinator.hpp/.cpp`: prepare, causal stepping, pause/resume/cancel, terminal result and owned snapshot projection. |
+| Presentation values | `gui_snapshot.hpp`, engine display projection, `presentation_mailbox.hpp`: Qt-free values, committed motion, two latest-frame slots and immutable terminal result. |
+| Qt worker | `src/pc_gui/simulation_worker.hpp/.cpp`: bounded serialized progress, independent comparison sessions, generation-scoped control and shutdown. |
+| Qt view | `src/pc_gui/building_view.hpp/.cpp`: GUI-thread graphics, bounded floor overview, car/door/capacity/queue rendering, pan/zoom and resize. |
+| Qt application | `src/pc_gui/main_window.hpp/.cpp`, `main.cpp`: explicit inputs, validation, playback, status/metrics, comparison and bounded activity. |
+| Build | Optional GUI OFF by default; GUI-only imported Qt6::Widgets/Qt6::Test and AUTOMOC. Existing portable/core targets do not find or link Qt. |
+| Verification | `incremental_tests.cpp`, `simulation_trace.hpp`, `snapshot_tests.cpp`, `qt_gui_tests.cpp`: regression, lifetime/coalescing and actual threaded GUI behavior. |
+
+## Task 8C executed verification
+
+Verified on Windows 11, UCRT64 GCC 16.2.0-4, Qt 6.11.2-2, CMake 4.3.1 and Ninja 1.13.2:
+
+| Check actually performed | Result and evidence scope |
+|---|---|
+| Clean Debug GUI OFF build in `build/8c-headless-clean` | 15/15 CTest entries pass, including all 13 existing entries; no Qt find/link is required. |
+| Clean Debug GUI ON build in `build/8c-gui-clean` | 16/16 CTest entries pass, including Qt Test offscreen. |
+| Clean headless debug-container build in `build/8c-debug-containers` | 15/15 pass with `-D_GLIBCXX_DEBUG -D_GLIBCXX_ASSERTIONS`; this is not ASan/UBSan and does not mix debug-container ABI with Qt binaries. |
+| Incremental regression | 6,211 assertions; six pre-refactor 8B evidence fingerprints remain exact. Full execution and incremental batches of 1/7/64 actions, with pause/resume/step, have identical complete serialized evidence/results. Fixtures include both example policies, retries, cutoff, infeasibility and empty input. Cancellation before release/during exit and owned-input lifetime are also checked. |
+| Snapshot/mailbox regression | 1,126 assertions; independent owned values, bounded projections, monotonic sequences, authoritative capacity/reservations, committed-leg interpolation, 1,000 coalesced publications and rejection of old serials/generations. |
+| Qt Test | Three functional test slots pass (plus init/cleanup: five Qt Test passes total). Strict original totals and full terminal traces match headless for both policies after pause, step, speed change, resize, minimize and a deliberate 200 ms GUI-thread stall. Reset/empty/infeasible/missing-file cases, cancellation, repeated cycles, active/paused shutdown and eight-car/million-floor bounded overview pass. |
+| Actual Windows interaction | Smoke and application windows launched. Published example loaded; start, pause, step, resume, speed change, reset, repeated runs, invalid horizon, partial cancellation, both-policy completion and active-window close were observed. The closed process exited. Genuine screenshots remain in ignored `build/screenshots/`. |
+| Local deployment | windeployqt plus matching UCRT64 dependency closure; launched with only Windows system directories on process PATH. Module paths confirmed local Qt/ICU/compiler runtime and `platforms/qwindows.dll`; published comparison completed. No clean-machine or installer test is claimed. |
+| Existing demonstrations | Physical CLI totals/stops/exits match the 8B table above; controlled harness still distinguishes ETD from nearest and is explicitly nonphysical. |
+
+Fingerprints were captured from the published 8B executable before refactoring, including event identities/order, observed/occurred times, attempts, original private attributes, destination/exit times, final states and evaluation. They are regression evidence, not a formal collision-free proof. The GUI test separately compares the full serialized strings. The example totals are not hardcoded in application logic.
+
+Ordinary compiler warnings were checked. The existing toolchain does not supply the required MinGW ASan/UBSan runtimes; no new sanitizer installation was performed and no Task 8C sanitizer pass is claimed. Existing 8B physics tests cover simultaneous Requests, sparse/negative floors, zero door durations and capacity/retry edges; incremental/GUI checks extend, rather than replace, that evidence. Test counts, polling intervals and shutdown timeouts are project checks, not official performance targets or measured FPS/heap guarantees.
+
+## Task 8C final review, limits and handoff
+
+The final self-review checked authority separation, deterministic traces, causal stepping, thread/object lifetime, owned/coalesced snapshots, kit/runtime compatibility, playback/comparison, visual truth, resource limits and restricted-source/Git integrity. No HLD/LLD, D/P/B policy, A-01 through A-05, original objective or external JSON/CSV field/event was changed. Full configuration including seed still reaches each allocator before Requests; no future cohort/private passenger details enter allocation.
+
+GUI admission is explicitly limited to 5,000 originals and 64 cars; weight input is 0.01-1,000,000 kg with two decimal places. Existing physical numeric/evidence limits still apply. Floor graphics are a bounded overview, not one widget per floor; very large ranges compress nearby floors and long stop/service descriptions are abbreviated. Pan/zoom and tooltips help, but this is not an individual-floor explorer for million-floor scenarios. Snapshot/evaluation construction scans retained evidence and is not a constant-time/real-time guarantee. Logical record budgets do not prove a heap ceiling; exhausted-heap injection, soak/FPS measurements, alternative kits, high-DPI/multiple-monitor configurations and clean-machine redistribution remain unverified.
+
+Official Task 8's local implementation gate is satisfied: actual building/elevator simulation, timestamped requests, original-clock evaluation and a working graphical allocation demonstration. Owner review and push approval remain separate. **Task 9 has not started; C-02/C-03 remain unresolved Task 10 dependencies; no ESP32, BLE/WiFi or output.csv implementation was added.**

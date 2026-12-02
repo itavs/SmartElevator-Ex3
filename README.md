@@ -12,7 +12,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-7 and internal milestone 8A are complete and published at `5184882cc0800d01e4f2ffe3cd03ff7c8d5c3200`. Task 8 remains IN PROGRESS. Task 8B now supplies a tested headless physical simulator with append-only scheduling, lifecycle/retry evidence and original-cohort evaluation; local commits await independent review and separate push approval. Task 8C GUI, Task 9 and hardware integration have not started. The final local contract remains authoritative and original sources stay private.
+Tasks 1-7 and milestones 8A/8B are complete and published; the published 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Task 8C adds a live Qt 6 desktop GUI, incremental execution and equivalent two-policy evaluation. Official Task 8 is implementation/verification complete locally, with owner review and separate publication approval pending. Task 9, output.csv implementation and hardware integration have not started. The final local contract remains authoritative and original sources stay private.
 
 ## Sources and evidence labels
 
@@ -37,7 +37,8 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/ALLOCATION_METHOD.md` - completed and published Task 5 allocation design.
 - `docs/SIMULATION_PARAMETERS.md` - completed and published Task 6 configuration inventory.
 - `docs/REQUEST_GENERATOR.md` - Task 7 implementation, deterministic protocol and executed verification.
-- `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A/8B implementation/test evidence, approved B-01 through B-05 policies, limitations and Task 8C readiness.
+- `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A/8B/8C implementation and verification evidence, approved policies and remaining limitations.
+- `docs/GUI_USER_GUIDE.md` - verified Qt kit, build/launch instructions, controls, comparison, deployment checks and limitations.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
 - `docs/CONTRACT_STATUS.md` - final authority, binding behavior, approved conventions and open Task 10 dependencies.
 - `agent/FIRST_MESSAGE.md` - read-only onboarding for a new agent.
@@ -54,7 +55,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 
 ## Current review gate
 
-Task 8A is published. Task 8B is implemented and verified locally, ready for independent review; see [TASK8_IMPLEMENTATION_PLAN.md](docs/TASK8_IMPLEMENTATION_PLAN.md). The owner approved B-01 through B-05; the older 1 ms delay/periodic retry/100-attempt proposals were not adopted. Task 8 remains incomplete; push and Task 8C require separate authorization. Routine verification does not begin Task 9.
+Task 8A/8B are published. Task 8C has been implemented and verified locally, including an actual Windows GUI demonstration; see [TASK8_IMPLEMENTATION_PLAN.md](docs/TASK8_IMPLEMENTATION_PLAN.md) and [GUI_USER_GUIDE.md](docs/GUI_USER_GUIDE.md). The owner approved implementation, verification and local commits; push still needs separate approval. B-01 through B-05 are unchanged; the older 1 ms delay/periodic retry/100-attempt proposals were not adopted. Routine verification does not begin Task 9.
 
 Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 
@@ -62,7 +63,7 @@ Approved project recovery conventions distinguish one logical passenger trip fro
 
 Public repository: [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3).
 
-Published history includes Tasks 1-7, the Task 5 mathematical-rendering repair and Task 8A. Task 8B is local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
+Published history includes Tasks 1-7, the Task 5 mathematical-rendering repair and Task 8A/8B. Task 8C changes remain local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
 
 ## Headless build and run (Tasks 7, 8A and 8B)
 
@@ -82,4 +83,18 @@ Supply COUNT and HORIZON_SECONDS explicitly; these are separate preparation inpu
 
 The older allocation harness remains nonphysical. The new simulate executable executes real virtual-time movement, doors and passenger service, with full internal evidence. Its explicit inputs are CONFIG, COUNT, HORIZON_SECONDS, PASSENGER_KG and etd/nearest/both; 70 kg above is an example, not a default. Both comparisons reuse the same originals and private passenger attributes. Console diagnostics do not implement output.csv; incomplete service returns a non-success status and cannot supply a misleading full-cohort total.
 
-Thirteen CTest entries cover Task 7/8A regressions and physical/evidence/coordinator/CLI checks. Finite numeric/resource boundaries and the generated-time conversion limit are explicit in the [Task 8 plan](docs/TASK8_IMPLEMENTATION_PLAN.md). The allocator cannot inspect future Requests or private passenger weights. No Qt/ESP-IDF dependency is needed for headless builds. Task 8C needs a separately approved compatible Qt kit; C-02/C-03 remain open Task 10 output dependencies.
+Fifteen headless CTest entries cover all 13 previous Task 7/8A/8B checks plus incremental equivalence and snapshot ownership. The optional GUI build adds a sixteenth Qt Test entry. Finite numeric/resource boundaries and the generated-time conversion limit are explicit in the [Task 8 plan](docs/TASK8_IMPLEMENTATION_PLAN.md). The allocator cannot inspect future Requests or private passenger weights. No Qt/ESP-IDF dependency is needed for headless builds. C-02/C-03 remain open Task 10 output dependencies.
+
+## Live Qt GUI
+
+The optional `SMART_ELEVATOR_BUILD_GUI` switch is OFF by default. The verified Windows kit is MSYS2 UCRT64 Qt 6.11.2-2 with GCC 16.2.0-4, CMake 4.3.1 and Ninja 1.13.2. With those tools selected (see the [exact setup and commands](docs/GUI_USER_GUIDE.md)):
+
+```powershell
+$env:PATH = "C:/msys64/ucrt64/bin;$env:PATH"
+cmake -S . -B build/qt-gui -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64 -DSMART_ELEVATOR_BUILD_GUI=ON
+cmake --build build/qt-gui
+ctest --test-dir build/qt-gui --output-on-failure
+./build/qt-gui/elevator_gui.exe
+```
+
+Select the configuration, count, horizon, weight and ETD/nearest/both. Start, pause, single-step, resume, cancel and reset operate on live worker-owned sessions. Speed changes presentation pacing only. The GUI displays authoritative movement/doors, capacity, pending stops, bounded recent events and fixed-original-cohort evaluation. An incomplete cohort shows a labeled partial subtotal, never a false complete objective. The same example produces ETD `1224.5798534073192` s and nearest `1451.8569231836666` s, with 20 completed originals and 40 stops each; full event/lifecycle traces match headless execution. These are measured regression results, not application constants or a universal policy ranking.

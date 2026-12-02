@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 8B headless physical simulation, approved B-01 through B-05 policies, integration, routine verification, documentation and local commits. No push, GUI implementation (8C), Task 9, output.csv implementation or hardware. The final class contract, A-01 through A-05, HLD/LLD and ETD boundaries remain unchanged.
+**Current authorization (2026-12-02):** Task 8C live Qt GUI, incremental execution, integration, routine verification, documentation and local commits, including the conditionally authorized compatible Qt setup. No push, Task 9, output.csv implementation or hardware. The final class contract, A-01 through A-05, HLD/LLD, D-01 through D-05 and B-01 through B-05 remain unchanged.
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-7 and internal milestone 8A are complete and published at `5184882cc0800d01e4f2ffe3cd03ff7c8d5c3200`. Task 8 is IN PROGRESS. Milestone 8B is implemented and verified locally, ready for independent review and separate publication approval. Milestone 8C and official Tasks 9-12 have not started.
+**Status:** Tasks 1-7 and internal milestones 8A/8B are complete and published, with 8B ending at `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Task 8, including 8C GUI, is implementation/verification complete locally; owner review and separate publication approval remain pending. Official Tasks 9-12 have not started.
 
 ## Reading the task entries
 
@@ -113,7 +113,7 @@ Build the full building-and-elevator simulation using timestamped passenger requ
 
 **Completion criteria (proposed project gate):** A documented scenario runs through the simulation and GUI; allocation behavior and total request-to-destination measurements are demonstrated. Any limitations are reported. This evidence does not mark Task 9 complete.
 
-**Status:** IN PROGRESS. Internal milestone 8A is complete and published. Milestone 8B headless physical simulation is implemented and verified under approved B-01 through B-05, including actual movement/service, append-only scheduling, causal retries, evidence and fixed-cohort evaluation. Its local commits await independent owner review and separate push approval; see [TASK8_IMPLEMENTATION_PLAN.md](TASK8_IMPLEMENTATION_PLAN.md). Milestone 8C Qt GUI has not started and requires approval/tooling. These are internal milestones, not new official tasks. Task 8 is not complete; C-02/C-03 remain unresolved Task 10 dependencies.
+**Status:** COMPLETE at the local implementation/verification gate; owner review and separate publication approval pending. Milestones 8A/8B are published. Milestone 8C adds live Qt 6 Widgets/QGraphicsView, worker-owned incremental sessions, bounded immutable presentation, playback controls and fair ETD/baseline comparison. Clean headless/GUI builds passed 15/16 CTest entries respectively; the actual Windows GUI demonstrated the published physical results with full-trace equivalence checked automatically. See [TASK8_IMPLEMENTATION_PLAN.md](TASK8_IMPLEMENTATION_PLAN.md) and [GUI_USER_GUIDE.md](GUI_USER_GUIDE.md) for evidence and limitations. These are internal milestones, not new official tasks. Approved B-01 through B-05 remain intact. C-02/C-03 remain unresolved Task 10 dependencies; Task 9 has not started.
 
 ## Task 9 - Testing strategy
 
