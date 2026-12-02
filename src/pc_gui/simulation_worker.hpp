@@ -1,0 +1,42 @@
+#pragma once
+#include "smartelevator/presentation_mailbox.hpp"
+#include "smartelevator/run_coordinator.hpp"
+#include <QObject>
+#include <QElapsedTimer>
+#include <QTimer>
+#include <cfenv>
+
+namespace smartelevator {
+class SimulationWorker final:public QObject {
+    Q_OBJECT
+public:
+    explicit SimulationWorker(std::shared_ptr<PresentationMailbox> mailbox):mailbox_(std::move(mailbox)){numeric_environment_valid_=std::fegetenv(&numeric_environment_)==0;}
+    void start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection);
+    void pause(std::uint64_t);
+    void resume(std::uint64_t);
+    void step(std::uint64_t);
+    void cancel(std::uint64_t);
+    void reset(std::uint64_t);
+    void setSpeed(std::uint64_t,double);
+    void shutdown();
+signals:
+    void fault(quint64 generation,QString message);
+private:
+    void tick();
+    void publish(std::size_t);
+    void fail(const std::string&);
+    void anchor();
+    std::shared_ptr<PresentationMailbox> mailbox_;
+    std::array<std::unique_ptr<RunSession>,2> sessions_;
+    std::array<std::shared_ptr<const GuiSnapshot>,2> terminal_snapshots_;
+    std::array<std::shared_ptr<const RunResult>,2> terminal_results_;
+    std::array<double,2> cursor_{},anchor_{};
+    std::array<std::uint64_t,2> serial_{};
+    std::uint64_t generation_=0;
+    double speed_=20;
+    QElapsedTimer elapsed_;
+    QTimer* timer_=nullptr;
+    std::fenv_t numeric_environment_{};
+    bool numeric_environment_valid_=false;
+};
+} // namespace smartelevator

@@ -5,13 +5,15 @@
 #include <mutex>
 
 namespace smartelevator {
+struct RunResult;
 struct PresentationFrame {
     std::uint64_t generation,serial;
     std::size_t channel;
     double display_time_s;
     std::shared_ptr<const GuiSnapshot> snapshot;
+    std::shared_ptr<const RunResult> terminal_result=nullptr;
 };
-// Two fixed slots, latest display only. Physical evidence never enters this mailbox.
+// Two fixed slots coalesce display frames only; terminal evidence has immutable shared ownership.
 class PresentationMailbox {
 public:
     void reset(std::uint64_t generation){std::lock_guard<std::mutex> lock(mutex_);generation_=generation;frames_={};serials_={};}

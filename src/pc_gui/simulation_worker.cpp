@@ -1,0 +1,67 @@
+#include "simulation_worker.hpp"
+#include "smartelevator/config.hpp"
+#include "smartelevator/generator.hpp"
+#include <QThread>
+#include <cmath>
+
+namespace smartelevator {
+void SimulationWorker::fail(const std::string& message){if(timer_)timer_->stop();emit fault(generation_,QString::fromStdString(message));}
+void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection){
+    reset(generation);
+    // Native Windows threads may start with different x87 precision. Match the caller's
+    // environment so exact original-clock evaluation agrees with the headless CRT thread.
+    if(!numeric_environment_valid_||std::fesetenv(&numeric_environment_)!=0){fail("Cannot establish the caller's floating-point environment.");return;}
+    try {
+        if(count>5000||selection<0||selection>2){fail("GUI supports at most 5000 originals; select a valid allocation policy.");return;}
+        auto config=loadConfig(path.toStdString());if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
+        const auto& c=std::get<SimulationConfig>(config);
+        if(c.building.elevators.size()>64){fail("GUI supports up to 64 elevators. Headless support is documented separately.");return;}
+        auto horizon_ms=parseHorizonMilliseconds(horizon.toStdString());if(auto* e=std::get_if<Error>(&horizon_ms)){fail(e->message);return;}
+        auto generated=generateRequests(c,{count,std::get<std::uint64_t>(horizon_ms)});if(auto* e=std::get_if<Error>(&generated)){fail(e->message);return;}
+        std::array<std::unique_ptr<RunSession>,2> prepared;
+        for(std::size_t i=0;i<2;++i)if(selection==2||selection==static_cast<int>(i)){
+            auto session=RunSession::prepare(c,std::get<std::vector<Request>>(generated),RunSettings{weight},i==0?AllocationPolicy::estimated_destination:AllocationPolicy::nearest_source);
+            if(auto* e=std::get_if<Error>(&session)){fail(e->message);return;}
+            prepared[i]=std::move(std::get<std::unique_ptr<RunSession>>(session));prepared[i]->resume();
+        }
+        sessions_=std::move(prepared);
+        if(!timer_){timer_=new QTimer(this);timer_->setInterval(16);connect(timer_,&QTimer::timeout,this,&SimulationWorker::tick);}
+        anchor();for(std::size_t i=0;i<2;++i)if(sessions_[i])publish(i);timer_->start();
+    }catch(const std::exception& e){fail(e.what());}
+}
+void SimulationWorker::anchor(){for(std::size_t i=0;i<2;++i)anchor_[i]=sessions_[i]?std::max(cursor_[i],sessions_[i]->now()):0;elapsed_.restart();}
+void SimulationWorker::publish(std::size_t i){
+    if(terminal_snapshots_[i]){mailbox_->publish({generation_,++serial_[i],i,cursor_[i],terminal_snapshots_[i],terminal_results_[i]});return;}
+    auto value=sessions_[i]->snapshot();if(auto* e=std::get_if<Error>(&value)){fail(e->message);return;}
+    auto snapshot=std::make_shared<const GuiSnapshot>(std::get<GuiSnapshot>(std::move(value)));
+    if(sessions_[i]->terminal()){
+        auto result=sessions_[i]->takeResult();if(auto* e=std::get_if<Error>(&result)){fail(e->message);return;}
+        terminal_results_[i]=std::make_shared<const RunResult>(std::get<RunResult>(std::move(result)));terminal_snapshots_[i]=snapshot;
+    }
+    mailbox_->publish({generation_,++serial_[i],i,cursor_[i],std::move(snapshot),terminal_results_[i]});
+}
+void SimulationWorker::tick(){
+    try {
+        bool active=false;
+        for(std::size_t i=0;i<2;++i)if(sessions_[i]){
+            auto& s=*sessions_[i];if(s.terminal()||s.paused())continue;active=true;
+            const double target=anchor_[i]+static_cast<double>(elapsed_.elapsed())/1000.0*speed_;
+            for(std::size_t n=0;n<64&&!s.terminal();++n){
+                if(QThread::currentThread()->isInterruptionRequested()){shutdown();return;}
+                const auto next=s.nextActionTime();if(next&&*next>target)break;
+                auto status=s.advance();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}
+            }
+            cursor_[i]=s.terminal()?s.now():std::max(s.now(),std::min(target,s.nextActionTime().value_or(s.now())));
+            publish(i);
+        }
+        if(!active&&timer_)timer_->stop();
+    }catch(const std::exception& e){fail(e.what());}
+}
+void SimulationWorker::pause(std::uint64_t g){if(g!=generation_)return;if(timer_)timer_->stop();for(std::size_t i=0;i<2;++i)if(sessions_[i]){sessions_[i]->pause();publish(i);}}
+void SimulationWorker::resume(std::uint64_t g){if(g!=generation_)return;for(auto& s:sessions_)if(s)s->resume();anchor();if(timer_)timer_->start();}
+void SimulationWorker::step(std::uint64_t g){if(g!=generation_)return;pause(g);for(std::size_t i=0;i<2;++i)if(sessions_[i]&&!sessions_[i]->terminal()){auto status=sessions_[i]->singleStep();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}cursor_[i]=sessions_[i]->now();publish(i);}anchor();}
+void SimulationWorker::cancel(std::uint64_t g){if(g!=generation_)return;if(timer_)timer_->stop();for(std::size_t i=0;i<2;++i)if(sessions_[i]){if(!sessions_[i]->terminal()){auto status=sessions_[i]->cancel();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}}cursor_[i]=sessions_[i]->now();publish(i);}}
+void SimulationWorker::reset(std::uint64_t g){if(timer_)timer_->stop();for(auto& s:sessions_){if(s&&!s->terminal())s->cancel();s.reset();}terminal_snapshots_={};terminal_results_={};generation_=g;cursor_={};anchor_={};serial_={};}
+void SimulationWorker::setSpeed(std::uint64_t g,double speed){if(g!=generation_||!std::isfinite(speed)||speed<=0||speed>200)return;speed_=speed;anchor();}
+void SimulationWorker::shutdown(){if(timer_)timer_->stop();for(auto& s:sessions_)if(s&&!s->terminal())s->cancel();}
+} // namespace smartelevator
