@@ -2,11 +2,11 @@
 
 ## 1. Status, scope and authority
 
-Tasks 1-10 are independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. Task 11A readiness review is complete. **Task 11B is locally implemented and compile-verified**, pending independent owner review and separate publication approval. **Official Task 11 is IN PROGRESS, not complete. Task 12 has not started.** No device execution is claimed.
+Tasks 1-10 are independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. Task 11A is reviewed; **Task 11B is independently reviewed and published at `a3f1df50adec54cdc0b90e1ce5f71c3989d68210`**. **Task 11C is locally implemented, host-tested and firmware-compile-verified, pending independent review/publication.** Official Task 11 is IN PROGRESS. Task 11D, 11E and 12 have not started; no device execution is claimed. Section 10 records current 11C evidence; sections 2-7 retain the historical 11B record.
 
 The private PDF page 2 Task 11 requires allocation on an ESP and actual BLE/WiFi communication with the PC simulator. The final private class contract remains authoritative and unchanged. [HLD](HLD.md), [LLD](LLD.md), [allocation design](ALLOCATION_METHOD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [contract record](CONTRACT_STATUS.md) and [testing strategy](TEST_STRATEGY.md) govern behavior. Older status statements in those historical reviews do not reverse subsequent owner approvals.
 
-Owner-approved Task 11B choices: ESP32-S3; ESP32-S3-DevKitC-1-N8R8 reference board; ESP-IDF **v5.5.6**; Windows host; C++17; initially enabled exceptions; reuse the existing core. The compile target does not identify actual owned hardware. No Wi-Fi/TCP/BLE, transport envelope, remote endpoint, PC timing change, provisioning, firewall rule or flashing is implemented/authorized in this milestone.
+Owner-approved Task 11B choices: ESP32-S3; ESP32-S3-DevKitC-1-N8R8 reference board; ESP-IDF **v5.5.6**; Windows host; C++17; initially enabled exceptions; reuse the existing core. The compile target does not identify actual owned hardware. Task 11B did not implement communication. Subsequent owner authorization for Task 11C covers Wi-Fi/TCP envelopes and independent PC/ESP communication boundaries, verification and local commits only. No push, simulator/timing/GUI/CSV integration, provisioning, firewall change or flashing is authorized.
 
 Preserve A-01 through A-05, H-01 through H-04/Architecture A, D-01 through D-05/P-01 through P-08 and B policies. PC retains physics, virtual time, executable stop scheduling, original passengers/retries, journal, evaluation and CSV. The embedded core only owns allocation and permitted predictions. Full configuration/seed is supplied before Requests; future demand is neither embedded as a live scenario nor reconstructed from seed.
 
@@ -122,15 +122,79 @@ Read-only serial enumeration again found only COM3/COM4 Bluetooth links, not ESP
 | Milestone | Scope, required inputs and exit gate | Status / stopping point |
 |---|---|---|
 | 11A | Read-only hardware/tool/core/transport/timing readiness proposal | Reviewed. Proposed networking/timing details are not implemented by 11B approval. |
-| 11B | Isolated exact SDK, C++17/exception build of unchanged real core, small diagnostic and host regression | Locally compile-verified; independent review/push approval next. Stop before flashing/networking. |
-| 11C | Approved framing/session/readiness/resource policy; implement PC and ESP transport boundaries | NOT STARTED. Loopback tests alone will not establish real wireless evidence. |
+| 11B | Isolated exact SDK, C++17/exception build of unchanged real core, small diagnostic and host regression | Independently reviewed and published at a3f1df5. No device execution. |
+| 11C | Approved framing/session/readiness/resource policy; implement PC and ESP transport boundaries | Locally implemented, host loopback tested and firmware compiled; independent review next. No push or real wireless evidence. |
 | 11D | Approved latency/virtual-time/equal-time/cancel policy; endpoint abstraction and coordinator/GUI integration | NOT STARTED. Preserve local path, one pending decision, P-02 fresh complete ordered single-delivery observations and final allocations; no local fallback. |
 | 11E | Actual identified board/link, authorized flash/provisioning, resource/numeric/failure and real PC-to-ESP evidence | NOT STARTED. Required for official Task 11 completion. |
 
-Remaining approval gates: actual board access; firmware deployment; Wi-Fi/TCP implementation and private credentials; remote envelopes/session/error observability; initialization readiness; P-02 ordering/capture barriers; disconnect/duplicate/late-response rules; response latency and virtual-time mapping; retained decision handling; target heap/stack/PSRAM measurements; close-score numerical verification; actual wireless demonstration. The selected SDK does not settle any of them.
+Remaining gates after 11C: independent transport review; actual board identification/access; separately authorized deployment/private credentials; actual post-plan P-02 capture; coordinator integration and response-latency/virtual-time/equal-time/pause/cancel policy; on-device retained-decision/failure behavior; target heap/stack/PSRAM/latency and close-score numerical measurements; actual wireless demonstration. Protocol readiness, sequence and batch-barrier behavior is host-tested, not device-verified.
 
 Task 10 remains complete within its restricted successful-run export scope. C-02/C-03 failure/incomplete representation limits remain; no added external events, columns, metadata or alternate output file. The x87/clean-machine deployment and unverified hardware limitations remain. Official Task 11 stays IN PROGRESS and Task 12 stays NOT STARTED.
 
 ## 9. Local review/publication gate
 
-Only new firmware/test/build-integration files and minimal README/roadmap status alignment belong to this milestone. SDK/tools/venv, sdkconfig, binaries, build products, logs and private sources are excluded. One coherent local commit is authorized; no push. The independent reviewer should build the firmware with the exact SDK and rerun host tests, then distinguish those results from missing device execution. A Git source archive includes tracked source only and is the review package; it does not include installed tools or hardware evidence.
+Only Task 11C communication, firmware/test/build integration and relevant documentation changes belong to the current milestone. SDK/tools/venv, sdkconfig, binaries, build products, logs and private sources are excluded. Coherent local commits are authorized; no push. Independent review should build with the exact SDK, rerun host tests and distinguish those results from absent device execution. A committed Git source archive excludes local private sources and generated artifacts.
+
+## 10. Task 11C implementation and actual verification
+
+Session: 2026-12-02, Asia/Jerusalem. Baseline main/origin/main was a3f1df50adec54cdc0b90e1ce5f71c3989d68210, clean, 0/0 after fetch. No SDK/tool/dependency installation, hardware connection, serial opening, flashing, provisioning, firewall change or external-network test occurred. Task 11C changes do not alter the portable allocation algorithm, simulator, scheduler, coordinator/session, GUI, journal, evaluation, retry conventions or CSV exporter. D-01..D-05, P-01..P-08 and the external contract remain unchanged.
+
+### 10.1 Source boundaries
+
+| Files / target | Responsibility |
+|---|---|
+| include/smartelevator/transport.hpp; src/transport/frame.cpp, codec.cpp | Bounded frames and strict internal envelopes; owned exact class values; existing config decoder reuse. |
+| src/transport/session.cpp, allocator_host.cpp | Shared real allocator peer, readiness and observation barriers, final replay, terminal failure. |
+| include/smartelevator/tcp_transport.hpp; src/transport/tcp.cpp, client.cpp | Windows/POSIX/lwIP socket ownership/deadlines; PC protocol boundary without decision logic. |
+| tools/allocation_transport_server.cpp, allocation_transport_peer.cpp | Standalone controlled PC listener and real-core host peer; neither controls simulator virtual time. |
+| tests/transport_tests.cpp; root CMakeLists.txt | New focused CTest entry and independent transport targets, existing warning settings. |
+| esp32/components/allocation_transport/CMakeLists.txt | Compiles shared transport plus unchanged config.cpp/core dependencies; no forked parser/algorithm. |
+| esp32/main/communication_host.hpp, communication_host.cpp, Kconfig.projbuild | Wi-Fi station and one TCP session; empty private configuration fails closed. |
+| esp32/main/main.cpp, main/CMakeLists.txt, CMakeLists.txt, sdkconfig.defaults | Communication entry, optional retained 11B diagnostic, C++17 and fitting reference partition. |
+
+Full carrier schemas, state machine, sequence/replay rules, bounds, memory accounting and host commands are in [TRANSPORT_PROTOCOL.md](TRANSPORT_PROTOCOL.md). Build/configuration commands are in [esp32/README.md](../esp32/README.md). Raw original SimulationConfig text, including seed, is sent inside payload_json; no round trip through a binary64 seed occurs. Parsed real quantities use the existing binary64 domain; nonzero time/load underflow is explicitly rejected. No new class field or external message type is added.
+
+### 10.2 Host evidence actually executed
+
+The existing GCC 16.2.0/UCRT64, CMake 4.3.1, Ninja 1.13.2 and matching Qt 6.11.2 kit were reused without IDF activation in host processes. Incremental builds in build/task11b-headless and build/task11b-gui compile all new targets; no fresh-clean build or new sanitizer run is claimed.
+
+| Check | Actual result |
+|---|---|
+| transport_tests | PASS 1251 assertions, including all 30 authorized transport categories. |
+| Real socket integration | Loopback ephemeral ports; actual peer AllocationEngine, multiple decisions, exact replay and fresh identical batches. Scripted malformed peers are negative tests only. |
+| Separate-process server and peer | PASS two real decisions using examples/simulation-config.example.json: Transport1/Transport2 -> Cedar. Explicitly synthetic observations, no physical execution. |
+| Full headless CTest | PASS 19/19: preserved 18 plus transport_tests. |
+| Full GUI-enabled CTest | PASS 20/20: preserved 19 plus transport_tests; Qt offscreen regression, no new native visual session. |
+| embedded_fixture_tests | PASS 222 assertions; unchanged typed diagnostic/reference/profile tests. |
+| output_csv_tests | PASS 216 assertions; unchanged external format and restricted export policy. |
+| incremental_tests example --portable | PASS 13178 assertions; unchanged same-build trace/lifecycle checks. The default Windows reference profile also passes CTest. |
+| Physical demonstration, 20 originals | Unchanged ETD total 1224.5798534073192, end 144.50008138429274; nearest total 1451.8569231836666, end 185.39134102574442. Both 20 completions/exits, 40 stops, zero failed pickup. |
+
+The transport matrix includes bytewise/fragmented/coalesced frames, invalid lengths/UTF-8/JSON, unsupported versions/types/session/sequence, missing config/observations, actual readiness, all-member batch application, old-frame suppression before observe, fresh identical observations, exact ID/seed/integral lexemes, negative/sparse/range floors, optional metadata/unknown occupancy, Request/Response correlation, exact/conflicting replay, retained final choice, changed eligible replay rejection, malformed replies, pending disconnect, second-pending rejection, receive deadline, resource admission and repeated shutdown. An oversized configuration never receives CONFIG_READY. Failed/incomplete batches do not certify readiness. Tests exercise the real core, not only mocks.
+
+One test-helper template deduction error was corrected before the first successful transport run. Subsequent review added explicit nonzero real-underflow rejection and a regression for it. An initial manual portable-test command omitted the required -- prefix and was rejected; the correctly invoked command produced the result above. No baseline test or production simulation code was weakened/changed.
+
+Local ignored evidence includes build/task11c-headless-ctest.log, task11c-gui-ctest.log, task11c-gui-final-build.log and firmware logs below. Test counts are assertion/CTest results, not line/branch coverage. No new target runtime, ASan/UBSan, x87 or clean-machine deployment claim is made.
+
+### 10.3 Firmware compile/link and static evidence
+
+Reused exact SDK v5.5.6 / commit 880a203ae603d08a94d06aa01e0d6761958e5e9e; Xtensa ESP GCC 14.2.0, esp-14.2.0_20260121; SDK Python 3.12.16, CMake 3.30.2 and Ninja 1.12.1. Fresh build/task11c-esp32 was created without deleting earlier builds. Initial build linked successfully but correctly failed the old 1MiB partition size gate. Defaults now select the SDK's single-app-large 1500KiB partition. A new ignored sdkconfig-large applies the defaults without deleting the first configuration; final build and size checks pass.
+
+| Offline check | Actual result / limit |
+|---|---|
+| Project compile units | 11 C++ units: 3 unchanged core, 5 shared transport, 1 unchanged config decoder, main and communication_host. Every effective last standard flag is -std=c++17, with -fexceptions; RTTI disabled. |
+| Final image | Linker image 1296733 bytes; padded .bin 1296848 (0x13c9d0). Factory partition 1536000 (0x177000), free 239152 bytes (about 16%). Bootloader 20464 bytes. |
+| Static mapping | DIRAM 115575/341760, including .data 20220 and .bss 20376. Flash code 947122, flash data 237996. These are linker sections, not runtime free heap. |
+| Linked application symbols | Actual AllocationEngine.allocate, AllocatorSession.handle, runCommunicationHost and decodeConfig present. Unused loadConfig file-loader discarded. No PC simulator/coordinator/scheduler/journal/Qt/output symbols. |
+| Linked SDK dependencies | Wi-Fi, lwIP, netif/events, NVS, SDK C++/FreeRTOS/runtime and their SDK dependencies, including a transitive esp_psram archive. CONFIG_SPIRAM remains disabled; no PSRAM use is enabled or measured. No bt component. |
+| Private configuration | Generated SSID/password/PC address empty; default app is communication, not fixture. No real credentials or network attempt. |
+| Warnings | SDK C headers/macros use include_next, flexible/zero-size arrays and designated initializers, producing extension warnings under C++17/pedantic. No standard relaxation or warning suppression was added. No project-source warning or final link/partition error remains. |
+| Hardware measurements | NOT VERIFIED: runtime heap/stack, PSRAM, socket/Wi-Fi peaks, physical latency, target numeric choices or wireless operation. |
+
+Final ignored artifacts: build/task11c-esp32/compile_commands.json, config/sdkconfig.h, project_description.json, ELF/map/bin/partition files; build/task11c-build-confirmed.log and task11c-size-confirmed.log. Compile flags, configuration and defined ELF symbols were checked programmatically; no target connection was used. app metadata may contain the precommit parent with dirty suffix because builds precede the source commit.
+
+### 10.4 Remaining boundary and review gate
+
+Task 11C is locally ready for independent source review, not publication or official Task 11 completion. No physical run occurred. The protocol proves ordered synthetic batch admission; Task 11D must establish actual accepted-plan snapshot capture, simulator endpoint dispatch and an approved timing/equal-time/pause/cancel policy. Task 11E must identify/deploy to a board and verify real Wi-Fi, resource use, failure behavior and numerical conformance. No automatic reconnect, replacement decision or local fallback is introduced.
+
+Application session IDs do not authenticate peers; this plaintext protocol is for a trusted isolated private LAN only, with loopback as the tested/default host bind. Credentials remain untracked and future provisioning requires approval. C-02/C-03 retain the Task 10 incomplete/failure representation limitations; internal logs do not solve them. x87 and clean-machine/filesystem/deployment limits remain unchanged. Task 11D/11E and Task 12 have not started. Stop after local review commits; no push.

@@ -1,14 +1,12 @@
-# ESP32-S3 compile-only allocation diagnostic
+# ESP32-S3 allocation communication host
 
-Task 11B targets ESP32-S3-DevKitC-1-N8R8 with **ESP-IDF v5.5.6**, C++17 and exceptions enabled. This reference target is not an identified connected board. No Wi-Fi/TCP/BLE, remote session, simulator timing change or hardware flashing is implemented. Official Task 11 is not complete.
+Task 11C compiles the owner-selected ESP32-S3-DevKitC-1-N8R8 reference target using **ESP-IDF v5.5.6**, C++17, exceptions and no RTTI. The reference target is not an identified connected board. Host loopback tests use real TCP and the real shared allocation engine; they do not establish physical ESP32 or wireless execution. Official Task 11 remains in progress. Task 11D/11E simulator integration, remote timing policy and hardware deployment have not started.
 
-The firmware compiles the real shared domain/value/allocation sources through `components/allocation_core/CMakeLists.txt`. `main/allocation_fixture.hpp` constructs a small typed configuration and permitted observations, invokes AllocationEngine and checks the response and exact replay. `main/main.cpp` only integrates SDK logging and optional future runtime diagnostics. No input files, generator, simulator, journal, GUI or output writer are linked into this application.
+The firmware references the existing domain/value/engine sources without copies or modifications. allocation_transport adds shared frame/JSON/session/socket code and reuses the existing exact configuration decoder. Platform Wi-Fi startup is isolated in main/communication_host.cpp. No Qt, simulator, scheduler, generator, journal, evaluator or CSV writer is linked. [TRANSPORT_PROTOCOL.md](../docs/TRANSPORT_PROTOCOL.md) defines envelopes, limits and lifecycle; [TASK11_IMPLEMENTATION_PLAN.md](../docs/TASK11_IMPLEMENTATION_PLAN.md) records actual evidence.
 
-See [TASK11_IMPLEMENTATION_PLAN.md](../docs/TASK11_IMPLEMENTATION_PLAN.md) for exact environment provenance, build verification, admission profile, host references, limitations and later approval gates.
+## Reproduce the Windows firmware build
 
-## Reproduce the supported Windows build
-
-Use the separately installed approved SDK/tools. In a fresh PowerShell, from the repository root:
+Use the existing isolated SDK without installing/upgrading tools. From the repository root in a fresh PowerShell:
 
 ```powershell
 $espRoot = Join-Path $env:USERPROFILE 'esp'
@@ -17,16 +15,32 @@ $env:IDF_TOOLS_PATH = Join-Path $espRoot 'tools-v5.5.6'
 $env:PATH = (Join-Path $env:IDF_TOOLS_PATH 'python_env/idf5.5_py3.12_env/Scripts') + ';' + $env:PATH
 . "$env:IDF_PATH/export.ps1"
 idf.py --version
-$firmwareBuild = Join-Path (Get-Location) 'build/task11b-esp32'
-idf.py -C esp32 -B "$firmwareBuild" set-target esp32s3
-idf.py -C esp32 -B "$firmwareBuild" build
+$firmwareBuild = Join-Path (Get-Location) 'build/task11c-esp32'
+$firmwareConfig = Join-Path $firmwareBuild 'sdkconfig-large'
+idf.py -C esp32 -B "$firmwareBuild" -D IDF_TARGET=esp32s3 -D "SDKCONFIG=$firmwareConfig" build
 idf.py -C esp32 -B "$firmwareBuild" size
 ```
 
-Check every command's exit status; stop on failure. `set-target` is for a fresh build directory: IDF may clean its selected build directory and replace generated sdkconfig when changing target. For later unchanged-target incremental builds, use only `build`. Absolute build paths avoid ambiguity in how IDF resolves `-C` and `-B`.
+Check exit status after every command. A fresh reproduction must use a new sdkconfig: defaults seed a new configuration, not override an old file. Use only build for unchanged-target incremental work. Absolute paths avoid IDF -C/-B ambiguity. Do not delete existing build directories or run set-target/fullclean against previous evidence.
 
-The SDK, tools and Python environment are outside Git. The build directory and generated `esp32/sdkconfig*` are ignored. Only the reviewed `sdkconfig.defaults` is tracked. The configured flash size is 8 MB; the diagnostic has no PSRAM dependency. Do not treat flash capacity as usable runtime heap.
+SDK/tools/venv, generated configs, ELF/bin/map/logs and all build products stay outside Git. Defaults select the SDK single 1500KiB application partition: Wi-Fi/JSON exceed the previous 1MiB diagnostic partition. Flash remains 8MB; PSRAM is not enabled or relied on. This offline reference layout is not permission to overwrite a device.
 
-Both project components explicitly append `-std=c++17` because IDF v5.5.6 otherwise adds its C++23 default after CMake's standard property. Main contains compile-time checks for C++17, binary64 double, exceptions and disabled RTTI. Inspect `compile_commands.json`, response-file flags and `config/sdkconfig.h` when reproducing.
+All three project components append -std=c++17 because IDF otherwise appends C++23 after the CMake property. Main checks C++17, binary64 double, exceptions and disabled RTTI. Inspect compile_commands.json, toolchain/cxxflags and config/sdkconfig.h. SDK headers/macros emit documented extension warnings under C++17/pedantic; no language/warning setting is relaxed to hide them.
 
-No `flash`, `monitor`, provisioning or network command belongs to this milestone. Successful compilation does not prove the printed PASS branch ever ran on a physical device. Runtime stack/heap logging is diagnostic code, not recorded hardware evidence.
+## Private configuration boundary
+
+CONFIG_SMART_ELEVATOR_DIAGNOSTIC defaults disabled. The communication application requires explicit local CONFIG_SMART_ELEVATOR_WIFI_SSID, CONFIG_SMART_ELEVATOR_WIFI_PASSWORD, CONFIG_SMART_ELEVATOR_PC_IPV4 and CONFIG_SMART_ELEVATOR_PC_PORT. Strings default empty; port 3333 is a software convention, not a class requirement. Missing configuration returns an explicit error before initializing Wi-Fi/NVS. No fixed production Requests or fallback network exists.
+
+Later separately authorized provisioning can use ignored build-local sdkconfig/menuconfig. Never put credentials into tracked defaults. Generated configs and resulting firmware contain secrets and must stay private. No real credentials were supplied in 11C. Passwords are not logged. Wi-Fi configuration is RAM-only, requires WPA2-or-stronger authentication and an explicitly selected RFC1918 PC address. NVS failure never causes automatic erase. No reconnect, discovery, public address, firewall rule or forwarding is implemented.
+
+The client connects once and runs the same AllocatorSession as the host peer. CONFIG_READY follows real core initialization; OBS_APPLIED follows complete batch application. Scoped cleanup closes TCP and stops Wi-Fi on terminal exit. Actual driver cleanup and resource behavior still need hardware tests. Process-wide esp_netif initialization has no supported deinit and is not claimed reclaimable per session.
+
+## Optional Task 11B diagnostic
+
+CONFIG_SMART_ELEVATOR_DIAGNOSTIC=y selects the retained typed allocation_fixture.hpp diagnostic instead of communication. Its host reference tests remain in root CTest. Fixed diagnostic inputs and compiled heap/stack logging are not evidence of on-device execution. The default communication host does not use that fixture as its production protocol.
+
+## Host checks and stopping point
+
+Build PC targets using the existing UCRT64/Qt kit outside the IDF environment, then run ctest --test-dir for headless/GUI builds. transport_tests uses loopback ephemeral ports and actual shared decisions. Standalone server/peer commands are in the protocol document. No RunCoordinator or virtual clock integration is performed.
+
+No flash, monitor, serial access, real provisioning or external-network test occurred. SDK deployment suggestions printed after build were not executed. Hardware Wi-Fi, runtime heap/stack/PSRAM, numerical agreement, real post-plan freshness and end-to-end remote simulator behavior remain unverified. Task 11D/11E and Task 12 have not started.

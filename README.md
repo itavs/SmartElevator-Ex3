@@ -1,6 +1,6 @@
 # SmartElevator-Ex3
 
-**Current gate:** Task 11B compile-only ESP32-S3 integration and local review; no push, flashing, wireless integration or Task 12. [TASK11_IMPLEMENTATION_PLAN.md](docs/TASK11_IMPLEMENTATION_PLAN.md) records the approved scope and actual evidence. Task 10 is reviewed/published at `5812a67d498007a28f66a7efa9f79fb632875717`. [OUTPUT_CSV.md](docs/OUTPUT_CSV.md) describes the unchanged restricted export policy. Historical permission/status wording below does not override the Task 11B gate. `simulate ... etd --output PATH` or `nearest --output PATH` exports one eligible run, refuses existing files and returns an explicit error for nonrepresentable runs. No failure events or columns were added.
+**Current gate:** Task 11C Wi-Fi/TCP transport implementation and local review only; no push, flashing, provisioning, simulator integration or Task 12. [TRANSPORT_PROTOCOL.md](docs/TRANSPORT_PROTOCOL.md) defines the internal carrier and host fixtures; [TASK11_IMPLEMENTATION_PLAN.md](docs/TASK11_IMPLEMENTATION_PLAN.md) separates host tests from firmware compilation and unverified hardware. Task 10's [restricted export policy](docs/OUTPUT_CSV.md) is unchanged. Historical status wording below does not override the Task 11C gate. `simulate ... etd --output PATH` or `nearest --output PATH` exports one eligible run and explicitly rejects nonrepresentable runs or existing destinations.
 
 Assignment 3 - Introduction to Software Engineering (OOP/OOD)
 
@@ -14,7 +14,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including the Qt GUI and focused trace-portability correction. Task 9 is reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 complete-run CSV export is reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. Task 11B builds the real allocation core with ESP-IDF v5.5.6 for ESP32-S3; compile-only verification and host tests are locally complete pending independent review/publication. No board execution or wireless integration is verified. Official Task 11 is in progress; Task 12 has not started. The final local contract remains authoritative and original sources stay private.
+Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including the Qt GUI and focused trace-portability correction. Task 9 is reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 complete-run CSV export is reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. Task 11B is independently reviewed/published at `a3f1df50adec54cdc0b90e1ce5f71c3989d68210`. Task 11C adds locally verified transport, real host loopback allocation and ESP-IDF v5.5.6 communication-host compilation, pending independent review/publication. No physical wireless connection or simulator remote execution is verified. Task 11D/11E and Task 12 have not started; official Task 11 remains in progress. The final local contract remains authoritative and original sources stay private.
 
 ## Sources and evidence labels
 
@@ -42,7 +42,8 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A/8B/8C implementation and verification evidence, approved policies and remaining limitations.
 - `docs/GUI_USER_GUIDE.md` - verified Qt kit, build/launch instructions, controls, comparison, deployment checks and limitations.
 - `docs/TASK11_IMPLEMENTATION_PLAN.md` - isolated SDK, firmware build, shared-core inventory, actual evidence and missing hardware gates.
-- `esp32/README.md` - compile-only ESP32-S3 diagnostic and reproducible build commands.
+- `esp32/README.md` - ESP32-S3 communication-host/diagnostic build and private configuration boundary.
+- `docs/TRANSPORT_PROTOCOL.md` - internal TCP carrier, strict sessions, readiness, observation barriers and failure/resource policy.
 - `docs/OUTPUT_CSV.md` - Task 10 export conditions, deterministic output, explicit rejection and safe publication.
 - `docs/TASK10_VERIFICATION.md` - Task 10 focused tests and current regression evidence.
 - `docs/TEST_STRATEGY.md` - Task 9 requirements traceability, scenario oracles, regression gates and planned/blocked output/hardware checks.

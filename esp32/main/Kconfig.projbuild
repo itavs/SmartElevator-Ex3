@@ -1,0 +1,18 @@
+menu "Smart elevator communication"
+config SMART_ELEVATOR_DIAGNOSTIC
+    bool "Run the Task 11B diagnostic instead of the communication host"
+    default n
+config SMART_ELEVATOR_WIFI_SSID
+    string "Private Wi-Fi SSID (local sdkconfig only)"
+    default ""
+config SMART_ELEVATOR_WIFI_PASSWORD
+    string "Private Wi-Fi password (local sdkconfig only)"
+    default ""
+config SMART_ELEVATOR_PC_IPV4
+    string "PC server RFC1918 IPv4 address"
+    default ""
+config SMART_ELEVATOR_PC_PORT
+    int "PC TCP port"
+    range 1 65535
+    default 3333
+endmenu

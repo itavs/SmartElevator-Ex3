@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 11B only: isolated ESP-IDF v5.5.6, ESP32-S3 C++17/exception build of the existing core, diagnostic/host reference verification, documentation and local commits. No push, flashing, Wi-Fi/TCP/BLE, remote endpoint, PC timing/physics/GUI/CSV policy changes or Task 12. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md).
+**Current authorization (2026-12-02):** Task 11C only: Wi-Fi/TCP transport protocol, PC server, real-core host peer, ESP32 communication host, verification, documentation and local commits. No push, flashing, provisioning, simulator/coordinator integration, virtual-time/physics/GUI/CSV changes or Task 12. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md) and [TRANSPORT_PROTOCOL.md](TRANSPORT_PROTOCOL.md).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is complete, reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 is reviewed/published at `5812a67d498007a28f66a7efa9f79fb632875717` within its approved complete-run export/rejection scope. Task 11 is IN PROGRESS: 11A reviewed and 11B locally compile-verified pending independent review/publication. Wireless/device execution remains unverified; Task 12 has not started.
+**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is complete, reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 is reviewed/published at `5812a67d498007a28f66a7efa9f79fb632875717` within its approved complete-run export/rejection scope. Task 11 is IN PROGRESS: 11A reviewed, 11B reviewed/published at `a3f1df5`, 11C locally implemented/tested pending independent review. Hardware wireless execution remains unverified. Task 11D/11E and Task 12 have not started.
 
 ## Reading the task entries
 
@@ -149,7 +149,7 @@ Run the allocation approach on an ESP device and link it wirelessly to the PC si
 
 **Completion criteria (proposed project gate):** An end-to-end run demonstrates the allocation method executing on the ESP and a source-destination request sent by the PC over the selected wireless link; observed communication and allocation behavior are recorded.
 
-**Status:** IN PROGRESS. Task 11A readiness review is complete; Task 11B now compiles/links the unchanged real core with ESP-IDF v5.5.6 for the ESP32-S3 reference target and passes host regression. It is locally complete for compile-only scope, pending independent review/publication. No board was detected, flashed or run. 11C/11D/11E wireless/session/timing integration and physical evidence have not started. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md). This does not complete official Task 11.
+**Status:** IN PROGRESS. Task 11A is reviewed; Task 11B is independently reviewed and published at `a3f1df50adec54cdc0b90e1ce5f71c3989d68210`. Task 11C transport is locally implemented with real host loopback tests and ESP32-S3 firmware compilation, pending independent review/publication. No hardware execution is claimed. Task 11D simulator/timing integration and Task 11E physical deployment/evidence have not started. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md). This does not complete official Task 11.
 
 ## Task 12 - Results and conclusion
 
@@ -184,7 +184,7 @@ This table preserves useful context without retaining the former execution order
 - JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; the Task 6 specification is recorded in [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md). Task 6 was subsequently published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`.
 - Time-based requests and their JSON-driven auto-generator are explicit in Task 7.
 - An allocation GUI is required in Task 8; its design is open. A 2D view and speed controls are lecture recommendations, not mandated designs.
-- ESP32 is named in Task 3; Task 11 requires an ESP allocation implementation and BLE or WiFi communication. The protocol and board details are open.
+- ESP32 is named in Task 3; Task 11 requires an ESP allocation implementation and BLE or WiFi communication. Task 11C implements the selected Wi-Fi/TCP protocol; actual board identity/deployment and hardware evidence remain open.
 - Page 1 defines call-to-destination time. Task 2 defines the approved A-03 fixed-cohort sum. Approved trip/attempt links preserve original passenger clocks through retries; other scoped exceptions and unspecified parameters remain open.
 - The page-1 discussion of sensors and AI provides context; it does not establish an explicit obligation to implement all sensors or machine learning.
 - Language, deadline, grading rubric, submission format and demonstration format are not specified. The Guidelines heading on page 2 is empty.

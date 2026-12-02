@@ -1,4 +1,6 @@
 #include "allocation_fixture.hpp"
+#include "communication_host.hpp"
+#include "sdkconfig.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_system.h"
@@ -16,6 +18,14 @@ static_assert(sizeof(double)==8&&std::numeric_limits<double>::is_iec559,"Require
 #error RTTI is unnecessary for this diagnostic
 #endif
 extern "C" void app_main() {
+#if !CONFIG_SMART_ELEVATOR_DIAGNOSTIC
+    try {
+        auto result=smartelevator::esp32_platform::runCommunicationHost({CONFIG_SMART_ELEVATOR_WIFI_SSID,
+            CONFIG_SMART_ELEVATOR_WIFI_PASSWORD,CONFIG_SMART_ELEVATOR_PC_IPV4,CONFIG_SMART_ELEVATOR_PC_PORT});
+        if(auto* error=std::get_if<smartelevator::Error>(&result))ESP_LOGE("allocation_transport","Session stopped code=%d: %s",int(error->code),error->message.c_str());
+        else ESP_LOGI("allocation_transport","Session closed normally");
+    }catch(...){ESP_LOGE("allocation_transport","Terminal exception; no recovery attempted");}
+#else
     constexpr const char* tag="allocation_fixture";
     // These become actual measurements only if this application runs on a device.
     ESP_LOGI(tag,"SDK %s; C++=%ld; diagnostic limits: 4 cars, 64 queue/history, 8192 text bytes, 128 floor entries",
@@ -34,4 +44,5 @@ extern "C" void app_main() {
              unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),
              unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),
              unsigned(uxTaskGetStackHighWaterMark(nullptr)));
+#endif
 }

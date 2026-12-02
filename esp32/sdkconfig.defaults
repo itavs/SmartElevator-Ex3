@@ -3,4 +3,6 @@ CONFIG_COMPILER_CXX_EXCEPTIONS_EMG_POOL_SIZE=1024
 CONFIG_COMPILER_CXX_RTTI=n
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-# No esp_psram component is linked: this diagnostic uses internal RAM only.
+# Wi-Fi and bounded JSON decoding exceed the former 1 MiB diagnostic partition.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+# PSRAM remains disabled; Wi-Fi transitively references the SDK esp_psram component.
