@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 8A portable allocation and PC integration foundation, routine verification, documentation and local commits. No push, physical simulation (8B), GUI implementation (8C) or Task 9. The final supplied class contract, A-01 through A-05, approved HLD/LLD and ETD boundaries remain unchanged.
+**Current authorization (2026-12-02):** Task 8B headless physical simulation, approved B-01 through B-05 policies, integration, routine verification, documentation and local commits. No push, GUI implementation (8C), Task 9, output.csv implementation or hardware. The final class contract, A-01 through A-05, HLD/LLD and ETD boundaries remain unchanged.
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-7 are complete within scope and published at `c15ee62ab6ce535aa7b122824f9afc0214632db8`, including the Task 5 rendering repair. Task 8 is IN PROGRESS, with internal milestone 8A tested locally and awaiting owner review/publication approval. Internal milestones 8B/8C and official Tasks 9-12 have not started.
+**Status:** Tasks 1-7 and internal milestone 8A are complete and published at `5184882cc0800d01e4f2ffe3cd03ff7c8d5c3200`. Task 8 is IN PROGRESS. Milestone 8B is implemented and verified locally, ready for independent review and separate publication approval. Milestone 8C and official Tasks 9-12 have not started.
 
 ## Reading the task entries
 
@@ -113,7 +113,7 @@ Build the full building-and-elevator simulation using timestamped passenger requ
 
 **Completion criteria (proposed project gate):** A documented scenario runs through the simulation and GUI; allocation behavior and total request-to-destination measurements are demonstrated. Any limitations are reported. This evidence does not mark Task 9 complete.
 
-**Status:** IN PROGRESS. Internal milestone 8A implements and tests the portable ETD/baseline core, local adapter, original scenario release and controlled nonphysical harness; its local commits await owner review and separate push approval. See [TASK8_IMPLEMENTATION_PLAN.md](TASK8_IMPLEMENTATION_PLAN.md). Milestones 8B (physical simulation/evaluation) and 8C (Qt GUI) have not started and require approval. These are internal milestones, not new official tasks. Physical-policy proposals remain unapproved; Task 8 is not complete.
+**Status:** IN PROGRESS. Internal milestone 8A is complete and published. Milestone 8B headless physical simulation is implemented and verified under approved B-01 through B-05, including actual movement/service, append-only scheduling, causal retries, evidence and fixed-cohort evaluation. Its local commits await independent owner review and separate push approval; see [TASK8_IMPLEMENTATION_PLAN.md](TASK8_IMPLEMENTATION_PLAN.md). Milestone 8C Qt GUI has not started and requires approval/tooling. These are internal milestones, not new official tasks. Task 8 is not complete; C-02/C-03 remain unresolved Task 10 dependencies.
 
 ## Task 9 - Testing strategy
 

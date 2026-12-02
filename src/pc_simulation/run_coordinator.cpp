@@ -50,19 +50,21 @@ Result<RunResult> RunCoordinator::run(const SimulationConfig& input,const std::v
             SIM_CHECK(record(EventKind::request_released,trip,request.request_id));SIM_CHECK(result.registry.release(request.request_id));
             if(result.registry.trips()[trip].infeasible){SIM_CHECK(record(EventKind::infeasible_trip,trip,request.request_id));return std::monostate{};}
             SIM_CHECK(refresh());
-            SIM_CHECK(endpoint.submit(request));SIM_CHECK(record(EventKind::allocation_computed,trip,request.request_id));
-            auto received=endpoint.poll();SIM_CHECK(received);auto response=std::get<std::optional<Response>>(received);
+            SIM_CHECK(endpoint.submit(request));
+            auto received=endpoint.poll();SIM_CHECK(received);auto response=std::get<std::optional<Response>>(std::move(received));
             if(!response||response->request_id!=request.request_id)return Error{ErrorCode::conflict,"Missing or mismatched local response"};
             auto spec=std::find_if(config.building.elevators.begin(),config.building.elevators.end(),[&](const ElevatorSpec& e){return e.id==response->elevator_id;});
             if(spec==config.building.elevators.end()||!spec->floors.contains(request.src)||!spec->floors.contains(request.dst))return Error{ErrorCode::conflict,"Response elevator is invalid"};
-            SIM_CHECK(record(EventKind::response_received,trip,request.request_id,response->elevator_id));SIM_CHECK(result.registry.assign(*response));
+            result.pending_response=std::move(response);const auto& fixed=*result.pending_response;
+            SIM_CHECK(record(EventKind::allocation_computed,trip,request.request_id));
+            SIM_CHECK(record(EventKind::response_received,trip,request.request_id,fixed.elevator_id));SIM_CHECK(result.registry.assign(fixed));
             auto service=serviceDuration(result.registry.trips()[trip].latent,spec->boarding_time_s);SIM_CHECK(service);
-            auto current=engine.plan(response->elevator_id);SIM_CHECK(current);
+            auto current=engine.plan(fixed.elevator_id);SIM_CHECK(current);
             auto proposal=ServiceScheduler::append(std::get<StopPlan>(current),trip,request,settings.passenger_weight_kg,std::get<double>(service));SIM_CHECK(proposal);
             SIM_CHECK(engine.accept(std::get<StopPlan>(proposal)));
-            SIM_CHECK(record(EventKind::plan_accepted,trip,request.request_id,response->elevator_id));
+            SIM_CHECK(record(EventKind::plan_accepted,trip,request.request_id,fixed.elevator_id));
             // Genuine fresh complete captures AFTER actual plan acceptance; one decision in flight.
-            SIM_CHECK(refresh());return std::monostate{};
+            SIM_CHECK(refresh());result.pending_response.reset();return std::monostate{};
         };
         auto execute=[&]()->Result<void>{
             for(;;){

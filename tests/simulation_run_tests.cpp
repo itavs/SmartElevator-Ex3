@@ -32,6 +32,7 @@ int main(int argc,char** argv){try{
         check(infeasible.outcome==RunOutcome::quiescent&&infeasible.evaluation.infeasible==1&&!infeasible.evaluation.total_s,"Physical infeasibility is not contract-invalid or success");
         check(events(infeasible,EventKind::pickup)==0&&infeasible.registry.trips().size()==1,"No fabricated service or cohort omission");
         auto exhausted=run(c,{{"R",0,0,1}},RunSettings{70,3,100,100});check(exhausted.outcome==RunOutcome::failed&&!exhausted.evaluation.total_s,"Evidence resource failure cannot certify objective");
+        check(exhausted.pending_response&&exhausted.pending_response->elevator_id=="A","Evidence failure preserves received final allocation outside incomplete journal");
         auto rejected=run(c,{{"R",0,0,1}},RunSettings{70,1000,100,1});check(rejected.outcome==RunOutcome::failed&&rejected.registry.attempts().at("R").elevator=="A","Plan failure retains final allocation and obligation");
     }
     {

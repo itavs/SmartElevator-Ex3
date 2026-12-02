@@ -14,6 +14,8 @@ struct RunResult {
     TripRegistry registry;
     EventJournal journal;
     Evaluation evaluation;
+    // Retains a received final choice if recording/planning/refresh fails before completion.
+    std::optional<Response> pending_response;
     std::vector<ElevatorState> final_states;
 };
 class RunCoordinator {

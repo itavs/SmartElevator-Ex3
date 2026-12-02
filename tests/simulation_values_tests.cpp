@@ -6,6 +6,7 @@ int main(){try{
     close(std::get<double>(addTime(1,0,10)),1);close(std::get<double>(addTime(1,2,10)),3);
     bad(addTime(10,1,10));bad(addTime(1e9,1e-12,1e9));bad(addTime(0,-1,10));
     auto z=serviceLatent("73129","G1");good(z);check(std::get<double>(z)==std::get<double>(serviceLatent("73129","G1")),"Stable private latent");
+    close(std::get<double>(z),0.27052313504345959); // Independent Python byte/PRNG/Box-Muller reference.
     check(std::get<double>(z)!=std::get<double>(serviceLatent("73129","G2")),"Original identity association");
     check(std::get<double>(z)!=std::get<double>(serviceLatent("73130","G1")),"Seed association");
     close(std::get<double>(serviceDuration(-5,{1,1,0.2})),0.2);close(std::get<double>(serviceDuration(5,{1,0,0})),1);

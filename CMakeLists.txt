@@ -44,6 +44,10 @@ if(BUILD_TESTING)
   target_link_libraries(simulation_run_tests PRIVATE pc_run pc_config request_generator)
   add_test(NAME simulation_run_tests COMMAND simulation_run_tests ${CMAKE_CURRENT_SOURCE_DIR}/examples/simulation-config.example.json)
   add_test(NAME physical_demo COMMAND simulate ${CMAKE_CURRENT_SOURCE_DIR}/examples/simulation-config.example.json 20 30 70 both)
+  add_test(NAME simulation_cli_reproducibility COMMAND ${CMAKE_COMMAND}
+    -DPROGRAM=$<TARGET_FILE:simulate>
+    -DCONFIG=${CMAKE_CURRENT_SOURCE_DIR}/examples/simulation-config.example.json
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/simulation_cli_test.cmake)
   add_executable(physical_simulation_tests tests/physical_simulation_tests.cpp)
   target_link_libraries(physical_simulation_tests PRIVATE pc_physics pc_evidence)
   add_test(NAME physical_simulation_tests COMMAND physical_simulation_tests)
