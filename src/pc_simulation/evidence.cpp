@@ -4,6 +4,9 @@
 
 namespace smartelevator {
 Result<void> EventJournal::record(const RecordedEvent& e) {
+    const bool physical=e.kind>=EventKind::motion_started&&e.kind<=EventKind::doors_closed;
+    if(physical!=(e.physical_id!=0)||(physical&&(!e.trip||e.attempt_id.empty()||e.elevator_id.empty())))
+        return Error{ErrorCode::invalid_input,"Evidence source does not match its physical/orchestration kind"};
     if(!std::isfinite(e.occurred_s)||!std::isfinite(e.observed_s)||e.occurred_s<0||e.observed_s<e.occurred_s||e.observed_s<last_observed_)
         return Error{ErrorCode::invalid_input,"Evidence time is invalid or regressed"};
     if(e.physical_id&&e.physical_id!=last_physical_+1)return Error{ErrorCode::conflict,"Duplicate or missing physical evidence"};
@@ -12,6 +15,14 @@ Result<void> EventJournal::record(const RecordedEvent& e) {
     if(e.physical_id)last_physical_=e.physical_id;
     last_observed_=e.observed_s;
     return std::monostate{};
+}
+Result<std::vector<RecordedEvent>> EventJournal::observedThrough(double cutoff) const {
+    if(!std::isfinite(cutoff)||cutoff<0)return Error{ErrorCode::invalid_input,"Invalid evidence cutoff"};
+    try {
+        std::vector<RecordedEvent> view;
+        for(const auto& e:records_)if(e.observed_s<=cutoff&&e.occurred_s<=cutoff)view.push_back(e);
+        return view;
+    }catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"Evidence view allocation failed"};}
 }
 Result<void> TripRegistry::initialize(const std::vector<Request>& originals,const SimulationConfig& config,const RunSettings& settings) {
     if(initialized_)return Error{ErrorCode::conflict,"Registry already initialized"};
@@ -68,7 +79,8 @@ Result<void> TripRegistry::apply(const RecordedEvent& e) {
 Result<Evaluation> Evaluator::evaluate(const TripRegistry& registry,const EventJournal& journal,double cutoff,bool intact) {
     if(!std::isfinite(cutoff)||cutoff<0)return Error{ErrorCode::invalid_input,"Invalid evaluation cutoff"};
     const auto& trips=registry.trips();std::vector<std::optional<double>> completion(trips.size());std::vector<bool> infeasible(trips.size(),false);
-    for(const auto& e:journal.records())if(e.observed_s<=cutoff&&e.occurred_s<=cutoff&&e.trip){
+    auto observed=journal.observedThrough(cutoff);if(auto* error=std::get_if<Error>(&observed))return *error;
+    for(const auto& e:std::get<std::vector<RecordedEvent>>(observed))if(e.trip){
         if(*e.trip>=trips.size())return Error{ErrorCode::conflict,"Evidence references unknown cohort member"};
         if(e.kind==EventKind::destination_complete){if(completion[*e.trip])return Error{ErrorCode::conflict,"Duplicate original completion"};completion[*e.trip]=e.occurred_s;}
         if(e.kind==EventKind::infeasible_trip)infeasible[*e.trip]=true;
@@ -79,7 +91,6 @@ Result<Evaluation> Evaluator::evaluate(const TripRegistry& registry,const EventJ
         if(completion[i]){
             // Subtract in extended precision from exact original milliseconds.
             const long double duration=static_cast<long double>(*completion[i])-static_cast<long double>(trips[i].original.time_ms)/1000.0L;
-            // Binary64 conversion can differ by <= one ULP at a zero-duration boundary.
             if(duration<0)return Error{ErrorCode::numeric,"Completion precedes exact original call"};
             const double value=static_cast<double>(duration);
             if(!std::isfinite(value)||value>std::numeric_limits<double>::max()-result.partial_sum_s)return Error{ErrorCode::numeric,"Evaluation overflow"};

@@ -24,5 +24,13 @@ int main(){try{
     e={EventKind::physical_exit,7,7,4,0,"R","A",1};good(journal.record(e));good(registry.apply(e));close(*registry.trips()[0].exit_s,7);
     check(!std::get<Evaluation>(Evaluator::evaluate(registry,journal,7,false)).total_s,"Incomplete audit cannot certify objective");
     EventJournal limited(1);good(limited.record({EventKind::request_created,0,0,0,0,"R","",0}));bad(limited.record({EventKind::request_released,0,0,0,0,"R","",0}));
+    EventJournal receipt(10);good(receipt.record({EventKind::request_created,0,0,0,0,"R","",0}));
+    good(receipt.record({EventKind::response_received,5,5,0,0,"R","A",0}));
+    check(std::get<std::vector<RecordedEvent>>(receipt.observedThrough(4)).size()==1,"Original ASSIGN time cannot backdate receipt evidence");
+    check(std::get<std::vector<RecordedEvent>>(receipt.observedThrough(5)).size()==2,"Receipt appears at actual observation cutoff");
+    bad(receipt.record({EventKind::destination_complete,5,5,0,0,"R","A",1}));
+    bad(receipt.observedThrough(-1));
+    bad(receipt.record({EventKind::request_released,4,4,0,0,"R","",0}));
+    bad(receipt.record({EventKind::pickup,6,6,2,0,"R","A",0}));
     std::cout<<assertions<<" simulation value/evidence assertions passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

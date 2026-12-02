@@ -7,6 +7,7 @@ class EventJournal {
 public:
     explicit EventJournal(std::size_t limit): limit_(limit) {}
     Result<void> record(const RecordedEvent&);
+    Result<std::vector<RecordedEvent>> observedThrough(double cutoff_s) const;
     const std::vector<RecordedEvent>& records() const {return records_;}
 private:
     std::size_t limit_;

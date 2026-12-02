@@ -24,6 +24,11 @@ Result<void> SimulationEngine::initialize(const SimulationConfig& c,const RunSet
     for(const auto& e:owned.building.elevators){
         if(e.max_speed_floors_per_s<1e-6||e.max_speed_floors_per_s>1e6||e.acceleration_floors_per_s2<1e-6||e.acceleration_floors_per_s2>1e6||e.door_open_s>settings.max_time_s||e.door_close_s>settings.max_time_s)
             return Error{ErrorCode::unsupported_domain,"Physical motion/door parameter exceeds supported numeric range"};
+        for(double door:{e.door_open_s,e.door_close_s})if(door>0&&settings.max_time_s+door==settings.max_time_s)
+            return Error{ErrorCode::unsupported_domain,"Positive door duration is below declared run-clock precision"};
+        const double longest=static_cast<double>(e.floors.range?e.floors.max:e.floors.values.back())-static_cast<double>(e.floors.range?e.floors.min:e.floors.values.front());
+        auto duration=travelTime(longest,e.max_speed_floors_per_s,e.acceleration_floors_per_s2);
+        if(std::holds_alternative<Error>(duration)||std::get<double>(duration)>settings.max_time_s)return Error{ErrorCode::unsupported_domain,"Configured leg exceeds supported physical time range"};
         Car car;car.rest_floor=e.initial_floor;car.leg_from=e.initial_floor;cars.push_back(std::move(car));
     }
     config_=std::move(owned);cars_=std::move(cars);settings_=settings;initialized_=true;return std::monostate{};

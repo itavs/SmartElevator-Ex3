@@ -41,6 +41,7 @@ Result<RunResult> RunCoordinator::run(const SimulationConfig& input,const std::v
             for(const auto& e:config.building.elevators)if(e.floors.contains(originals[i].src)&&e.floors.contains(originals[i].dst)){
                 auto service=serviceDuration(result.registry.trips()[i].latent,e.boarding_time_s);SIM_CHECK(service);
                 if(std::get<double>(service)>settings.max_time_s)return Error{ErrorCode::unsupported_domain,"Service sample exceeds declared physical range"};
+                if(std::get<double>(service)>0&&settings.max_time_s+std::get<double>(service)==settings.max_time_s)return Error{ErrorCode::unsupported_domain,"Positive service duration is below declared run-clock precision"};
                 if(e.max_weight_kg>=settings.passenger_weight_kg)feasible=true;
             }
             if(!feasible)result.registry.markInfeasible(i);
@@ -120,7 +121,9 @@ Result<RunResult> RunCoordinator::run(const SimulationConfig& input,const std::v
         if(auto* error=std::get_if<Error>(&execution)){result.outcome=RunOutcome::failed;result.reason=error->message;evidence_intact=false;}
         if(result.outcome!=RunOutcome::completed){auto terminal=result.journal.record({EventKind::run_incomplete,engine.now(),engine.now(),0,std::nullopt,"","",0});if(std::holds_alternative<Error>(terminal))evidence_intact=false;}
         result.finished_s=engine.now();
-        auto evaluation=Evaluator::evaluate(result.registry,result.journal,engine.now(),evidence_intact);SIM_CHECK(evaluation);result.evaluation=std::get<Evaluation>(evaluation);
+        auto evaluation=Evaluator::evaluate(result.registry,result.journal,engine.now(),evidence_intact);
+        if(auto* error=std::get_if<Error>(&evaluation)){result.outcome=RunOutcome::failed;result.reason=error->message;result.evaluation.originals=originals.size();}
+        else result.evaluation=std::get<Evaluation>(evaluation);
         for(const auto& e:config.building.elevators){auto state=engine.observe(e.id);SIM_CHECK(state);result.final_states.push_back(std::get<ElevatorState>(std::move(state)));}
         return result;
     }catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"Run preparation/report allocation failed; no complete result available"};}

@@ -58,5 +58,21 @@ int main(){try{
         bool failed=false;while(e.nextEventTime())if(step(e).kind==EventKind::pickup_failed)failed=true;check(failed,"Weight enforced independently of person count");
         auto unsupported=c;unsupported.building.elevators[0].max_speed_floors_per_s=1e-12;SimulationEngine other;bad(other.initialize(unsupported,{70}));
     }
+    {
+        auto q=c;q.building.elevators[0].initial_floor=10;q.building.elevators[0].max_speed_floors_per_s=2;
+        SimulationEngine e;good(e.initialize(q,{70}));append(e,"A",0,{"descending",0,-2,0});step(e);
+        good(e.advanceTo(0.5));close(std::get<PhysicalView>(e.physical("A")).position,9.875);check(std::get<ElevatorState>(e.observe("A")).floor==10,"Descending last-passed floor uses ceiling");
+        good(e.advanceTo(3));close(std::get<PhysicalView>(e.physical("A")).position,6);check(std::get<ElevatorState>(e.observe("A")).floor==6,"Descending cruise floor");
+        auto arrival=step(e);check(arrival.kind==EventKind::actual_stop&&arrival.floor==-2,"Negative destination reached at rest");close(e.now(),8);
+    }
+    {
+        auto q=config();for(auto& car:q.building.elevators){car.initial_floor=0;car.door_open_s=0;car.door_close_s=0;}
+        SimulationEngine e;good(e.initialize(q,{70}));append(e,"B",0,{"B-trip",0,0,1});
+        for(std::size_t n=0;;++n){check(n<30,"Reach destination service");if(step(e).kind==EventKind::destination_complete)break;}
+        close(e.now(),3);append(e,"A",1,{"A-trip",3,0,1});
+        for(std::size_t n=0;n<3;++n)step(e);
+        auto first=step(e);check(first.kind==EventKind::physical_exit&&first.elevator_id=="B","Equal-time completed exit precedes independent boarding completion despite ID order");
+        auto second=step(e);check(second.kind==EventKind::boarding_complete&&second.elevator_id=="A","Independent equal-time event remains causal");
+    }
     std::cout<<assertions<<" physical simulation assertions passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

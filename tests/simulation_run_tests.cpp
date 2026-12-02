@@ -46,6 +46,11 @@ int main(int argc,char** argv){try{
         check(result.evaluation.originals==3&&result.registry.attempts().size()>3,"Failed retries are not extra passengers");
         check(result.outcome==RunOutcome::quiescent&&!result.evaluation.total_s,"Unchanged failed state terminates explicitly incomplete");
         check(result.registry.attempts().size()<20,"No same-state retry loop or arbitrary 100-attempt rule");audit(result);
+        auto collision=run(q,{{"R",0,0,1},{"S",0,5,0},{"T",2500,2,3},{"Retry1",100000,5,0}},{70},AllocationPolicy::nearest_source);
+        check(collision.registry.attempts().at("Retry1").trip==3,"Private reservation prevents retry/future-original ID collision");
+        bool later_release=false;
+        for(const auto& e:result.journal.records())if(e.kind==EventKind::request_released){const auto& attempt=result.registry.attempts().at(e.attempt_id);if(e.occurred_s>attempt.request.time_s)later_release=true;}
+        check(later_release,"Retry creation and causally later release remain distinct");
     }
     {
         auto a=run(c,{{"R",0,0,1}}),b=run(c,{{"R",0,0,1},{"Later",100000,2,3}});
@@ -55,6 +60,10 @@ int main(int argc,char** argv){try{
         bad(RunCoordinator::run(c,{{"R",0,0,1},{"R",1,0,1}},{70},AllocationPolicy::estimated_destination));
         bad(RunCoordinator::run(c,{{"R",1000000000001ull,0,1}},{70},AllocationPolicy::estimated_destination));
         bad(RunCoordinator::run(c,{{"R",0,0,1}},{0},AllocationPolicy::estimated_destination));
+        auto tiny=c;tiny.building.elevators[0].door_open_s=1e-12;
+        bad(RunCoordinator::run(tiny,{{"R",0,0,1}},{70},AllocationPolicy::estimated_destination));
+        tiny=c;tiny.building.elevators[0].boarding_time_s={1e-12,0,0};
+        bad(RunCoordinator::run(tiny,{{"R",0,0,1}},{70},AllocationPolicy::estimated_destination));
     }
     check(argc==2,"Config path required");auto loaded=loadConfig(argv[1]);good(loaded);auto example=std::get<SimulationConfig>(loaded);
     for(unsigned seed=1;seed<=30;++seed){
