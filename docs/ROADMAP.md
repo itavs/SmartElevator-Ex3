@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 7 PC request generation, configuration support, tests and documentation with verified local commits. No push or Task 8. The final supplied class contract, A-01 through A-05, approved HLD/LLD and ETD boundaries remain unchanged.
+**Current authorization (2026-12-02):** Task 8A portable allocation and PC integration foundation, routine verification, documentation and local commits. No push, physical simulation (8B), GUI implementation (8C) or Task 9. The final supplied class contract, A-01 through A-05, approved HLD/LLD and ETD boundaries remain unchanged.
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-6 are complete within scope and published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`, including the Task 5 rendering repair. Task 7 generation implementation and executed verification are complete; local commits await separate publication approval. Tasks 8-12 have not started.
+**Status:** Tasks 1-7 are complete within scope and published at `c15ee62ab6ce535aa7b122824f9afc0214632db8`, including the Task 5 rendering repair. Task 8 is IN PROGRESS, with internal milestone 8A tested locally and awaiting owner review/publication approval. Internal milestones 8B/8C and official Tasks 9-12 have not started.
 
 ## Reading the task entries
 
@@ -101,7 +101,7 @@ Describe requests as a chronological list containing time, src and target, and d
 
 **Completion criteria (proposed project gate):** The generator accepts the agreed JSON and produces requests in the defined format. Checks against the agreed configuration and actual execution results are recorded.
 
-**Status:** Completed within the authorized generator scope; see [REQUEST_GENERATOR.md](REQUEST_GENERATOR.md). C++17 JSON input, explicit count/horizon settings, deterministic original Requests and canonical requests.csv are implemented. Compiled configuration/generator and separate-process CLI verification passed. Local commits await separate push approval; Task 8 is not started.
+**Status:** Completed and published within the authorized generator scope at `c15ee62ab6ce535aa7b122824f9afc0214632db8`; see [REQUEST_GENERATOR.md](REQUEST_GENERATOR.md). C++17 JSON input, explicit count/horizon settings, deterministic original Requests and canonical requests.csv are implemented. Compiled configuration/generator and separate-process CLI verification passed. Task 8A subsequently received separate authorization.
 
 ## Task 8 - Complete simulation and allocation GUI
 
@@ -113,7 +113,7 @@ Build the full building-and-elevator simulation using timestamped passenger requ
 
 **Completion criteria (proposed project gate):** A documented scenario runs through the simulation and GUI; allocation behavior and total request-to-destination measurements are demonstrated. Any limitations are reported. This evidence does not mark Task 9 complete.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** IN PROGRESS. Internal milestone 8A implements and tests the portable ETD/baseline core, local adapter, original scenario release and controlled nonphysical harness; its local commits await owner review and separate push approval. See [TASK8_IMPLEMENTATION_PLAN.md](TASK8_IMPLEMENTATION_PLAN.md). Milestones 8B (physical simulation/evaluation) and 8C (Qt GUI) have not started and require approval. These are internal milestones, not new official tasks. Physical-policy proposals remain unapproved; Task 8 is not complete.
 
 ## Task 9 - Testing strategy
 

@@ -12,7 +12,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-6 are completed within their approved scopes and published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`. Task 7 now supplies a compiled and tested C++17 PC request generator, with local commits awaiting separate push approval. Task 8 has not started. The final local class contract remains authoritative; original sources stay private. No allocation engine, physical simulation, GUI or ESP32 integration is implemented.
+Tasks 1-7 are completed within their approved scopes and published at `c15ee62ab6ce535aa7b122824f9afc0214632db8`. Task 8 is IN PROGRESS: internal milestone 8A supplies a tested portable C++17 allocation core, nearest-source baseline, local adapter, original scenario release and nonphysical integration harness. Task 8B physical simulation and Task 8C GUI implementation have not started. The final local class contract remains authoritative; original sources stay private. No physical simulator, GUI or ESP32 integration is implemented. Task 8A commits are local; push requires separate approval.
 
 ## Sources and evidence labels
 
@@ -37,6 +37,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/ALLOCATION_METHOD.md` - completed and published Task 5 allocation design.
 - `docs/SIMULATION_PARAMETERS.md` - completed and published Task 6 configuration inventory.
 - `docs/REQUEST_GENERATOR.md` - Task 7 implementation, deterministic protocol and executed verification.
+- `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A implementation/test evidence, limitations and proposed Task 8B decisions/Task 8C readiness.
 - `docs/DECISIONS.md` - approved workflow choices, official constraints, technical proposals and open decisions.
 - `docs/CONTRACT_STATUS.md` - final authority, binding behavior, approved conventions and open Task 10 dependencies.
 - `agent/FIRST_MESSAGE.md` - read-only onboarding for a new agent.
@@ -53,7 +54,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 
 ## Current review gate
 
-Task 7 is complete for original-request generation and its executed checks; see [REQUEST_GENERATOR.md](docs/REQUEST_GENERATOR.md). Review the local commits before separately authorizing push. Task 8 has not started.
+Task 7 is published. Task 8A is ready for code review within Task 8; see [TASK8_IMPLEMENTATION_PLAN.md](docs/TASK8_IMPLEMENTATION_PLAN.md). Its physical-policy package is proposed, not approved. Task 8 remains incomplete; 8B/8C and push require separate authorization. Routine tests here do not begin Task 9.
 
 Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 
@@ -61,9 +62,9 @@ Approved project recovery conventions distinguish one logical passenger trip fro
 
 Public repository: [itavs/SmartElevator-Ex3](https://github.com/itavs/SmartElevator-Ex3).
 
-Published history includes Tasks 1-6 and the Task 5 mathematical-rendering repair. Task 7 implementation is local pending push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
+Published history includes Tasks 1-7 and the Task 5 mathematical-rendering repair. Task 8A implementation is local pending review and push approval. The original contract, PDF and lecture notes remain unchanged and ignored; no private source-publication permission is implied.
 
-## Task 7 build and run
+## Build and run (Task 7 and Task 8A)
 
 Requires a C++17 compiler, CMake >= 3.20 and a compatible generator. The version-pinned MIT JSON parser is vendored; no dependency download, Qt or ESP32 SDK is needed.
 
@@ -73,6 +74,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/generate_requests.exe examples/simulation-config.example.json 200 1.003 build/requests.csv
 Get-Content build/requests.csv -TotalCount 8
+./build/allocation_harness.exe examples/simulation-config.example.json
 ```
 
 Supply COUNT and HORIZON_SECONDS explicitly; these are separate preparation inputs, never additional JSON fields. Existing output paths are refused. Choose a fresh path for another run. See [REQUEST_GENERATOR.md](docs/REQUEST_GENERATOR.md) for the exact random protocol, validation, supported numeric/resource domain and test evidence. CMake compiler/generator options may be needed when tools are not on PATH.
+
+The allocation harness uses controlled synthetic observations; it does not execute elevator movement or certify scheduler acceptance. Eight CTest entries cover Task 7 regressions, allocation numerics/decisions and local release integration. The core has finite explicit resource budgets and a documented generated-time conversion boundary; it cannot inspect future Requests. See the [Task 8 plan](docs/TASK8_IMPLEMENTATION_PLAN.md) for details and proposed physical policies. No Qt or ESP-IDF dependency is needed for this milestone.

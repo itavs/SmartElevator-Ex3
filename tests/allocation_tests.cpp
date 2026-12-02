@@ -75,13 +75,15 @@ int main(){try{
         bad(core.allocate({"samefloor",0,0,0}),ErrorCode::invalid_input);
         bad(core.allocate({"nan",std::numeric_limits<double>::quiet_NaN(),0,2}),ErrorCode::invalid_input);
     }
-    for(int mode=0;mode<4;++mode){
+    for(int mode=0;mode<6;++mode){
         AllocationEngine core(AllocationPolicy::estimated_destination,limits());good(core.initialize(c));good(core.observe(state("A",0)));good(core.observe(state("B",0)));
         auto invalid=state("A",0);
         if(mode==0)invalid.load_kg=501;
         if(mode==1)invalid.queue={101};
         if(mode==2)invalid.time_s=-1;
         if(mode==3)invalid.elevator_id="unknown";
+        if(mode==4)invalid.persons=6;
+        if(mode==5)invalid.elevator_id="";
         bad(core.observe(invalid),ErrorCode::session_fault);check(core.faulted(),"bad observation faults");
     }
     {
@@ -107,6 +109,31 @@ int main(){try{
         auto q=c;q.building.elevators[0].max_speed_floors_per_s=std::numeric_limits<double>::denorm_min();
         AllocationEngine core(AllocationPolicy::estimated_destination,limits());good(core.initialize(q));good(core.observe(state("A",0)));good(core.observe(state("B",0)));
         bad(core.allocate({"overflow",0,0,2}),ErrorCode::numeric);check(!std::get<PredictionStatus>(core.inspect("A")).shadow_pending&&!std::get<PredictionStatus>(core.inspect("B")).shadow_pending,"numeric failure no orphan/no fallback");
+    }
+    {
+        auto budget=limits();budget.elevators=1;AllocationEngine small(AllocationPolicy::estimated_destination,budget);
+        bad(small.initialize(c),ErrorCode::resource_limit);check(!small.ready(),"rejected fleet not ready");
+        budget=limits();budget.queue_entries=1;AllocationEngine core(AllocationPolicy::estimated_destination,budget);
+        good(core.initialize(c));good(core.observe(state("A",0,{1})));good(core.observe(state("B",0)));
+        bad(core.observe(state("A",0,{1,2})),ErrorCode::resource_limit);
+        check(core.faulted()&&std::get<PredictionStatus>(core.inspect("A")).queue_entries==1,"queue resource failure retains prior raw state");
+    }
+    {
+        AllocationEngine core(AllocationPolicy::estimated_destination,limits());good(core.initialize(c));
+        good(core.observe(state("A",0)));good(core.observe(state("B",10)));
+        good(core.allocate({"first",0,0,1}));good(core.observe(state("A",0,{0,1})));good(core.observe(state("B",10)));
+        good(core.allocate({"new-attempt",0,0,1}));good(core.observe(state("A",0,{0,1})));good(core.observe(state("B",10)));
+        check(core.historySize()==2&&!std::get<PredictionStatus>(core.inspect("A")).shadow_pending,"shared identical fresh queue absorbs shadow without erasing attempt history");
+        good(core.observe(state("A",1)));good(core.observe(state("B",10)));
+        check(core.historySize()==2,"disappeared queue is no lifecycle outcome");good(core.allocate({"first",0,0,1}));
+    }
+    {
+        auto q=c;const auto low=std::numeric_limits<Floor>::min(),high=std::numeric_limits<Floor>::max();
+        q.building.floors={false,0,0,{low,0,high}};
+        for(auto& e:q.building.elevators){e.floors=q.building.floors;e.initial_floor=0;}
+        check(choose(AllocationPolicy::nearest_source,q,state("A",low),state("B",high),{"wide",0,0,high})=="B","baseline exact unsigned extreme-floor distance");
+        AllocationEngine core(AllocationPolicy::estimated_destination,limits());good(core.initialize(q));good(core.observe(state("A",low)));good(core.observe(state("B",high)));
+        bad(core.allocate({"wide",0,0,high}),ErrorCode::unsupported_domain);
     }
     std::cout<<assertions<<" allocation assertions passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

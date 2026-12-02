@@ -24,5 +24,12 @@ int main(){try{
     check(std::holds_alternative<Error>(expectedService({1,-1,0})));
     check(std::holds_alternative<OnlineRequest>(allocationView({"G",1,-1,2})));
     check(std::holds_alternative<Error>(allocationView({"G",9007199254740992ull,-1,2})));
+    const auto high=std::get<OnlineRequest>(allocationView({"H",4503599627370495ull,-1,2}));
+    const auto prior=std::get<OnlineRequest>(allocationView({"P",4503599627370494ull,-1,2}));
+    check(prior.time_s<high.time_s);
+    check(std::holds_alternative<Error>(allocationView({"W",4503599627370496ull,-1,2})));
+    check(!validUtf8Text(std::string("\xc0\xaf",2)));
+    check(byteLess("z",std::string("\xc3\xa9",2)));
+    check(std::holds_alternative<Error>(expectedService({std::numeric_limits<double>::max(),std::numeric_limits<double>::max(),std::numeric_limits<double>::max()})));
     std::cout<<"portable value and numerical checks passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
