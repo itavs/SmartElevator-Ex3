@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-02):** Task 11C only: Wi-Fi/TCP transport protocol, PC server, real-core host peer, ESP32 communication host, verification, documentation and local commits. No push, flashing, provisioning, simulator/coordinator integration, virtual-time/physics/GUI/CSV changes or Task 12. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md) and [TRANSPORT_PROTOCOL.md](TRANSPORT_PROTOCOL.md).
+**Current authorization (2026-12-03):** Task 11D: asynchronous endpoint integration with real PC simulation, approved measured-delay time profile, headless/GUI controls, tests, documentation and local commits. No push, hardware deployment/provisioning, firewall change, Task 11E or Task 12. See [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md) and [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 is complete, reviewed and published at `91448fce378ce8178659790733b80d1475161f80`. Task 10 is reviewed/published at `5812a67d498007a28f66a7efa9f79fb632875717` within its approved complete-run export/rejection scope. Task 11 is IN PROGRESS: 11A reviewed, 11B reviewed/published at `a3f1df5`, 11C locally implemented/tested pending independent review. Hardware wireless execution remains unverified. Task 11D/11E and Task 12 have not started.
+**Status:** Tasks 1-10 are complete and published within their approved scopes. Task 11 is IN PROGRESS: 11A reviewed, 11B/11C independently reviewed/published at baseline `3b5209a204bf3494d67d6c93e537f696fba45c85`; 11D locally integrated/tested pending independent review/publication. No physical device/wireless verification. Task 11E and Task 12 have not started.
 
 ## Reading the task entries
 
@@ -149,7 +149,7 @@ Run the allocation approach on an ESP device and link it wirelessly to the PC si
 
 **Completion criteria (proposed project gate):** An end-to-end run demonstrates the allocation method executing on the ESP and a source-destination request sent by the PC over the selected wireless link; observed communication and allocation behavior are recorded.
 
-**Status:** IN PROGRESS. Task 11A is reviewed; Task 11B is independently reviewed and published at `a3f1df50adec54cdc0b90e1ce5f71c3989d68210`. Task 11C transport is locally implemented with real host loopback tests and ESP32-S3 firmware compilation, pending independent review/publication. No hardware execution is claimed. Task 11D simulator/timing integration and Task 11E physical deployment/evidence have not started. See [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md). This does not complete official Task 11.
+**Status:** IN PROGRESS. Task 11A is reviewed; 11B/11C are independently reviewed and published at `3b5209a204bf3494d67d6c93e537f696fba45c85`. Task 11D now integrates real PC simulation with the remote ETD transport and approved timing policy, locally tested pending independent review/publication. Task 11E physical deployment and hardware evidence have not started. See [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md). This does not complete official Task 11.
 
 ## Task 12 - Results and conclusion
 

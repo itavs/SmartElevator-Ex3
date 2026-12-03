@@ -2,9 +2,11 @@
 
 ## Scope and authority
 
+**Task 11D implementation boundary:** the wire contract below is unchanged. [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md) adds a PC-only asynchronous endpoint and real simulator integration. Optional atomic cancellation makes socket waits interruptible in 20ms slices without resetting/lengthening absolute deadlines. Fresh complete observation batches every two otherwise idle seconds maintain the existing session during long rides/pauses; these are new captures, not replays or new messages. Effective paused housekeeping does not advance virtual time. Task 11C evidence below remains historical; actual Task 11D results are recorded separately.
+
 Owner-approved implementation milestone: Wi-Fi/TCP, PC server and ESP32 client. The unchanged private class contract governs SimulationConfig, ElevatorState, Request and Response. This document defines an internal carrier only; no classroom JSON field, CSV column, event, allocation algorithm or physical policy changes. The implementation uses the real portable AllocationEngine, not replacement decisions. [HLD](HLD.md), [LLD](LLD.md), [allocation method](ALLOCATION_METHOD.md) and [Task 11 record](TASK11_IMPLEMENTATION_PLAN.md) remain governing sources.
 
-Host loopback evidence, firmware compilation and physical hardware evidence are different categories. Task 11C does not integrate RunCoordinator/RunSession, scheduling, GUI, evaluation or virtual time. Official Task 11 remains in progress. Task 11D and 11E are not started.
+Host loopback evidence, firmware compilation and physical hardware evidence are different categories. Task 11C did not integrate RunCoordinator/RunSession, scheduling, GUI, evaluation or virtual time; Task 11D now adds that integration as documented above. Official Task 11 remains in progress. Task 11E hardware work has not started.
 
 ## Framing and exact representation
 
