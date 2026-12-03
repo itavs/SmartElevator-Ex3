@@ -82,7 +82,7 @@ Result<std::string> construct(const RunResult& run) {
         auto found=evidence.find(e.attempt_id);
         if(found==evidence.end()||!e.trip||*e.trip!=found->second.attempt->trip)return rejected("journal event has no matching original attempt");
         auto& a=found->second;const auto& request=a.attempt->request;
-        const bool assigned=e.kind==EventKind::response_received||e.kind==EventKind::plan_accepted||physical;
+        const bool assigned=e.kind==EventKind::response_received||e.kind==EventKind::remote_response_received||e.kind==EventKind::plan_accepted||physical;
         if((assigned&&e.elevator_id!=*a.attempt->elevator)||(!assigned&&!e.elevator_id.empty()))return rejected("event elevator conflicts with final assignment");
         if(e.occurred_s<request.time_s||e.occurred_s<a.last_occurred)return rejected("event precedes request or regresses attempt chronology");
         a.last_occurred=e.occurred_s;
@@ -91,8 +91,9 @@ Result<std::string> construct(const RunResult& run) {
             switch(e.kind) {
             case EventKind::request_created:expected=0;next=1;if(e.occurred_s!=request.time_s)return rejected("creation time mismatch");break;
             case EventKind::request_released:expected=1;next=2;break;
-            case EventKind::allocation_computed:expected=2;next=3;break;
-            case EventKind::response_received:expected=3;next=4;a.receipt=e.observed_s;rows.push_back({request.time_s,0,a.attempt});break;
+            case EventKind::allocation_computed:if(run.remote)return rejected("remote computation time is not observable");expected=2;next=3;break;
+            case EventKind::response_received:if(run.remote)return rejected("remote receipt requires explicit provenance");expected=3;next=4;a.receipt=e.observed_s;rows.push_back({request.time_s,0,a.attempt});break;
+            case EventKind::remote_response_received:if(!run.remote)return rejected("remote receipt lacks remote run provenance");expected=2;next=4;a.receipt=e.observed_s;rows.push_back({request.time_s,0,a.attempt});break;
             case EventKind::plan_accepted:expected=4;next=5;if(e.occurred_s<a.receipt)return rejected("plan precedes response receipt");break;
             default:return rejected("unsupported/incomplete orchestration evidence");
             }

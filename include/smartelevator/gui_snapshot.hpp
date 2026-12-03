@@ -15,5 +15,9 @@ struct GuiSnapshot {
     Evaluation evaluation;
     std::size_t released_originals, attempts, failed_attempts, pending_retries, actual_stops;
     std::vector<RecordedEvent> recent_events;
+    bool remote=false,pause_pending=false;
+    std::uint16_t remote_port=0;
+    double setup_elapsed_s=0,communication_delay_s=0;
+    std::string allocation_status;
 };
 } // namespace smartelevator

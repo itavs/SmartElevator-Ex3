@@ -28,10 +28,12 @@ private:
     std::shared_ptr<PresentationMailbox> mailbox_=std::make_shared<PresentationMailbox>();
     std::array<std::optional<PresentationFrame>,2> latest_;
     std::uint64_t generation_=0;
+    std::optional<std::uint64_t> pending_remote_step_;
     QThread thread_;
     SimulationWorker* worker_;
     QLineEdit *path_,*horizon_;
     QSpinBox* count_;
+    QSpinBox* remote_port_;
     QDoubleSpinBox* weight_;
     QComboBox *policy_,*speed_;
     QPushButton *start_,*pause_,*resume_,*step_,*stop_;

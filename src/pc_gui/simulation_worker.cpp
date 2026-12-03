@@ -3,22 +3,34 @@
 #include "smartelevator/generator.hpp"
 #include <QThread>
 #include <cmath>
+#include <QFile>
+#include "smartelevator/remote_allocation.hpp"
 
 namespace smartelevator {
 void SimulationWorker::fail(const std::string& message){if(timer_)timer_->stop();emit fault(generation_,QString::fromStdString(message));}
-void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection){
+void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port){
     reset(generation);
     // Native Windows threads may start with different x87 precision. Match the caller's
     // environment so exact original-clock evaluation agrees with the headless CRT thread.
     if(!numeric_environment_valid_||std::fesetenv(&numeric_environment_)!=0){fail("Cannot establish the caller's floating-point environment.");return;}
     try {
-        if(count>5000||selection<0||selection>2){fail("GUI supports at most 5000 originals; select a valid allocation policy.");return;}
-        auto config=loadConfig(path.toStdString());if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
+        if(count>5000||selection<0||selection>3){fail("GUI supports at most 5000 originals; select a valid allocation policy.");return;}
+        std::string raw;
+        Result<SimulationConfig> config=Error{ErrorCode::invalid_input,"Missing configuration"};
+        if(selection==3){QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>8192){fail("Remote configuration must be readable and at most 8192 bytes.");return;}raw=file.readAll().toStdString();config=decodeConfig(raw);}
+        else config=loadConfig(path.toStdString());
+        if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
         const auto& c=std::get<SimulationConfig>(config);
         if(c.building.elevators.size()>64){fail("GUI supports up to 64 elevators. Headless support is documented separately.");return;}
         auto horizon_ms=parseHorizonMilliseconds(horizon.toStdString());if(auto* e=std::get_if<Error>(&horizon_ms)){fail(e->message);return;}
         auto generated=generateRequests(c,{count,std::get<std::uint64_t>(horizon_ms)});if(auto* e=std::get_if<Error>(&generated)){fail(e->message);return;}
         std::array<std::unique_ptr<RunSession>,2> prepared;
+        if(selection==3){
+            auto endpoint=makeRemoteEndpoint(remote_port);if(auto* e=std::get_if<Error>(&endpoint)){fail(e->message);return;}
+            auto session=RunSession::prepareRemote(std::move(raw),std::get<std::vector<Request>>(generated),RunSettings{weight},std::get<std::unique_ptr<AllocationEndpoint>>(std::move(endpoint)));
+            if(auto* e=std::get_if<Error>(&session)){fail(e->message);return;}
+            prepared[0]=std::get<std::unique_ptr<RunSession>>(std::move(session));prepared[0]->resume();
+        }
         for(std::size_t i=0;i<2;++i)if(selection==2||selection==static_cast<int>(i)){
             auto session=RunSession::prepare(c,std::get<std::vector<Request>>(generated),RunSettings{weight},i==0?AllocationPolicy::estimated_destination:AllocationPolicy::nearest_source);
             if(auto* e=std::get_if<Error>(&session)){fail(e->message);return;}
@@ -44,7 +56,17 @@ void SimulationWorker::tick(){
     try {
         bool active=false;
         for(std::size_t i=0;i<2;++i)if(sessions_[i]){
-            auto& s=*sessions_[i];if(s.terminal()||s.paused())continue;active=true;
+            auto& s=*sessions_[i];if(s.terminal())continue;
+            if(s.remote()&&s.paused()){active=true;auto status=s.maintenance();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}cursor_[i]=s.now();publish(i);continue;}
+            if(s.paused())continue;
+            active=true;
+            if(s.remote()){
+                for(std::size_t n=0;n<64&&!s.terminal()&&!s.paused();++n){
+                    if(QThread::currentThread()->isInterruptionRequested()){shutdown();return;}
+                    auto status=s.advance();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}
+                }
+                cursor_[i]=s.now();publish(i);continue;
+            }
             const double target=anchor_[i]+static_cast<double>(elapsed_.elapsed())/1000.0*speed_;
             for(std::size_t n=0;n<64&&!s.terminal();++n){
                 if(QThread::currentThread()->isInterruptionRequested()){shutdown();return;}
@@ -57,11 +79,11 @@ void SimulationWorker::tick(){
         if(!active&&timer_)timer_->stop();
     }catch(const std::exception& e){fail(e.what());}
 }
-void SimulationWorker::pause(std::uint64_t g){if(g!=generation_)return;if(timer_)timer_->stop();for(std::size_t i=0;i<2;++i)if(sessions_[i]){sessions_[i]->pause();publish(i);}}
+void SimulationWorker::pause(std::uint64_t g){if(g!=generation_)return;bool remote=false;for(const auto& s:sessions_)remote|=s&&s->remote();if(timer_&&!remote)timer_->stop();for(std::size_t i=0;i<2;++i)if(sessions_[i]){sessions_[i]->pause();publish(i);}}
 void SimulationWorker::resume(std::uint64_t g){if(g!=generation_)return;for(auto& s:sessions_)if(s)s->resume();anchor();if(timer_)timer_->start();}
-void SimulationWorker::step(std::uint64_t g){if(g!=generation_)return;pause(g);for(std::size_t i=0;i<2;++i)if(sessions_[i]&&!sessions_[i]->terminal()){auto status=sessions_[i]->singleStep();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}cursor_[i]=sessions_[i]->now();publish(i);}anchor();}
+void SimulationWorker::step(std::uint64_t g){if(g!=generation_)return;pause(g);for(std::size_t i=0;i<2;++i)if(sessions_[i]&&!sessions_[i]->terminal()){if(sessions_[i]->remote()&&!sessions_[i]->paused())continue;auto status=sessions_[i]->singleStep();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}cursor_[i]=sessions_[i]->now();publish(i);if(sessions_[i]->remote()&&!sessions_[i]->paused()&&timer_)timer_->start();}anchor();}
 void SimulationWorker::cancel(std::uint64_t g){if(g!=generation_)return;if(timer_)timer_->stop();for(std::size_t i=0;i<2;++i)if(sessions_[i]){if(!sessions_[i]->terminal()){auto status=sessions_[i]->cancel();if(auto* e=std::get_if<Error>(&status)){fail(e->message);return;}}cursor_[i]=sessions_[i]->now();publish(i);}}
 void SimulationWorker::reset(std::uint64_t g){if(timer_)timer_->stop();for(auto& s:sessions_){if(s&&!s->terminal())s->cancel();s.reset();}terminal_snapshots_={};terminal_results_={};generation_=g;cursor_={};anchor_={};serial_={};}
-void SimulationWorker::setSpeed(std::uint64_t g,double speed){if(g!=generation_||!std::isfinite(speed)||speed<=0||speed>200)return;speed_=speed;anchor();}
+void SimulationWorker::setSpeed(std::uint64_t g,double speed){if(g!=generation_||!std::isfinite(speed)||speed<=0||speed>200)return;for(const auto& s:sessions_)if(s&&s->remote())return;speed_=speed;anchor();}
 void SimulationWorker::shutdown(){if(timer_)timer_->stop();for(auto& s:sessions_)if(s&&!s->terminal())s->cancel();}
 } // namespace smartelevator

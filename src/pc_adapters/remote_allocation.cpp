@@ -80,7 +80,10 @@ class RemoteEndpoint final : public AllocationEndpoint {
                             failed ? std::optional<Error>{std::get<Error>(result)} : std::nullopt};
                         if (command.kind == EndpointKind::configured && !failed)
                             s->ready = true;
-                        if(failed||command.kind==EndpointKind::closed){s->ready=false;s->stop->store(true);}
+                        if (failed || command.kind == EndpointKind::closed) {
+                            s->ready = false;
+                            s->stop->store(true);
+                        }
                     }
                     if (failed || command.kind == EndpointKind::closed)
                         break;
@@ -90,7 +93,8 @@ class RemoteEndpoint final : public AllocationEndpoint {
                 s->completion = EndpointEvent{
                     EndpointKind::failed, monotonic(), std::nullopt,
                     Error{ErrorCode::resource_limit, "Remote worker terminated; decision may exist"}};
-                s->ready=false;s->stop->store(true);
+                s->ready = false;
+                s->stop->store(true);
             }
         });
     }

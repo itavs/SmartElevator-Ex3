@@ -20,7 +20,9 @@ enum class EventKind {
     request_created, request_released, allocation_computed, response_received, plan_accepted,
     motion_started, actual_stop, doors_open, pickup, boarding_complete,
     destination_complete, physical_exit, pickup_failed, doors_closed,
-    infeasible_trip, run_incomplete
+    infeasible_trip, run_incomplete,
+    // PC receipt/provenance only: exact remote computation time is unknown.
+    remote_response_received
 };
 // Internal evidence only; these names are NOT output.csv event values.
 struct RecordedEvent {

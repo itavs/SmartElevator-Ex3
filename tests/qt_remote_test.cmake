@@ -1,0 +1,11 @@
+execute_process(COMMAND "${PROGRAM}" -platform offscreen -o "${REPORT},txt"
+                RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE errors)
+if(EXISTS "${REPORT}")
+  file(READ "${REPORT}" report)
+else()
+  set(report "No Qt report was produced")
+endif()
+message("${report}")
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "Remote Qt exit=${status}\n${output}\n${errors}")
+endif()
