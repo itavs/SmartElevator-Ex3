@@ -1,5 +1,6 @@
 #pragma once
 #include "transport.hpp"
+#include <atomic>
 #include <chrono>
 
 namespace smartelevator::transport {
@@ -17,6 +18,7 @@ class TcpSocket {
     Result<void> send(std::string_view frame, unsigned timeout_ms = 5000);
     Result<std::string> receive(unsigned timeout_ms = 5000);
     void close();
+    void setCancellation(std::shared_ptr<std::atomic<bool>> flag) { cancellation_ = std::move(flag); }
 
   private:
     friend class TcpListener;
@@ -24,6 +26,7 @@ class TcpSocket {
     std::intptr_t handle_ = -1;
     FrameDecoder decoder_;
     std::deque<std::string> frames_;
+    std::shared_ptr<std::atomic<bool>> cancellation_;
 };
 class TcpListener {
   public:
@@ -32,6 +35,9 @@ class TcpListener {
     Result<TcpSocket> accept(unsigned timeout_ms = 5000);
     std::uint16_t port() const { return port_; }
     void close() { socket_.close(); }
+    void setCancellation(std::shared_ptr<std::atomic<bool>> flag) {
+        socket_.setCancellation(std::move(flag));
+    }
 
   private:
     TcpSocket socket_;

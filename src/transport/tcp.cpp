@@ -54,8 +54,11 @@ bool nonblocking(Native s) {
 }
 #endif
 using Clock = std::chrono::steady_clock;
-Result<void> wait(Native s, bool writing, Clock::time_point deadline) {
+Result<void> wait(Native s, bool writing, Clock::time_point deadline,
+                  const std::shared_ptr<std::atomic<bool>> &cancellation = {}) {
     for (;;) {
+        if (cancellation && cancellation->load())
+            return Error{ErrorCode::io, "Transport cancelled"};
         const auto left =
             std::chrono::duration_cast<std::chrono::microseconds>(deadline - Clock::now()).count();
         if (left <= 0)
@@ -67,13 +70,14 @@ Result<void> wait(Native s, bool writing, Clock::time_point deadline) {
             return Error{ErrorCode::resource_limit, "Socket descriptor exceeds select domain"};
 #endif
         FD_SET(s, &fds);
-        timeval timeout{static_cast<long>(left / 1000000), static_cast<long>(left % 1000000)};
+        const auto slice = cancellation ? std::min<std::int64_t>(left, 20000) : left;
+        timeval timeout{static_cast<long>(slice / 1000000), static_cast<long>(slice % 1000000)};
         auto result = select(static_cast<int>(s + 1), writing ? nullptr : &fds, writing ? &fds : nullptr,
                              nullptr, &timeout);
         if (result > 0)
             return std::monostate{};
         if (result == 0)
-            return Error{ErrorCode::io, "Transport deadline expired"};
+            continue;
 #ifndef _WIN32
         if (errno == EINTR)
             continue;
@@ -97,7 +101,8 @@ bool privateIpv4(const std::string &ip) {
 }
 TcpSocket::~TcpSocket() { close(); }
 TcpSocket::TcpSocket(TcpSocket &&other) noexcept
-    : handle_(other.handle_), decoder_(std::move(other.decoder_)), frames_(std::move(other.frames_)) {
+    : handle_(other.handle_), decoder_(std::move(other.decoder_)), frames_(std::move(other.frames_)),
+      cancellation_(std::move(other.cancellation_)) {
     other.handle_ = -1;
 }
 TcpSocket &TcpSocket::operator=(TcpSocket &&other) noexcept {
@@ -107,6 +112,7 @@ TcpSocket &TcpSocket::operator=(TcpSocket &&other) noexcept {
         other.handle_ = -1;
         decoder_ = std::move(other.decoder_);
         frames_ = std::move(other.frames_);
+        cancellation_ = std::move(other.cancellation_);
     }
     return *this;
 }
@@ -168,13 +174,14 @@ Result<TcpSocket> TcpListener::accept(unsigned timeout) {
     if (socket_.handle_ == -1)
         return Error{ErrorCode::io, "Listener is closed"};
     auto raw = static_cast<Native>(socket_.handle_);
-    auto ready = wait(raw, false, Clock::now() + std::chrono::milliseconds(timeout));
+    auto ready = wait(raw, false, Clock::now() + std::chrono::milliseconds(timeout), socket_.cancellation_);
     if (auto *e = std::get_if<Error>(&ready))
         return *e;
     auto peer = ::accept(raw, nullptr, nullptr);
     if (peer == static_cast<Native>(-1))
         return Error{ErrorCode::io, "Accept failed"};
     TcpSocket socket(static_cast<std::intptr_t>(peer));
+    socket.cancellation_ = socket_.cancellation_;
     if (!nonblocking(peer))
         return Error{ErrorCode::io, "Cannot configure peer socket"};
     return socket;
@@ -188,7 +195,7 @@ Result<void> TcpSocket::send(std::string_view bytes, unsigned timeout) {
     std::size_t sent = 0;
     auto raw = static_cast<Native>(handle_);
     while (sent < bytes.size()) {
-        auto ready = wait(raw, true, deadline);
+        auto ready = wait(raw, true, deadline, cancellation_);
         if (auto *e = std::get_if<Error>(&ready)) {
             close();
             return *e;
@@ -216,7 +223,7 @@ Result<std::string> TcpSocket::receive(unsigned timeout) {
     auto raw = static_cast<Native>(handle_);
     try {
         while (frames_.empty()) {
-            auto ready = wait(raw, false, deadline);
+            auto ready = wait(raw, false, deadline, cancellation_);
             if (auto *e = std::get_if<Error>(&ready)) {
                 close();
                 return *e;

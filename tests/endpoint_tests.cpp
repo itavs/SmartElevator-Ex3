@@ -1,0 +1,79 @@
+#include "smartelevator/remote_allocation.hpp"
+#include "smartelevator/tcp_transport.hpp"
+#include <fstream>
+#include <future>
+#include <iostream>
+#include <thread>
+using namespace smartelevator;
+namespace {
+unsigned assertions = 0;
+void check(bool v) {
+    ++assertions;
+    if (!v)
+        throw std::runtime_error("Endpoint assertion failed");
+}
+template <class T> T take(std::variant<T, Error> v) {
+    if (auto *e = std::get_if<Error>(&v))
+        throw std::runtime_error(e->message);
+    ++assertions;
+    return std::get<T>(std::move(v));
+}
+void good(Result<void> r) {
+    if (auto *e = std::get_if<Error>(&r))
+        throw std::runtime_error(e->message);
+    ++assertions;
+}
+EndpointEvent wait(AllocationEndpoint &endpoint) {
+    auto until = std::chrono::steady_clock::now() + std::chrono::seconds(8);
+    for (;;) {
+        auto s = take(endpoint.sample());
+        if (s.completion)
+            return std::move(*s.completion);
+        if (std::chrono::steady_clock::now() > until)
+            throw std::runtime_error("Endpoint test deadline");
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+}
+} // namespace
+int main(int argc, char **argv) {
+    try {
+        if (argc != 2)
+            return 2;
+        std::ifstream file(argv[1]);
+        std::string raw((std::istreambuf_iterator<char>(file)), {});
+        auto config = take(transport::decodeConfiguration(raw));
+        auto endpoint = take(makeRemoteEndpoint());
+        auto port = endpoint->port();
+        auto peer = std::async(std::launch::async, [port]()->Result<void> {
+            auto connected=transport::TcpSocket::connect("127.0.0.1",port);
+            if(auto* e=std::get_if<Error>(&connected))return *e;
+            auto socket=std::get<transport::TcpSocket>(std::move(connected));
+            return transport::serveAllocator(socket);
+        });
+        good(endpoint->configure(config, raw));
+        check(wait(*endpoint).kind == EndpointKind::configured);
+        check(endpoint->ready());
+        std::vector<ElevatorState> states;
+        for (const auto &car : config.building.elevators)
+            states.push_back({car.id, 0, car.initial_floor, {}, std::nullopt, std::nullopt});
+        good(endpoint->observations(states));
+        check(wait(*endpoint).kind == EndpointKind::observations);
+        const auto &floors = config.building.elevators[0].floors;
+        good(endpoint->submit({"Endpoint1", 0, floors.at(0), floors.at(1)}));
+        auto event = wait(*endpoint);
+        check(event.response && event.response->request_id == "Endpoint1");
+        good(endpoint->close());
+        check(wait(*endpoint).kind == EndpointKind::closed);
+        good(peer.get());
+        endpoint.reset();
+        auto start = std::chrono::steady_clock::now();
+        endpoint = take(makeRemoteEndpoint(0, 60000));
+        good(endpoint->configure(config, raw));
+        endpoint.reset();
+        check(std::chrono::steady_clock::now() - start < std::chrono::seconds(1));
+        std::cout << assertions << " endpoint/real TCP/cancellation assertions passed\n";
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}
