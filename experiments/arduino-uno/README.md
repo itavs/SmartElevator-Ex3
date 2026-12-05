@@ -6,6 +6,12 @@ Owner-approved supplemental experiment, independent of the production C++ alloca
 
 The owner reports an UNO-compatible board, CH340 USB interface, Arduino IDE 2.3.11 and AVR Boards 1.8.8. ATmega328P is a hypothesis until the chip/board selection is verified. Historical elementary-sketch results are not evidence for this firmware. No additional components are required.
 
+## Physical experiment closure
+
+The owner reports successful upload and physical execution of protocol version 1 on the UNO-compatible board. The [unaltered owner-supplied transcript](evidence/owner-serial-monitor.txt) and [results report](RESULTS.md) record all eight planned checks as PASS, with an unexplained preliminary SYNTAX rejection preserved. Evidence was recorded in the project on 2026-12-05; the exact execution timestamp was not supplied. This is owner-reported physical evidence, not an agent-operated serial capture.
+
+The strict transcript CLI returns exit 1 on this raw capture because of its extra preliminary error. Only the explicitly disclosed planned-sequence comparison passes; do not trim the evidence or claim a strict whole-file pass. Compiler-reported flash/global SRAM figures are separate from runtime measurements. Physical LED behavior and execution latency were not verified. The supplemental experiment is complete with these qualifications; official ESP32/wireless Task 11 remains IN PROGRESS. No push, Task 11E or Task 12 is authorized.
+
 ## Bounded static model
 
 A starts at floor 0, speed 2 floors/s; B at floor 10, speed 1 floor/s. Floors are integers 0..10. Each car has zero or one existing stop. QUEUE replaces that one stop; it never appends. Positions are static operator-controlled observations. Neither REQ nor QUEUE moves a car, consumes a stop or adds the new passenger to its queue.

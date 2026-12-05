@@ -1,0 +1,17 @@
+READY uno-allocation-lab version=1 baud=9600
+ERROR code=SYNTAX
+OK RESET
+RESULT id=1 elevator=A etd_a=7.0 etd_b=8.0
+OK QUEUE elevator=A floor=4
+STATE a_floor=0 a_speed=2 a_queue=4 b_floor=10 b_speed=1 b_queue=none
+RESULT id=2 elevator=B etd_a=9.0 etd_b=8.0
+OK RESET
+RESULT id=3 elevator=A etd_a=7.0 etd_b=8.0
+ERROR code=RANGE
+STATE a_floor=0 a_speed=2 a_queue=none b_floor=10 b_speed=1 b_queue=none
+RESULT id=5 elevator=A etd_a=10.0 etd_b=10.0
+OK QUEUE elevator=A floor=0
+OK QUEUE elevator=A floor=10
+STATE a_floor=0 a_speed=2 a_queue=10 b_floor=10 b_speed=1 b_queue=none
+OK CLEAR elevator=A
+STATE a_floor=0 a_speed=2 a_queue=none b_floor=10 b_speed=1 b_queue=none
