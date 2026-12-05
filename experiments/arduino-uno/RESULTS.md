@@ -43,7 +43,11 @@ PENDING. No observations from this firmware on physical hardware have been suppl
 
 ## Verification
 
-Offline validation pending implementation. Hardware pass/fail remains PENDING until owner-supplied evidence is checked against the independent oracle.
+Offline verification on 2026-12-05: six Python standard-library tests PASS. The actual sketch was compiled for the host with existing GCC 16.2, C++11, -Wall -Wextra -Werror and an explicitly host-only Arduino shim. All 17,424 combinations of request floors and optional A/B stops matched an independently calculated exact Fraction oracle. Tests also cover the manual response sequence, parser/overflow/line recovery, state and LED preservation after errors, RESET, and rejection of altered transcripts.
+
+Five existing focused CTest entries PASS: allocation_tests, embedded_fixture_tests, output_csv_tests, incremental_tests and remote_run_tests. Production source/build files and old test bodies remain unchanged. These results are host-only evidence, not AVR or physical execution. No Arduino CLI was located on PATH or in the checked standard IDE bundle locations; IDE Verify is the owner-operated compilation gate. No software was installed.
+
+Hardware pass/fail remains PENDING until owner-supplied evidence is checked against the independent oracle.
 
 ## Resource usage
 

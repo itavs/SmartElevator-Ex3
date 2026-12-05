@@ -73,6 +73,6 @@ python experiments/arduino-uno/tools/check_transcript.py ACTUAL_CAPTURE.txt --or
 
 The tests use only Python's standard library. If g++ is available, they compile and exercise the actual sketch with a host Arduino shim, comparing it with an independent oracle. This is host testing, not AVR compilation or hardware execution. No dependency installation is required. The transcript checker requires the complete ordered response sequence (including READY); it validates content, not physical origin. The origin argument is an operator assertion, not authentication. Expected examples and unit-test data must never be labeled hardware evidence.
 
-If an existing arduino-cli is available, offline compile only with the already installed core: arduino-cli compile --fqbn arduino:avr:uno --build-path BUILD_DIRECTORY firmware/uno_allocation_lab. Do not upload or download cores. Otherwise use IDE Verify above.
+If an existing arduino-cli is available, from this experiment directory, offline compile only with the already installed core: arduino-cli compile --fqbn arduino:avr:uno --build-path BUILD_DIRECTORY firmware/uno_allocation_lab. Do not upload or download cores. Otherwise use IDE Verify above.
 
 See [evidence handling](evidence/README.md). This experiment is not a dependency of the production build.
