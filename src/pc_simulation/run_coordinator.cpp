@@ -540,7 +540,22 @@ Result<GuiSnapshot> RunSession::snapshot() const {
         view.released_originals=s.source.releasedCount();view.attempts=s.result.registry.attempts().size();view.failed_attempts=0;view.pending_retries=0;view.actual_stops=0;
         for(const auto& pair:s.result.registry.attempts())view.failed_attempts+=pair.second.stage==AttemptStage::failed;
         for(const auto& retry:s.pending)view.pending_retries+=retry.has_value();
-        const auto& records=s.result.journal.records();for(const auto& e:records)view.actual_stops+=e.kind==EventKind::actual_stop;
+        const auto& records=s.result.journal.records();
+        view.journal_size=records.size();
+        const RecordedEvent* last_response=nullptr;
+        for(const auto& e:records){
+            view.actual_stops+=e.kind==EventKind::actual_stop;
+            if(e.kind==EventKind::response_received || e.kind==EventKind::remote_response_received)
+                last_response=&e;
+        }
+        if(last_response){
+            const auto& attempts=s.result.registry.attempts();
+            const auto attempt=attempts.find(last_response->attempt_id);
+            if(attempt!=attempts.end()){
+                const auto& request=attempt->second.request;
+                view.last_assignment=DisplayAssignment{request.request_id,last_response->elevator_id,request.src,request.dst};
+            }
+        }
         const auto start=records.size()>64?records.size()-64:0;view.recent_events.assign(records.begin()+static_cast<std::ptrdiff_t>(start),records.end());
         return view;
     }catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"Presentation snapshot allocation failed"};}

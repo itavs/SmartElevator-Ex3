@@ -2,6 +2,10 @@
 #include "simulation_engine.hpp"
 
 namespace smartelevator {
+struct DisplayAssignment {
+    std::string request_id, elevator_id;
+    Floor pickup, destination;
+};
 // Owned presentation values; never an allocator message or a borrowed journal view.
 struct GuiSnapshot {
     std::uint64_t sequence;
@@ -19,5 +23,7 @@ struct GuiSnapshot {
     std::uint16_t remote_port=0;
     double setup_elapsed_s=0,communication_delay_s=0;
     std::string allocation_status;
+    std::optional<DisplayAssignment> last_assignment;
+    std::size_t journal_size=0;
 };
 } // namespace smartelevator

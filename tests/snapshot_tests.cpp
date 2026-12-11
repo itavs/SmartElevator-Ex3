@@ -1,6 +1,7 @@
 #include "simulation_test_support.hpp"
 #include "simulation_trace.hpp"
 #include "smartelevator/presentation_mailbox.hpp"
+#include <algorithm>
 using namespace smartelevator;using namespace simulation_test;
 int main(){try{
     auto c=config();c.building.elevators.resize(1);auto prepared=RunSession::prepare(c,{{"R",0,0,2},{"S",0,0,1}},{70},AllocationPolicy::estimated_destination);good(prepared);auto session=std::move(std::get<std::unique_ptr<RunSession>>(prepared));
@@ -20,6 +21,22 @@ int main(){try{
     check(!mailbox.publish({1,999,0,0,immutable}),"Older frame rejected");auto frames=mailbox.take();check(frames[0]&&frames[0]->serial==1000&&!frames[1],"One bounded latest slot, not a frame queue");
     check(!mailbox.take()[0],"Mailbox move drains frame");mailbox.reset(2);check(!mailbox.publish({1,1001,0,0,immutable}),"Reset rejects late callbacks from old generation");
     good(session->takeResult());bad(session->snapshot());
+    std::vector<Request> batch;
+    for(char id='A';id<='L';++id)batch.push_back({std::string(1,id),0,0,2});
+    auto queued=RunSession::prepare(c,batch,{70},AllocationPolicy::estimated_destination);
+    good(queued);
+    auto& run=*std::get<std::unique_ptr<RunSession>>(queued);
+    check(!std::get<GuiSnapshot>(run.snapshot()).last_assignment,"No decision before receipt");
+    run.resume();
+    while(!run.terminal())good(run.advance());
+    auto summary=std::get<GuiSnapshot>(run.snapshot());
+    check(summary.journal_size==run.finalResult()->journal.records().size(),"Journal watermark matches evidence");
+    check(std::none_of(summary.recent_events.begin(),summary.recent_events.end(),[](const auto& event){
+        return event.kind==EventKind::response_received;
+    }),"Latest allocation aged out of the activity window");
+    check(summary.last_assignment && summary.last_assignment->request_id=="L" &&
+          summary.last_assignment->elevator_id=="A" && summary.last_assignment->pickup==0 &&
+          summary.last_assignment->destination==2,"Dashboard retains the actual assignment and route");
     auto large=c;large.building.floors={true,-1000000,1000000,{}};large.building.elevators[0].floors=large.building.floors;
     auto huge=RunSession::prepare(large,{}, {70},AllocationPolicy::estimated_destination);good(huge);auto view=std::get<std::unique_ptr<RunSession>>(huge)->snapshot();good(view);check(std::get<GuiSnapshot>(view).floor_labels.size()==32,"Huge building has bounded floor-label projection");
     std::cout<<assertions<<" snapshot/ownership/mailbox assertions passed\n";
