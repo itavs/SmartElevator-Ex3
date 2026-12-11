@@ -34,6 +34,8 @@ class RemoteGuiTests : public QObject {
         QTRY_VERIFY_WITH_TIMEOUT(w.latest(0) && w.latest(0)->remote_port, 3000);
         QVERIFY(w.latest(0)->remote);
         QVERIFY(!w.latest(1));
+        QVERIFY(!w.latest(0)->last_assignment);
+        QCOMPARE(w.findChild<QComboBox *>("playbackSpeed")->currentText(),QString("1x"));
         ProcessPeer peer(TEST_PEER_PATH, w.latest(0)->remote_port, "blocked");
         QTRY_VERIFY_WITH_TIMEOUT(w.latest(0)->allocation_status == "Pending remote ETD response", 3000);
         int beats = 0;
@@ -62,6 +64,15 @@ class RemoteGuiTests : public QObject {
         QVERIFY(w.completedResult(0));
         QCOMPARE(w.latest(0)->evaluation.completed, std::size_t(1));
         QVERIFY(w.latest(0)->evaluation.total_s);
+        QVERIFY(w.latest(0)->last_assignment);
+        QCOMPARE(w.latest(0)->last_assignment->elevator_id,std::string("A"));
+        const auto* etdPane=w.findChild<QGraphicsView*>("etdBuilding")->parentWidget();
+        QVERIFY(etdPane->findChild<QLabel*>("decision")->text().contains("Latest remote decision"));
+        const QString directory=qEnvironmentVariable("SMART_ELEVATOR_SCREENSHOT_DIR");
+        if(!directory.isEmpty()){
+            QVERIFY(QDir().mkpath(directory));
+            QVERIFY(w.grab().save(QDir(directory).filePath("loopback-completed.png")));
+        }
         QCOMPARE(peer.wait(), 0);
     }
     void lanSelectionAndInvalidAddress() {

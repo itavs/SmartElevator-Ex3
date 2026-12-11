@@ -3,101 +3,503 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QGroupBox>
-#include <QGridLayout>
 #include <QHeaderView>
-#include <QSplitter>
-#include <QVBoxLayout>
-#include <QScrollBar>
 #include <QScreen>
+#include <QSignalBlocker>
+#include <QSplitter>
+#include <QStyle>
+#include <QVBoxLayout>
 
 namespace smartelevator {
 namespace {
-QString eventName(EventKind kind){switch(kind){case EventKind::request_created:return "Request created";case EventKind::request_released:return "Request released";case EventKind::allocation_computed:return "Allocation computed";case EventKind::remote_response_received:return "Remote response received (compute time unknown)";case EventKind::response_received:return "Assigned / response received";case EventKind::plan_accepted:return "Plan accepted";case EventKind::motion_started:return "Motion started";case EventKind::actual_stop:return "Actual stop";case EventKind::doors_open:return "Doors open";case EventKind::pickup:return "Pickup / entry starts";case EventKind::boarding_complete:return "Boarding complete";case EventKind::destination_complete:return "Destination complete";case EventKind::physical_exit:return "Physical exit";case EventKind::pickup_failed:return "Failed pickup";case EventKind::doors_closed:return "Doors closed";case EventKind::infeasible_trip:return "Physically infeasible trip";case EventKind::run_incomplete:return "Run incomplete";}return "Event";}
+QString eventName(EventKind kind){
+    switch(kind){
+    case EventKind::request_created:return "Request created";
+    case EventKind::request_released:return "Request released";
+    case EventKind::allocation_computed:return "Allocation computed";
+    case EventKind::remote_response_received:return "Remote response received";
+    case EventKind::response_received:return "Allocation received";
+    case EventKind::plan_accepted:return "Stop plan accepted";
+    case EventKind::motion_started:return "Motion started";
+    case EventKind::actual_stop:return "Car stopped";
+    case EventKind::doors_open:return "Doors open";
+    case EventKind::pickup:return "Pickup · entry started";
+    case EventKind::boarding_complete:return "Boarding complete";
+    case EventKind::destination_complete:return "Destination reached";
+    case EventKind::physical_exit:return "Passenger exited";
+    case EventKind::pickup_failed:return "Pickup failed";
+    case EventKind::doors_closed:return "Doors closed";
+    case EventKind::infeasible_trip:return "Trip infeasible";
+    case EventKind::run_incomplete:return "Run incomplete";
+    }
+    return "Event";
 }
+
+QLabel* caption(QString text,QString role){
+    auto* label=new QLabel(text);
+    label->setObjectName(role);
+    label->setTextFormat(Qt::PlainText);
+    return label;
+}
+QString seconds(double time){return QString::number(time,'f',3)+" s";}
+void showStatus(QLabel* label,const QString& message,bool attention=false){
+    label->setText(message);
+    if(label->property("attention").toBool()==attention)return;
+    label->setProperty("attention",attention);
+    label->style()->unpolish(label);
+    label->style()->polish(label);
+}
+const char* theme=R"(
+QWidget {color:#e7eef1; font-family:'Segoe UI'; font-size:12px;}
+QMainWindow, QWidget#dashboard {background:#0a121a;}
+QLabel#brand {font-size:25px; font-weight:700; color:#f5f8f7;}
+QLabel#mark {background:#65dfbc; color:#10221e; border-radius:6px; font-size:20px; font-weight:700;}
+QLabel#runStatus {color:#9bebd3; background:#18332f; border-radius:5px; padding:5px 10px;}
+QLabel#runStatus[attention="true"] {color:#ffc4a3; background:#3d2d28;}
+QFrame#pane, QWidget#toolbar, QWidget#journal {background:#111c26; border:1px solid #33434d; border-radius:7px;}
+QFrame#metric {background:#1b2a35; border-radius:5px;}
+QLabel#policyTitle, QLabel#journalTitle {font-size:15px; font-weight:600;}
+QLabel#metricTitle, QLabel#subtle, QLabel#comparisonSummary {color:#b0c2cb;}
+QLabel#metricValue {color:#f1f5f6; font-size:17px; font-weight:600;}
+QLabel#decision {color:#8be4ca; padding:2px 0;}
+QLineEdit,QSpinBox,QDoubleSpinBox,QComboBox {background:#1b2a35; border:1px solid #405361; border-radius:4px; padding:4px 6px;}
+QComboBox QAbstractItemView {background:#192934; selection-background-color:#29594e;}
+QPushButton {background:#21323e; border:1px solid #40535f; border-radius:4px; padding:5px 12px;}
+QPushButton:hover,QPushButton:checked {background:#304a55;}
+QPushButton:focus,QComboBox:focus,QLineEdit:focus {border:1px solid #81d5be;}
+QPushButton:disabled,QComboBox:disabled {color:#91a1ab; background:#18242e; border-color:#2c3b46;}
+QPushButton#startButton:enabled {background:#61d9b6; color:#10251f; font-weight:700; border-color:#61d9b6;}
+QTreeWidget {background:#111c26; alternate-background-color:#15222d; border:0; selection-background-color:#25483e;}
+QHeaderView::section {background:#1b2a35; color:#bfced6; border:0; padding:2px 6px; text-align:left;}
+QSplitter::handle {background:#0a121a;}
+)";
+}
+
+// One independent simulation channel, including its own clock and objective.
+class PolicyPane final : public QFrame {
+public:
+    PolicyPane(const QString& name,const QString& viewName){
+        setObjectName("pane");
+        auto* layout=new QVBoxLayout(this);
+        layout->setContentsMargins(12,8,12,7);
+        layout->setSpacing(4);
+        auto* header=new QHBoxLayout;
+        title=caption(name,"policyTitle");
+        detail=caption("","subtle");
+        detail->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
+        detail->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        header->addWidget(title);
+        header->addWidget(detail,1);
+        layout->addLayout(header);
+        auto* cards=new QHBoxLayout;
+        const QStringList names={"Passengers","Actual stops","Virtual time","Call → destination"};
+        for(std::size_t i=0;i<values.size();++i){
+            auto* card=new QFrame;
+            card->setObjectName("metric");
+            auto* stack=new QVBoxLayout(card);
+            stack->setContentsMargins(7,4,7,4);
+            stack->setSpacing(0);
+            stack->addWidget(caption(names[int(i)],"metricTitle"));
+            values[i]=caption("—","metricValue");
+            stack->addWidget(values[i]);
+            cards->addWidget(card,1);
+        }
+        layout->addLayout(cards);
+        view=new BuildingView;
+        view->setObjectName(viewName);
+        layout->addWidget(view,1);
+        decision=caption("Awaiting first allocation","decision");
+        decision->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        layout->addWidget(decision);
+    }
+    void clear(){
+        view->clear();
+        for(auto* value:values){value->setText("—");value->setToolTip({});}
+        detail->clear();
+        decision->setText("Awaiting first allocation");
+        decision->setToolTip({});
+    }
+    void present(const PresentationFrame& frame){
+        const auto& s=*frame.snapshot;
+        view->present(frame);
+        const QString state=QString::fromStdString(s.status);
+        detail->setText(QString::fromStdString(s.building_name)+"  ·  "+state);
+        detail->setToolTip(detail->text());
+        values[0]->setText(QString("%1 / %2").arg(s.evaluation.completed).arg(s.evaluation.originals));
+        values[0]->setToolTip(QString("%1 released · %2 pending · %3 failed attempts · %4 waiting to retry")
+            .arg(s.released_originals).arg(s.evaluation.originals-s.evaluation.completed)
+            .arg(s.failed_attempts).arg(s.pending_retries));
+        values[1]->setText(QString::number(s.actual_stops));
+        values[2]->setText(seconds(s.virtual_time_s));
+        values[3]->setText(s.evaluation.total_s?seconds(*s.evaluation.total_s):
+            QString("%1 s · partial").arg(s.evaluation.partial_sum_s,0,'f',1));
+        values[3]->setToolTip(s.evaluation.total_s?"Total for the complete original passenger cohort":
+            "Partial sum for completed destinations only");
+        if(s.last_assignment){
+            const auto& a=*s.last_assignment;
+            decision->setText(QString("%1  ·  %2 → %3     ○ Pickup %4   ◇ Destination %5")
+                .arg(s.remote?"Latest remote decision":"Latest decision",QString::fromStdString(a.request_id),
+                     QString::fromStdString(a.elevator_id)).arg(a.pickup).arg(a.destination));
+            decision->setToolTip(decision->text());
+        }
+    }
+    QLabel* title;
+private:
+    BuildingView* view;
+    QLabel *detail,*decision;
+    std::array<QLabel*,4> values;
+};
+
 MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new SimulationWorker(mailbox_)){
-    setWindowTitle("SmartElevator — Simulation Lab");const auto screen=QGuiApplication::primaryScreen()->availableGeometry();resize(std::min(1440,screen.width()-20),std::min(920,screen.height()-10));setMinimumSize(1080,700);
-    auto* root=new QWidget(this);setCentralWidget(root);auto* layout=new QVBoxLayout(root);layout->setContentsMargins(16,12,16,12);layout->setSpacing(8);
-    auto* header=new QHBoxLayout;auto* title=new QLabel("SMART ELEVATOR  /  Simulation Lab");title->setStyleSheet("font-size:23px;font-weight:600;color:#f1f5f9");header->addWidget(title);header->addStretch();status_=new QLabel("Ready · demonstration preset");status_->setObjectName("runStatus");header->addWidget(status_);layout->addLayout(header);
-    auto* config=new QGroupBox("Scenario — explicit run inputs (editable demonstration preset)");auto* grid=new QGridLayout(config);
-    path_=new QLineEdit;path_->setObjectName("configPath");QString example=QDir::current().filePath("examples/simulation-config.example.json");if(!QFileInfo::exists(example))example=QCoreApplication::applicationDirPath()+"/examples/simulation-config.example.json";path_->setText(example);
-    auto* browse=new QPushButton("Browse JSON...");connect(browse,&QPushButton::clicked,this,[this]{auto file=QFileDialog::getOpenFileName(this,"Select SimulationConfig",path_->text(),"JSON (*.json)");if(!file.isEmpty())path_->setText(file);});
-    grid->addWidget(new QLabel("Configuration"),0,0);grid->addWidget(path_,0,1,1,7);grid->addWidget(browse,0,8);
-    count_=new QSpinBox;count_->setObjectName("requestCount");count_->setRange(0,5000);count_->setValue(20);
-    horizon_=new QLineEdit("30.000");horizon_->setObjectName("horizonSeconds");horizon_->setMaximumWidth(130);
-    weight_=new QDoubleSpinBox;weight_->setObjectName("passengerWeight");weight_->setRange(0.01,1000000);weight_->setDecimals(2);weight_->setValue(70);weight_->setSuffix(" kg");
-    policy_=new QComboBox;policy_->setObjectName("allocationPolicy");policy_->addItems({"Queue-aware ETD","Nearest source","Compare both","Remote ETD (loopback, live 1x)","Remote ETD (ESP32 LAN, live 1x)"});policy_->setCurrentIndex(2);
-    grid->addWidget(new QLabel("Original requests"),1,0);grid->addWidget(count_,1,1);grid->addWidget(new QLabel("Horizon (seconds)"),1,2);grid->addWidget(horizon_,1,3);grid->addWidget(new QLabel("Each passenger"),1,4);grid->addWidget(weight_,1,5);grid->addWidget(new QLabel("Allocation"),1,6);grid->addWidget(policy_,1,7,1,2);layout->addWidget(config);
-    remote_port_=new QSpinBox;remote_port_->setObjectName("remotePort");remote_port_->setRange(0,65535);remote_port_->setValue(3333);remote_port_->setEnabled(false);
-    grid->addWidget(new QLabel("Remote TCP port (0 = automatic)"),2,0,1,3);grid->addWidget(remote_port_,2,3);
+    setWindowTitle("SmartElevator | Simulation console");
+    const auto screen=QGuiApplication::primaryScreen()->availableGeometry();
+    resize(std::min(1440,screen.width()-16),std::min(920,screen.height()-48));
+    auto* root=new QWidget(this);
+    root->setObjectName("dashboard");
+    setCentralWidget(root);
+    auto* layout=new QVBoxLayout(root);
+    layout->setContentsMargins(14,10,14,10);
+    layout->setSpacing(7);
+    auto* header=new QHBoxLayout;
+    auto* mark=caption("↕","mark");
+    mark->setAlignment(Qt::AlignCenter);
+    mark->setFixedSize(32,32);
+    header->addWidget(mark);
+    header->addWidget(caption("SmartElevator","brand"));
+    header->addWidget(caption("Simulation console","subtle"));
+    header->addStretch();
+    status_=caption("Ready","runStatus");
+    status_->setWordWrap(true);
+    header->addWidget(status_);
+    layout->addLayout(header);
+
+    auto* toolbar=new QWidget;
+    toolbar->setObjectName("toolbar");
+    auto* tools=new QVBoxLayout(toolbar);
+    tools->setContentsMargins(10,6,10,6);
+    auto* modes=new QHBoxLayout;
+    policy_=new QComboBox;
+    policy_->setObjectName("allocationPolicy");
+    policy_->addItems({"Queue-aware ETD","Nearest source","Compare both","Remote ETD (loopback, live 1x)","Remote ETD (ESP32 LAN, live 1x)"});
+    policy_->setCurrentIndex(2);
+    modes->addWidget(caption("Allocation","subtle"));
+    modes->addWidget(policy_);
+    auto* configure=new QPushButton("Scenario settings");
+    configure->setCheckable(true);
+    modes->addWidget(configure);
+    modes->addStretch();
+    auto* scenarioSummary=caption("","subtle");
+    scenarioSummary->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    scenarioSummary->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
+    modes->addWidget(scenarioSummary,2);
+    network_=new QWidget;
+    auto* net=new QHBoxLayout(network_);
+    net->setContentsMargins(0,0,0,0);
+    lan_=new QWidget;
+    auto* lanFields=new QHBoxLayout(lan_);
+    lanFields->setContentsMargins(0,0,0,0);
     private_ipv4_=new QLineEdit;
     private_ipv4_->setObjectName("privateBindAddress");
-    private_ipv4_->setPlaceholderText("PC address on trusted LAN");
-    grid->addWidget(new QLabel("PC LAN IPv4"),2,4);
-    grid->addWidget(private_ipv4_,2,5,1,3);
+    private_ipv4_->setPlaceholderText("Private IPv4");
+    private_ipv4_->setMaximumWidth(140);
+    lanFields->addWidget(caption("PC address","subtle"));
+    lanFields->addWidget(private_ipv4_);
+    net->addWidget(lan_);
+    net->addWidget(caption("Port","subtle"));
+    remote_port_=new QSpinBox;
+    remote_port_->setObjectName("remotePort");
+    remote_port_->setRange(0,65535);
+    remote_port_->setValue(3333);
+    remote_port_->setToolTip("Use 0 to select an available port");
+    net->addWidget(remote_port_);
+    modes->addWidget(network_);
+    tools->addLayout(modes);
+
+    settings_=new QWidget;
+    auto* inputs=new QGridLayout(settings_);
+    inputs->setContentsMargins(0,2,0,2);
+    path_=new QLineEdit;
+    path_->setObjectName("configPath");
+    const QString example="examples/simulation-config.example.json";
+    path_->setText(QFileInfo::exists(example)?example:QDir(QCoreApplication::applicationDirPath()).filePath(example));
+    auto* browse=new QPushButton("Browse…");
+    connect(browse,&QPushButton::clicked,this,[this]{
+        const auto file=QFileDialog::getOpenFileName(this,"Select SimulationConfig",path_->text(),"JSON (*.json)");
+        if(!file.isEmpty())path_->setText(file);
+    });
+    inputs->addWidget(caption("Configuration","subtle"),0,0);
+    inputs->addWidget(path_,0,1,1,4);
+    inputs->addWidget(browse,0,5);
+    count_=new QSpinBox;
+    count_->setObjectName("requestCount");
+    count_->setRange(0,5000);
+    count_->setValue(20);
+    horizon_=new QLineEdit("30.000");
+    horizon_->setObjectName("horizonSeconds");
+    weight_=new QDoubleSpinBox;
+    weight_->setObjectName("passengerWeight");
+    weight_->setRange(0.01,1000000);
+    weight_->setDecimals(2);
+    weight_->setValue(70);
+    weight_->setSuffix(" kg");
+    const auto summarize=[this,scenarioSummary]{
+        scenarioSummary->setText(QString("%1 passengers   ·   %2 s horizon   ·   %3 kg each")
+            .arg(count_->value()).arg(horizon_->text()).arg(weight_->value()));
+    };
+    connect(count_,&QSpinBox::valueChanged,this,summarize);
+    connect(horizon_,&QLineEdit::textChanged,this,summarize);
+    connect(weight_,&QDoubleSpinBox::valueChanged,this,summarize);
+    connect(policy_,&QComboBox::currentIndexChanged,scenarioSummary,[this,scenarioSummary]{
+        scenarioSummary->setVisible(!isRemoteSelection(policy_->currentIndex()));
+    });
+    summarize();
+    inputs->addWidget(caption("Passengers","subtle"),1,0);
+    inputs->addWidget(count_,1,1);
+    inputs->addWidget(caption("Horizon (s)","subtle"),1,2);
+    inputs->addWidget(horizon_,1,3);
+    inputs->addWidget(caption("Weight each","subtle"),1,4);
+    inputs->addWidget(weight_,1,5);
+    tools->addWidget(settings_);
+    settings_->hide();
+    connect(configure,&QPushButton::toggled,settings_,&QWidget::setVisible);
+    layout->addWidget(toolbar);
+
     auto* controls=new QHBoxLayout;
-    auto button=[&](QString text,QString name){auto* b=new QPushButton(text);b->setObjectName(name);controls->addWidget(b);return b;};
-    start_=button("Start","startButton");pause_=button("Pause","pauseButton");resume_=button("Resume","resumeButton");step_=button("Single step","stepButton");stop_=button("Stop","stopButton");auto* resetButton=button("Reset","resetButton");controls->addStretch();controls->addWidget(new QLabel("Playback"));
-    speed_=new QComboBox;speed_->setObjectName("playbackSpeed");for(double speed:{0.25,1.0,4.0,20.0,200.0})speed_->addItem(QString::number(speed)+"x",speed);speed_->setCurrentIndex(3);controls->addWidget(speed_);layout->addLayout(controls);
-    connect(start_,&QPushButton::clicked,this,&MainWindow::start);connect(resetButton,&QPushButton::clicked,this,&MainWindow::reset);
+    auto button=[&](QString text,QString name){
+        auto* b=new QPushButton(text);
+        b->setObjectName(name);
+        controls->addWidget(b);
+        return b;
+    };
+    start_=button("Start run","startButton");
+    pause_=button("Pause","pauseButton");
+    resume_=button("Resume","resumeButton");
+    step_=button("Step","stepButton");
+    stop_=button("Stop","stopButton");
+    auto* resetButton=button("Reset","resetButton");
+    controls->addStretch();
+    controls->addWidget(caption("Playback","subtle"));
+    speed_=new QComboBox;
+    speed_->setObjectName("playbackSpeed");
+    for(double speed:{0.25,1.0,4.0,20.0,200.0})speed_->addItem(QString::number(speed)+"x",speed);
+    speed_->setCurrentIndex(local_speed_index_);
+    controls->addWidget(speed_);
+    layout->addLayout(controls);
+
+    auto* splitter=new QSplitter(Qt::Horizontal);
+    splitter->setChildrenCollapsible(false);
+    panes_={new PolicyPane("Queue-aware ETD","etdBuilding"),new PolicyPane("Nearest source","nearestBuilding")};
+    for(auto* pane:panes_)splitter->addWidget(pane);
+    layout->addWidget(splitter,1);
+    difference_=caption("","comparisonSummary");
+    difference_->setWordWrap(true);
+    layout->addWidget(difference_);
+
+    auto* journal=new QWidget;
+    journal->setObjectName("journal");
+    auto* journalLayout=new QVBoxLayout(journal);
+    journalLayout->setContentsMargins(10,5,10,4);
+    journalLayout->setSpacing(3);
+    auto* journalHeader=new QHBoxLayout;
+    journalHeader->addWidget(caption("Activity journal","journalTitle"));
+    journalHeader->addStretch();
+    journal_policy_=new QComboBox;
+    journal_policy_->setObjectName("journalPolicy");
+    journal_policy_->addItems({"Queue-aware ETD","Nearest source"});
+    journalHeader->addWidget(journal_policy_);
+    journalLayout->addLayout(journalHeader);
+    events_=new QTreeWidget;
+    events_->setObjectName("recentEvents");
+    events_->setRootIsDecorated(false);
+    events_->setUniformRowHeights(true);
+    events_->setAlternatingRowColors(true);
+    events_->setHeaderLabels({"Virtual time","Event","Request","Elevator","Floor"});
+    events_->header()->setStretchLastSection(false);
+    events_->header()->setSectionResizeMode(QHeaderView::Stretch);
+    events_->header()->setSectionResizeMode(1,QHeaderView::Interactive);
+    events_->setColumnWidth(1,220);
+    events_->setFixedHeight(94);
+    journalLayout->addWidget(events_);
+    layout->addWidget(journal);
+    setStyleSheet(QString::fromUtf8(theme));
+
+    connect(journal_policy_,&QComboBox::currentIndexChanged,this,[this]{displayed_records_.reset();activity();});
+    connect(start_,&QPushButton::clicked,this,&MainWindow::start);
+    connect(resetButton,&QPushButton::clicked,this,&MainWindow::reset);
     connect(pause_,&QPushButton::clicked,this,[this]{const auto g=generation_;QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->pause(g);},Qt::QueuedConnection);});
     connect(resume_,&QPushButton::clicked,this,[this]{const auto g=generation_;QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->resume(g);},Qt::QueuedConnection);});
-    connect(step_,&QPushButton::clicked,this,[this]{const auto g=generation_;if(latest_[0]&&latest_[0]->snapshot->remote){pending_remote_step_=latest_[0]->snapshot->sequence;resume_->setEnabled(false);step_->setEnabled(false);}QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->step(g);},Qt::QueuedConnection);});
+    connect(step_,&QPushButton::clicked,this,[this]{
+        const auto g=generation_;
+        if(latest_[0]&&latest_[0]->snapshot->remote){
+            pending_remote_step_=latest_[0]->snapshot->sequence;
+            resume_->setEnabled(false);
+            step_->setEnabled(false);
+        }
+        QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->step(g);},Qt::QueuedConnection);
+    });
     connect(stop_,&QPushButton::clicked,this,[this]{const auto g=generation_;QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->cancel(g);},Qt::QueuedConnection);});
-    connect(speed_,&QComboBox::currentIndexChanged,this,[this]{const auto g=generation_;const double speed=speed_->currentData().toDouble();QMetaObject::invokeMethod(worker_,[w=worker_,g,speed]{w->setSpeed(g,speed);},Qt::QueuedConnection);});
-    connect(policy_,&QComboBox::currentIndexChanged,this,[this]{updateControls(false);});
-    metrics_=new QTableWidget(2,9);metrics_->setObjectName("metricsTable");metrics_->setHorizontalHeaderLabels({"Policy","Status","Original / released","Completed","Pending","Failed / retry wait","Actual stops","Virtual time","Call → destination"});metrics_->verticalHeader()->hide();metrics_->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);metrics_->setEditTriggers(QAbstractItemView::NoEditTriggers);metrics_->setSelectionMode(QAbstractItemView::NoSelection);metrics_->setMaximumHeight(118);for(int row=0;row<2;++row)for(int col=0;col<9;++col)metrics_->setItem(row,col,new QTableWidgetItem(col==0?(row==0?"ETD":"Nearest source"):"—"));layout->addWidget(metrics_);
-    difference_=new QLabel("Append-only execution · no stop insertion or merging · compare outcomes, not nominal predictions");difference_->setObjectName("comparisonSummary");layout->addWidget(difference_);
-    auto* splitter=new QSplitter(Qt::Horizontal);auto* left=new QGroupBox("QUEUE-AWARE ETD");auto* right=new QGroupBox("NEAREST SOURCE");auto* leftLayout=new QVBoxLayout(left);auto* rightLayout=new QVBoxLayout(right);etd_=new BuildingView;nearest_=new BuildingView;leftLayout->addWidget(etd_);rightLayout->addWidget(nearest_);splitter->addWidget(left);splitter->addWidget(right);layout->addWidget(splitter,1);
-    auto* eventGroup=new QGroupBox("Recent activity — bounded view; complete evidence remains in the simulation journal");auto* eventLayout=new QVBoxLayout(eventGroup);events_=new QPlainTextEdit;events_->setObjectName("recentEvents");events_->setReadOnly(true);events_->setMaximumBlockCount(128);events_->setMaximumHeight(70);eventLayout->addWidget(events_);layout->addWidget(eventGroup);
-    auto* hint=new QLabel("Drag to pan · Ctrl + wheel to zoom · Single step commits one causal action per active policy · playback never changes physical results");hint->setStyleSheet("color:#8aa0bc;font-size:11px");layout->addWidget(hint);
-    setStyleSheet("QWidget{background:#0b1220;color:#dce6f5;font-family:'Segoe UI';font-size:12px;} QGroupBox{border:1px solid #26384f;border-radius:8px;margin-top:11px;padding-top:10px;} QGroupBox::title{subcontrol-origin:margin;left:12px;padding:0 5px;color:#93abc9;} QLineEdit,QSpinBox,QDoubleSpinBox,QComboBox,QPlainTextEdit{background:#152238;border:1px solid #33465f;border-radius:4px;padding:5px;} QPushButton{background:#1c304a;border:1px solid #38516e;border-radius:5px;padding:8px 16px;} QPushButton:hover{background:#294767;} QPushButton:disabled{color:#536780;border-color:#1c2a3c;} QPushButton#startButton{background:#087f8c;color:white;font-weight:600;} QHeaderView::section{background:#16263b;color:#a9bdd6;border:0;padding:6px;} QTableWidget{background:#0f1c2e;gridline-color:#23344a;border:1px solid #26384f;} QScrollBar{background:#142238;}");
-    worker_->moveToThread(&thread_);connect(&thread_,&QThread::finished,worker_,&QObject::deleteLater);
-    connect(worker_,&SimulationWorker::fault,this,[this](quint64 g,const QString& message){if(g!=generation_)return;status_->setText("Error: "+message);updateControls(false);});thread_.start();
-    auto* pollTimer=new QTimer(this);connect(pollTimer,&QTimer::timeout,this,&MainWindow::poll);pollTimer->start(30);updateControls(false);
+    connect(speed_,&QComboBox::currentIndexChanged,this,[this]{
+        local_speed_index_=speed_->currentIndex();
+        const auto g=generation_;
+        const double speed=speed_->currentData().toDouble();
+        QMetaObject::invokeMethod(worker_,[w=worker_,g,speed]{w->setSpeed(g,speed);},Qt::QueuedConnection);
+    });
+    connect(policy_,&QComboBox::currentIndexChanged,this,[this]{reset();});
+    worker_->moveToThread(&thread_);
+    connect(&thread_,&QThread::finished,worker_,&QObject::deleteLater);
+    connect(worker_,&SimulationWorker::fault,this,[this](quint64 g,const QString& message){
+        if(g!=generation_)return;
+        showStatus(status_,"Error: "+message,true);
+        updateControls(false);
+    });
+    thread_.start();
+    auto* pollTimer=new QTimer(this);
+    connect(pollTimer,&QTimer::timeout,this,&MainWindow::poll);
+    pollTimer->start(30);
+    selectMode();
+    updateControls(false);
 }
-MainWindow::~MainWindow(){thread_.requestInterruption();if(thread_.isRunning()){QMetaObject::invokeMethod(worker_,[w=worker_]{w->shutdown();},Qt::BlockingQueuedConnection);thread_.quit();thread_.wait();}}
+MainWindow::~MainWindow(){
+    thread_.requestInterruption();
+    if(thread_.isRunning()){
+        QMetaObject::invokeMethod(worker_,[w=worker_]{w->shutdown();},Qt::BlockingQueuedConnection);
+        thread_.quit();
+        thread_.wait();
+    }
+}
+void MainWindow::selectMode(){
+    const int mode=policy_->currentIndex();
+    const bool remote=isRemoteSelection(mode);
+    panes_[0]->setVisible(mode!=1);
+    panes_[1]->setVisible(mode==1||mode==2);
+    panes_[0]->title->setText(mode==remoteLanSelection?"Remote ETD · ESP32 LAN":remote?"Remote ETD · loopback":"Queue-aware ETD");
+    journal_policy_->setVisible(mode==2);
+    journal_policy_->setCurrentIndex(mode==1?1:0);
+    network_->setVisible(remote);
+    lan_->setVisible(mode==remoteLanSelection);
+    start_->setText(remote?"Start listening":"Start run");
+    const QSignalBlocker block(speed_);
+    speed_->setCurrentIndex(remote?speed_->findData(1.0):local_speed_index_);
+    speed_->setEnabled(!remote);
+    difference_->setText(mode==2?"Independent policy runs · select a policy in the journal":
+        mode==remoteLanSelection?"LAN listener · start listening, then connect the provisioned board":
+        remote?"Loopback listener · connect the local test peer":"Local allocation");
+}
 void MainWindow::updateControls(bool active){
-    const int selection = policy_->currentIndex();
+    const int selection=policy_->currentIndex();
     start_->setEnabled(!active);
     pause_->setEnabled(active);
     resume_->setEnabled(active);
     step_->setEnabled(active);
     stop_->setEnabled(active);
     policy_->setEnabled(!active);
-    remote_port_->setEnabled(!active && isRemoteSelection(selection));
-    private_ipv4_->setEnabled(!active && selection == remoteLanSelection);
-    speed_->setEnabled(!isRemoteSelection(selection));
+    settings_->setEnabled(!active);
+    remote_port_->setEnabled(!active&&isRemoteSelection(selection));
+    private_ipv4_->setEnabled(!active&&selection==remoteLanSelection);
+}
+void MainWindow::clearDisplay(){
+    pending_remote_step_.reset();
+    ++generation_;
+    mailbox_->reset(generation_);
+    latest_={};
+    for(auto* pane:panes_)pane->clear();
+    displayed_records_.reset();
+    events_->clear();
 }
 void MainWindow::start(){
-    pending_remote_step_.reset();
-    ++generation_;mailbox_->reset(generation_);latest_={};etd_->clear();nearest_->clear();events_->clear();status_->setText("Preparing on simulation worker...");updateControls(true);
-    for(int row=0;row<2;++row)for(int col=1;col<9;++col)metrics_->item(row,col)->setText("—");
-    difference_->setText("Append-only execution · results appear only for this independent run");
-    const auto g=generation_;const auto path=path_->text(),horizon=horizon_->text();const auto count=static_cast<std::uint64_t>(count_->value());const double weight=weight_->value(),speed=speed_->currentData().toDouble();const int policy=policy_->currentIndex();const auto remote_port=static_cast<std::uint16_t>(remote_port_->value());
-    metrics_->item(0,0)->setText(isRemoteSelection(policy)?"Remote ETD":"ETD");
-    const QString address=private_ipv4_->text().trimmed();
-    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,remote_port,address]{w->start(g,path,count,horizon,weight,policy,remote_port,address);w->setSpeed(g,speed);},Qt::QueuedConnection);
+    clearDisplay();
+    selectMode();
+    showStatus(status_,"Preparing run…");
+    updateControls(true);
+    const auto g=generation_;
+    const auto path=path_->text(),horizon=horizon_->text(),address=private_ipv4_->text().trimmed();
+    const auto count=static_cast<std::uint64_t>(count_->value());
+    const double weight=weight_->value(),speed=speed_->currentData().toDouble();
+    const int policy=policy_->currentIndex();
+    const auto port=static_cast<std::uint16_t>(remote_port_->value());
+    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,port,address]{
+        w->start(g,path,count,horizon,weight,policy,port,address);
+        w->setSpeed(g,speed);
+    },Qt::QueuedConnection);
 }
-void MainWindow::reset(){++generation_;mailbox_->reset(generation_);latest_={};etd_->clear();nearest_->clear();events_->clear();for(int r=0;r<2;++r)for(int c=1;c<9;++c)metrics_->item(r,c)->setText("—");status_->setText("Ready · reset to independent run state");difference_->setText("Append-only execution · no stop insertion or merging");updateControls(false);const auto g=generation_;QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->reset(g);},Qt::QueuedConnection);}
+void MainWindow::reset(){
+    clearDisplay();
+    selectMode();
+    showStatus(status_,"Ready");
+    updateControls(false);
+    const auto g=generation_;
+    QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->reset(g);},Qt::QueuedConnection);
+}
 void MainWindow::poll(){
-    auto frames=mailbox_->take();bool changed=false;
-    for(std::size_t i=0;i<2;++i)if(frames[i]&&frames[i]->generation==generation_&&(!latest_[i]||frames[i]->serial>latest_[i]->serial)){
-        latest_[i]=std::move(frames[i]);changed=true;const auto& frame=*latest_[i];const auto& s=*frame.snapshot;(i==0?etd_:nearest_)->present(frame);
-        const QString cells[]={QString::fromStdString(s.status),QString("%1 / %2").arg(s.evaluation.originals).arg(s.released_originals),QString::number(s.evaluation.completed),QString::number(s.evaluation.originals-s.evaluation.completed),QString("%1 / %2").arg(s.failed_attempts).arg(s.pending_retries),QString::number(s.actual_stops),QString::number(s.virtual_time_s,'f',3)+" s",s.evaluation.total_s?QString::number(*s.evaluation.total_s,'f',3)+" s":QString("Partial %1 s").arg(s.evaluation.partial_sum_s,0,'f',3)};
-        for(int col=1;col<9;++col)metrics_->item(static_cast<int>(i),col)->setText(cells[col-1]);
-        status_->setText(QString::fromStdString(s.status)+(s.reason.empty()?"":" · "+QString::fromStdString(s.reason)));
-        if(s.remote&&!s.terminal){
-            pause_->setEnabled(!s.paused);resume_->setEnabled(s.paused&&!s.pause_pending);step_->setEnabled(s.paused&&!s.pause_pending);speed_->setEnabled(false);
-            if(pending_remote_step_){if(s.sequence>*pending_remote_step_&&s.paused&&!s.pause_pending)pending_remote_step_.reset();else {resume_->setEnabled(false);step_->setEnabled(false);}}
-            const QString address=policy_->currentIndex()==remoteLanSelection?private_ipv4_->text().trimmed():QStringLiteral("127.0.0.1");
-            difference_->setText(QString("Remote ETD · TCP %1:%2 · live 1x · measured network delay · no local comparison").arg(address).arg(s.remote_port));
+    auto frames=mailbox_->take();
+    bool changed=false;
+    for(std::size_t i=0;i<frames.size();++i){
+        if(!frames[i]||frames[i]->generation!=generation_||(latest_[i]&&frames[i]->serial<=latest_[i]->serial))continue;
+        latest_[i]=std::move(frames[i]);
+        changed=true;
+        const auto& frame=*latest_[i];
+        const auto& s=*frame.snapshot;
+        panes_[i]->present(frame);
+        if(s.remote){
+            const QString addr=policy_->currentIndex()==remoteLanSelection?private_ipv4_->text().trimmed():"127.0.0.1";
+            difference_->setText(QString("%1  ·  TCP %2:%3  ·  Live 1x  ·  %4")
+                .arg(policy_->currentIndex()==remoteLanSelection?"LAN peer":"Loopback peer",addr)
+                .arg(s.remote_port).arg(QString::fromStdString(s.status)));
+            if(!s.terminal){
+                pause_->setEnabled(!s.paused);
+                resume_->setEnabled(s.paused&&!s.pause_pending);
+                step_->setEnabled(s.paused&&!s.pause_pending);
+                if(pending_remote_step_){
+                    if(s.sequence>*pending_remote_step_&&s.paused&&!s.pause_pending)pending_remote_step_.reset();
+                    else{resume_->setEnabled(false);step_->setEnabled(false);}
+                }
+            }
         }
     }
     if(!changed)return;
     activity();
-    bool any=false,all_terminal=true;for(const auto& frame:latest_)if(frame){any=true;all_terminal&=frame->snapshot->terminal;}if(any&&all_terminal)updateControls(false);
-    if(latest_[0]&&latest_[1]&&latest_[0]->snapshot->evaluation.total_s&&latest_[1]->snapshot->evaluation.total_s){const double a=*latest_[0]->snapshot->evaluation.total_s,b=*latest_[1]->snapshot->evaluation.total_s;difference_->setText(QString("Complete-cohort comparison: nearest − ETD = %1 s   |   append-only scheduling; this is one scenario, not a universal ranking").arg(b-a,0,'f',3));}
+    bool terminal=true,attention=false,canPause=false,canResume=false;
+    QStringList statuses;
+    for(std::size_t i=0;i<latest_.size();++i){
+        if(panes_[i]->isHidden())continue;
+        if(!latest_[i]){terminal=false;continue;}
+        const auto& s=*latest_[i]->snapshot;
+        terminal&=s.terminal;
+        canPause|=!s.terminal&&!s.paused;
+        canResume|=!s.terminal&&s.paused;
+        attention|=s.terminal&&s.status!="Completed";
+        QString message=QString::fromStdString(s.status);
+        if(!s.reason.empty())message+=" · "+QString::fromStdString(s.reason);
+        statuses<<message;
+    }
+    statuses.removeDuplicates();
+    showStatus(status_,statuses.join(" / "),attention);
+    if(!isRemoteSelection(policy_->currentIndex())){
+        pause_->setEnabled(canPause);
+        resume_->setEnabled(canResume);
+    }
+    if(terminal)updateControls(false);
+    if(latest_[0]&&latest_[1]&&latest_[0]->snapshot->evaluation.total_s&&latest_[1]->snapshot->evaluation.total_s){
+        const double a=*latest_[0]->snapshot->evaluation.total_s,b=*latest_[1]->snapshot->evaluation.total_s;
+        difference_->setText("Complete cohort   ·   Nearest source − ETD   "+seconds(b-a));
+    }
 }
-void MainWindow::activity(){QStringList lines;for(std::size_t i=0;i<2;++i)if(latest_[i]){const auto& recent=latest_[i]->snapshot->recent_events;for(const auto& e:recent)lines<<QString("[%1] %2 s  %3  %4  %5  floor %6").arg(i==0?"ETD":"Nearest").arg(e.occurred_s,0,'f',3).arg(eventName(e.kind),QString::fromStdString(e.attempt_id),QString::fromStdString(e.elevator_id)).arg(e.floor);}events_->setPlainText(lines.join('\n'));events_->verticalScrollBar()->setValue(events_->verticalScrollBar()->maximum());}
+void MainWindow::activity(){
+    const auto s=latest(static_cast<std::size_t>(journal_policy_->currentIndex()));
+    if(!s || displayed_records_==s->journal_size)return;
+    displayed_records_=s->journal_size;
+    events_->setUpdatesEnabled(false);
+    events_->clear();
+    for(auto it=s->recent_events.rbegin();it!=s->recent_events.rend();++it){
+        const auto& e=*it;
+        auto* row=new QTreeWidgetItem(events_,{seconds(e.occurred_s),eventName(e.kind),
+            QString::fromStdString(e.attempt_id),QString::fromStdString(e.elevator_id),
+            e.physical_id?QString::number(e.floor):QString()});
+        if(e.kind==EventKind::response_received||e.kind==EventKind::remote_response_received||
+           e.kind==EventKind::destination_complete)row->setForeground(1,QColor("#80e0c1"));
+        if(e.kind==EventKind::pickup_failed||e.kind==EventKind::run_incomplete)
+            row->setForeground(1,QColor("#ffb383"));
+    }
+    events_->setUpdatesEnabled(true);
+}
 } // namespace smartelevator

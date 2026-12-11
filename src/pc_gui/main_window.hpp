@@ -9,11 +9,11 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
-#include <QTableWidget>
-#include <QPlainTextEdit>
+#include <QTreeWidget>
 
 namespace smartelevator {
-class MainWindow final:public QMainWindow {
+class PolicyPane;
+class MainWindow final : public QMainWindow {
 public:
     explicit MainWindow(QWidget* parent=nullptr);
     ~MainWindow() override;
@@ -24,23 +24,25 @@ private:
     void reset();
     void poll();
     void updateControls(bool active);
+    void selectMode();
+    void clearDisplay();
     void activity();
     std::shared_ptr<PresentationMailbox> mailbox_=std::make_shared<PresentationMailbox>();
     std::array<std::optional<PresentationFrame>,2> latest_;
     std::uint64_t generation_=0;
     std::optional<std::uint64_t> pending_remote_step_;
+    std::optional<std::size_t> displayed_records_;
+    int local_speed_index_=3;
     QThread thread_;
     SimulationWorker* worker_;
-    QLineEdit *path_,*horizon_;
-    QSpinBox* count_;
-    QSpinBox* remote_port_;
-    QLineEdit* private_ipv4_;
+    QLineEdit *path_,*horizon_,*private_ipv4_;
+    QSpinBox *count_,*remote_port_;
     QDoubleSpinBox* weight_;
-    QComboBox *policy_,*speed_;
+    QComboBox *policy_,*speed_,*journal_policy_;
     QPushButton *start_,*pause_,*resume_,*step_,*stop_;
+    QWidget *network_,*lan_,*settings_;
     QLabel *status_,*difference_;
-    QTableWidget* metrics_;
-    QPlainTextEdit* events_;
-    BuildingView *etd_,*nearest_;
+    QTreeWidget* events_;
+    std::array<PolicyPane*,2> panes_;
 };
 } // namespace smartelevator

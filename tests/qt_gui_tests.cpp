@@ -11,7 +11,84 @@
 using namespace smartelevator;
 class GuiTests:public QObject {
     Q_OBJECT
+    void capture(MainWindow& window, const QString& name){
+        const QString directory=qEnvironmentVariable("SMART_ELEVATOR_SCREENSHOT_DIR");
+        if(directory.isEmpty())return;
+        QVERIFY(QDir().mkpath(directory));
+        QVERIFY(window.grab().save(QDir(directory).filePath(name+".png")));
+    }
 private slots:
+    void dashboardModesAndActiveRun(){
+        MainWindow w;
+        w.resize(1240,820);
+        w.show();
+        auto* policy=w.findChild<QComboBox*>("allocationPolicy");
+        auto* speed=w.findChild<QComboBox*>("playbackSpeed");
+        const std::array<QGraphicsView*,2> views={w.findChild<QGraphicsView*>("etdBuilding"),
+                                                  w.findChild<QGraphicsView*>("nearestBuilding")};
+        QVERIFY(views[0]&&views[1]);
+        QCOMPARE(policy->currentIndex(),2);
+        QVERIFY(views[0]->isVisible()&&views[1]->isVisible());
+        speed->setCurrentIndex(2);
+        for(int remote:{remoteLoopbackSelection,remoteLanSelection}){
+            policy->setCurrentIndex(remote);
+            QVERIFY(views[0]->isVisible()&&!views[1]->isVisible());
+            QCOMPARE(speed->currentData().toDouble(),1.0);
+            QVERIFY(!speed->isEnabled());
+            QCOMPARE(w.findChild<QLineEdit*>("privateBindAddress")->isVisible(),remote==remoteLanSelection);
+            QCOMPARE(w.findChild<QPushButton*>("startButton")->text(),QString("Start listening"));
+        }
+        policy->setCurrentIndex(1);
+        QVERIFY(!views[0]->isVisible()&&views[1]->isVisible());
+        QVERIFY(speed->isEnabled());
+        QCOMPARE(speed->currentData().toDouble(),4.0);
+        policy->setCurrentIndex(0);
+        w.findChild<QPushButton*>("startButton")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(w.latest(0)&&w.latest(0)->last_assignment&&
+            std::any_of(w.latest(0)->elevators.begin(),w.latest(0)->elevators.end(),
+                [](const auto& car){return car.physical.phase==PhysicalPhase::moving;}),10000);
+        w.findChild<QPushButton*>("pauseButton")->click();
+        QTRY_VERIFY(w.latest(0)->paused);
+        QVERIFY(!w.latest(1));
+        QVERIFY(w.findChild<QTreeWidget*>("recentEvents")->topLevelItemCount()>0);
+        capture(w,"local-dispatch");
+        w.resize(900,660);
+        QCoreApplication::processEvents();
+        QVERIFY(views[0]->viewport()->width()>700);
+        capture(w,"compact");
+    }
+    void doorAndMotionRendering(){
+        BuildingView view;
+        view.resize(480,420);
+        view.show();
+        QCoreApplication::processEvents();
+        GuiSnapshot s{};
+        s.min_floor=0;s.max_floor=2;s.floor_labels={0,1,2};s.next_boundary_s=2;
+        ElevatorDisplay car{};
+        car.id="Cedar";car.max_persons=6;car.max_weight_kg=480;
+        car.phase_end_s=2;car.physical.phase=PhysicalPhase::opening;
+        s.elevators={car};
+        auto render=[&](double time){
+            view.present({1,1,0,time,std::make_shared<const GuiSnapshot>(s)});
+            return view.viewport()->grab().toImage();
+        };
+        const auto closed=render(0), half=render(1), open=render(2);
+        QVERIFY(closed!=half&&half!=open);
+        QCOMPARE(render(5),open); // cannot move beyond the next causal boundary
+        s.elevators[0].physical.phase=PhysicalPhase::closing;
+        auto closingStart=render(0),closingEnd=render(2);
+        QVERIFY(closingStart!=closingEnd);
+        s.elevators[0].physical.phase=PhysicalPhase::moving;
+        s.elevators[0].motion=MotionSegment{0,2,0,2,2,1,0,2};
+        QVERIFY(render(0)!=render(1));
+        s.elevators[0].physical.phase=PhysicalPhase::entering;
+        auto boarding=render(2);
+        s.elevators[0].physical.phase=PhysicalPhase::exiting;
+        QVERIFY(boarding!=render(2));
+        auto unassigned=render(2);
+        s.last_assignment=DisplayAssignment{"R1","Cedar",0,2};
+        QVERIFY(unassigned!=render(2));
+    }
     void controlsAndComparison(){
         MainWindow w;w.show();
         auto* speed=w.findChild<QComboBox*>("playbackSpeed");QVERIFY(speed);speed->setCurrentIndex(0);
@@ -32,6 +109,9 @@ private slots:
         QCOMPARE(*w.latest(0)->evaluation.total_s,1224.5798534073192);QCOMPARE(*w.latest(1)->evaluation.total_s,1451.8569231836666);
         QVERIFY(*w.latest(0)->evaluation.total_s==1224.5798534073192);QVERIFY(*w.latest(1)->evaluation.total_s==1451.8569231836666);
         QCOMPARE(w.latest(0)->actual_stops,std::size_t(40));QVERIFY(w.latest(0)->recent_events.size()<=64);
+        QVERIFY(w.latest(0)->last_assignment);
+        QCOMPARE(w.latest(0)->journal_size,w.completedResult(0)->journal.records().size());
+        capture(w,"comparison-completed");
         const auto config=std::get<SimulationConfig>(loadConfig(w.findChild<QLineEdit*>("configPath")->text().toStdString()));
         const auto originals=std::get<std::vector<Request>>(generateRequests(config,{20,30000}));
         for(std::size_t i=0;i<2;++i){QVERIFY(w.completedResult(i));auto headless=RunCoordinator::run(config,originals,{70},i==0?AllocationPolicy::estimated_destination:AllocationPolicy::nearest_source);QVERIFY(std::holds_alternative<RunResult>(headless));QCOMPARE(simulation_test::fullTrace(*w.completedResult(i)),simulation_test::fullTrace(std::get<RunResult>(headless)));}
