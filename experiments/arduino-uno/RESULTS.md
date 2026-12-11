@@ -89,4 +89,4 @@ These are compiler-reported resource estimates, not agent-reproduced AVR compila
 
 ## Limitations and relevance
 
-Two elevators; one optional stop each; static observed positions; simplified travel/stop times; no acceleration/full passenger physics, capacity or production allocation engine. USB Serial only; no classroom JSON/TCP on UNO, no ESP32 or wireless execution. The narrow concepts are command delivery, device computation, response, state-dependent selection and deterministic experimental verification. Official Task 11 remains IN PROGRESS. Task 11E and Task 12 are not started.
+Two elevators; one optional stop each; static observed positions; simplified travel/stop times; no acceleration/full passenger physics, capacity or production allocation engine. USB Serial only; no classroom JSON/TCP on UNO, no ESP32 or wireless execution. The narrow concepts are command delivery, device computation, response, state-dependent selection and deterministic experimental verification. At the time of the UNO experiment, Task 11 was in progress. The owner subsequently closed it based on the separate [ESP32-S3 wireless evidence](../../docs/TASK11E_CLOSURE.md).

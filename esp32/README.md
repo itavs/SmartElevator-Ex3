@@ -1,6 +1,6 @@
 # ESP32-S3 allocation communication host
 
-Task 11C used the ESP32-S3-DevKitC-1-N8R8 reference configuration with **ESP-IDF v5.5.6**, C++17, exceptions and no RTTI. Task 11E subsequently ran the diagnostic on the physical 16 MB ESP32-S3 and used Wi-Fi/TCP with the controlled server and full CLI and GUI. The [physical validation record](../docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) distinguishes device logs, owner-confirmed runs and offline tests. Task 11 remains in progress.
+Task 11C used the ESP32-S3-DevKitC-1-N8R8 reference configuration with **ESP-IDF v5.5.6**, C++17, exceptions and no RTTI. Task 11E subsequently ran the diagnostic on the physical 16 MB ESP32-S3 and used Wi-Fi/TCP with the controlled server and full CLI and GUI. The [physical validation record](../docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) distinguishes device logs, owner-confirmed runs and offline tests. The owner approved [Task 11 closure](../docs/TASK11E_CLOSURE.md) within the official assignment scope.
 
 The firmware references the existing domain/value/engine sources without copies or modifications. allocation_transport adds shared frame/JSON/session/socket code and reuses the existing exact configuration decoder. Platform Wi-Fi startup is isolated in main/communication_host.cpp. No Qt, simulator, scheduler, generator, journal, evaluator or CSV writer is linked. [TRANSPORT_PROTOCOL.md](../docs/TRANSPORT_PROTOCOL.md) defines envelopes, limits and lifecycle; [TASK11_IMPLEMENTATION_PLAN.md](../docs/TASK11_IMPLEMENTATION_PLAN.md) records actual evidence.
 
@@ -33,7 +33,7 @@ CONFIG_SMART_ELEVATOR_DIAGNOSTIC defaults disabled. The communication applicatio
 
 Later separately authorized provisioning can use ignored build-local sdkconfig/menuconfig. Never put credentials into tracked defaults. Generated configs and resulting firmware contain secrets and must stay private. No real credentials were supplied in 11C. Passwords are not logged. Wi-Fi configuration is RAM-only, requires WPA2-or-stronger authentication and an explicitly selected RFC1918 PC address. NVS failure never causes automatic erase. No reconnect, discovery, public address, firewall rule or forwarding is implemented.
 
-The client connects once and runs the same AllocatorSession as the host peer. CONFIG_READY follows real core initialization; OBS_APPLIED follows complete batch application. Scoped cleanup closes TCP and stops Wi-Fi on terminal exit. Actual driver cleanup and resource behavior still need hardware tests. Process-wide esp_netif initialization has no supported deinit and is not claimed reclaimable per session.
+The client connects once and runs the same AllocatorSession as the host peer. CONFIG_READY follows real core initialization; OBS_APPLIED follows complete batch application. Scoped cleanup closes TCP and stops Wi-Fi on terminal exit. The instrumented run recorded 480 bytes of minimum main-task stack headroom. Recheck this margin when changing the firmware or workload. Driver resource reclamation after close was not measured. Process-wide esp_netif initialization has no supported deinit and is not claimed reclaimable per session.
 
 ## Optional Task 11B diagnostic
 

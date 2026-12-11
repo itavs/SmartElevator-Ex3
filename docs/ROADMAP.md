@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current milestone:** Task 11E closure review. See the [physical validation results and recommendation](TASK11E_CLOSURE.md) and the [earlier diagnostic, CLI and GUI evidence](TASK11_IMPLEMENTATION_PLAN.md#physical-validation).
+**Current milestone:** Task 11 complete within the official assignment scope. See the [physical validation results and owner approval](TASK11E_CLOSURE.md) and the [earlier diagnostic, CLI and GUI evidence](TASK11_IMPLEMENTATION_PLAN.md#physical-validation).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-10 are complete and published within their approved scopes. Task 11 is IN PROGRESS. Task 11D delivered remote ETD simulation. Task 11E demonstrated physical wireless allocation with the CLI and GUI. Task 12 has not started.
+**Status:** Tasks 1-10 are complete and published within their approved scopes. The owner approved formal closure of Task 11. Task 11D delivered remote ETD simulation. Task 11E demonstrated physical wireless allocation with the CLI and GUI. Task 12 has not started.
 
 ## Reading the task entries
 
@@ -149,7 +149,7 @@ Run the allocation approach on an ESP device and link it wirelessly to the PC si
 
 **Completion criteria (proposed project gate):** An end-to-end run demonstrates the allocation method executing on the ESP and a source-destination request sent by the PC over the selected wireless link; observed communication and allocation behavior are recorded.
 
-**Status:** IN PROGRESS pending formal owner closure. The physical ESP32-S3 served multiple passengers in the full simulator. The [closure review](TASK11E_CLOSURE.md) records decision conformance, history admission, peer loss and wireless measurements.
+**Status:** COMPLETE within the official assignment scope, approved by the owner on 2026-12-11. The physical ESP32-S3 served multiple passengers in the full simulator. The [closure review](TASK11E_CLOSURE.md) records decision conformance, history admission, peer loss and wireless measurements.
 
 ## Task 12 - Results and conclusion
 

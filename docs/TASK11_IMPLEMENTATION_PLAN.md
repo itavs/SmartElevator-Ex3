@@ -2,7 +2,7 @@
 
 ## 1. Status, scope and authority
 
-Tasks 1-10 and the Task 11D loopback integration are published. Task 11 remains in progress. Sections 2-11 preserve the evidence available at each earlier milestone. The owner has since confirmed physical ESP32-S3 allocation over Wi-Fi with both full simulator front ends. See the [physical results and outstanding checks](#physical-validation) and the [demonstration procedure](REMOTE_EXECUTION.md#physical-esp32-demonstration). Task 12 has not started.
+Tasks 1-10 and the Task 11D loopback integration are published. Task 11 is complete within the official assignment scope. See the [owner-approved closure record](TASK11E_CLOSURE.md). Sections 2-11 preserve the evidence available at each earlier milestone. The owner has since confirmed physical ESP32-S3 allocation over Wi-Fi with both full simulator front ends. See the [nominal physical results and follow-up checks](#physical-validation) and the [demonstration procedure](REMOTE_EXECUTION.md#physical-esp32-demonstration). Task 12 has not started.
 
 The private PDF page 2 Task 11 requires allocation on an ESP and actual BLE/WiFi communication with the PC simulator. The final private class contract remains authoritative and unchanged. [HLD](HLD.md), [LLD](LLD.md), [allocation design](ALLOCATION_METHOD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [contract record](CONTRACT_STATUS.md) and [testing strategy](TEST_STRATEGY.md) govern behavior. Older status statements in those historical reviews do not reverse subsequent owner approvals.
 
@@ -283,4 +283,4 @@ The nominal end-to-end demonstration addressed the assignment's wireless allocat
 - Measure minimum free internal heap, largest free block and stack headroom in the communication firmware under representative load. PSRAM was disabled in the reviewed profile. Qualifying an enabled PSRAM profile is outside these results.
 - Measure PC-observed request/response round trips over repeated wireless requests. A claim about allocator execution time also needs a separate device-side measurement.
 
-These checks are project verification goals. Formal Task 11 completion remains an owner review decision.
+These checks are project verification goals. The owner approved formal closure within the official assignment scope on 2026-12-11.

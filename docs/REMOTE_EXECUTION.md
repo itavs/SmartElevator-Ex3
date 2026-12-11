@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 remains in progress after successful nominal board runs with both front ends.
+Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 is complete within the official assignment scope. The [closure record](TASK11E_CLOSURE.md) distinguishes measured wireless round trips from unmeasured allocator-only computation time.
 
 The PC owns original passenger generation/release, private trip/attempt links, physics/time, executable scheduling, retries, evidence, evaluation and output. Remote ETD selects an elevator only. No future Requests, private passenger identity, latent service draw or evaluation state is sent. Complete configuration including exact seed precedes Requests; seed is never used to reconstruct future demand.
 
@@ -120,11 +120,11 @@ No widget reads mutable socket/simulator state. The simulation owner services bo
 
 ### Offline and physical evidence
 
-The on-board diagnostic selected A for `Fixture1` and passed exact replay. The owner confirmed both Cedar decisions and normal closure in the wireless harness, followed by successful physical CLI and GUI runs. Each front end completed one passenger. See the [physical validation record](TASK11_IMPLEMENTATION_PLAN.md#physical-validation) for the separate times, evidence sources and remaining checks.
+The on-board diagnostic selected A for `Fixture1` and passed exact replay. The owner confirmed both Cedar decisions and normal closure in the wireless harness, followed by successful physical CLI and GUI runs. Each front end completed one passenger. See the [physical validation record](TASK11_IMPLEMENTATION_PLAN.md#physical-validation) for the separate times and evidence sources.
 
 Automated LAN tests use a software allocator on the same host. Set `SMART_ELEVATOR_TEST_PRIVATE_IPV4` to an assigned address on an isolated host-only adapter when running CTest to exercise private binding, CLI exports, GUI completion and disconnect handling. Without this setting, ordinary regression runs retain loopback and invalid-address coverage and skip the positive LAN cases. An ephemeral test port keeps these tests independent of the provisioned board.
 
-## Verification and remaining hardware gates
+## Verification and hardware evidence
 
 Actual results, defects found/corrected and firmware size are in [Task 11 evidence](TASK11_IMPLEMENTATION_PLAN.md). Deterministic tests use fake monotonic timestamps with actual allocation logic; real process tests use loopback and actual PC physics/remote core, without exact objective expectations. Qt tests cover responsive pending operations, pause maintenance beyond five seconds, safe step/resume, cancellation/reset and blocked close. Existing local/CSV/incremental suites remain intact.
 

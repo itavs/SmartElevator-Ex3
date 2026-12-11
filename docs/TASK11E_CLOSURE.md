@@ -57,11 +57,11 @@ The probe used `heap_caps_get_free_size`, `heap_caps_get_minimum_free_size` and 
 
 Before writing, the on-device partition table matched the local reference. Secure Boot and flash encryption were disabled. The full 1,536,000-byte factory partition was read and verified and its application bytes matched the provisioned binary. Both writes targeted that partition at `0x10000`. After the load test the full saved partition passed device digest verification. UART again reported the original ELF prefix `700dfd031` and a fresh one-passenger remote run completed and closed normally. No bootloader, partition-table or NVS flash operation was issued. Provisioned binaries and the partition backup remain private.
 
-## Regression and closure recommendation
+## Regression and formal closure
 
 The Windows headless build passed **22/22** CTest entries and the Qt build passed **24/24**, including software-peer tests on an isolated host-only adapter. The redesigned GUI was not rerun against the board in this campaign. The previous nominal GUI result is owner-confirmed physical evidence.
 
-**Recommend formal owner closure for the demonstrated assignment scope.** The original allocator served the full PC simulation over Wi-Fi, including a representative multi-passenger run. The requested physical conformance, history, disconnect, latency and memory checks have evidence. Carry the small measured stack margin forward as a risk when changing the firmware, input profile or SDK. Long-duration operation, other boards or networks, cross-reset recovery, and allocation CPU time have no measurement in this campaign. Task 11 remains pending owner sign-off. Task 12 has not started.
+**The owner formally approved Task 11 as complete within the official assignment scope on 2026-12-11.** The original allocator served the full PC simulation over Wi-Fi, including a representative multi-passenger run. The requested physical conformance, history, disconnect, latency and memory checks have evidence. The 480-byte minimum observed on the instrumented main task is an engineering limitation. Recheck stack headroom under representative load after changes to the firmware, input profile or SDK. Long-duration operation, other boards or networks, cross-reset recovery, and allocation CPU time have no measurement in this campaign. Task 12 has not started.
 
 Private evidence includes UART boots and session outcomes, CLI and CSV results, the filtered capture and replay summary, controlled-server replies, the synchronized interruption log, individual memory samples, factory readback and flash verification records. Raw captures, device/network identifiers, firmware binaries and provisioned settings are excluded from Git.
 

@@ -1,6 +1,6 @@
 # SmartElevator-Ex3
 
-**Current status:** The physical ESP32-S3 completed an eight-passenger CLI scenario over Wi-Fi. Replaying the captured inputs on the PC reproduced all eight board choices. Task 11 is awaiting formal owner review. See the [closure results](docs/TASK11E_CLOSURE.md), [earlier physical GUI demonstration](docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) and [demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
+**Current status:** The physical ESP32-S3 completed an eight-passenger CLI scenario over Wi-Fi. Replaying the captured inputs on the PC reproduced all eight board choices. The owner approved Task 11 as complete within the official assignment scope. See the [closure results](docs/TASK11E_CLOSURE.md), [earlier physical GUI demonstration](docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) and [demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
 
 Assignment 3 - Introduction to Software Engineering (OOP/OOD)
 
@@ -14,7 +14,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-10 are complete and published within their approved scopes. Task 11D published asynchronous remote ETD simulation on loopback. Task 11E extends its PC listener for the existing Wi-Fi firmware. Official Task 11 remains in progress and Task 12 has not started. Original course sources remain private.
+Tasks 1-10 are complete and published within their approved scopes. Task 11D published asynchronous remote ETD simulation on loopback. Task 11E extends its PC listener for the existing Wi-Fi firmware. Task 11 is complete. Its final validation and closure commits await publication approval. Task 12 has not started. Original course sources remain private.
 
 ## Sources and evidence labels
 
