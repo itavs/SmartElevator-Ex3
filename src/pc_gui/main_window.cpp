@@ -26,10 +26,15 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     count_=new QSpinBox;count_->setObjectName("requestCount");count_->setRange(0,5000);count_->setValue(20);
     horizon_=new QLineEdit("30.000");horizon_->setObjectName("horizonSeconds");horizon_->setMaximumWidth(130);
     weight_=new QDoubleSpinBox;weight_->setObjectName("passengerWeight");weight_->setRange(0.01,1000000);weight_->setDecimals(2);weight_->setValue(70);weight_->setSuffix(" kg");
-    policy_=new QComboBox;policy_->setObjectName("allocationPolicy");policy_->addItems({"Queue-aware ETD","Nearest source","Compare both","Remote ETD (loopback, live 1x)"});policy_->setCurrentIndex(2);
+    policy_=new QComboBox;policy_->setObjectName("allocationPolicy");policy_->addItems({"Queue-aware ETD","Nearest source","Compare both","Remote ETD (loopback, live 1x)","Remote ETD (ESP32 LAN, live 1x)"});policy_->setCurrentIndex(2);
     grid->addWidget(new QLabel("Original requests"),1,0);grid->addWidget(count_,1,1);grid->addWidget(new QLabel("Horizon (seconds)"),1,2);grid->addWidget(horizon_,1,3);grid->addWidget(new QLabel("Each passenger"),1,4);grid->addWidget(weight_,1,5);grid->addWidget(new QLabel("Allocation"),1,6);grid->addWidget(policy_,1,7,1,2);layout->addWidget(config);
     remote_port_=new QSpinBox;remote_port_->setObjectName("remotePort");remote_port_->setRange(0,65535);remote_port_->setValue(3333);remote_port_->setEnabled(false);
-    grid->addWidget(new QLabel("Remote loopback port (0 = automatic)"),2,0,1,3);grid->addWidget(remote_port_,2,3);
+    grid->addWidget(new QLabel("Remote TCP port (0 = automatic)"),2,0,1,3);grid->addWidget(remote_port_,2,3);
+    private_ipv4_=new QLineEdit;
+    private_ipv4_->setObjectName("privateBindAddress");
+    private_ipv4_->setPlaceholderText("PC address on trusted LAN");
+    grid->addWidget(new QLabel("PC LAN IPv4"),2,4);
+    grid->addWidget(private_ipv4_,2,5,1,3);
     auto* controls=new QHBoxLayout;
     auto button=[&](QString text,QString name){auto* b=new QPushButton(text);b->setObjectName(name);controls->addWidget(b);return b;};
     start_=button("Start","startButton");pause_=button("Pause","pauseButton");resume_=button("Resume","resumeButton");step_=button("Single step","stepButton");stop_=button("Stop","stopButton");auto* resetButton=button("Reset","resetButton");controls->addStretch();controls->addWidget(new QLabel("Playback"));
@@ -40,7 +45,7 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     connect(step_,&QPushButton::clicked,this,[this]{const auto g=generation_;if(latest_[0]&&latest_[0]->snapshot->remote){pending_remote_step_=latest_[0]->snapshot->sequence;resume_->setEnabled(false);step_->setEnabled(false);}QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->step(g);},Qt::QueuedConnection);});
     connect(stop_,&QPushButton::clicked,this,[this]{const auto g=generation_;QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->cancel(g);},Qt::QueuedConnection);});
     connect(speed_,&QComboBox::currentIndexChanged,this,[this]{const auto g=generation_;const double speed=speed_->currentData().toDouble();QMetaObject::invokeMethod(worker_,[w=worker_,g,speed]{w->setSpeed(g,speed);},Qt::QueuedConnection);});
-    connect(policy_,&QComboBox::currentIndexChanged,this,[this]{const bool remote=policy_->currentIndex()==3;remote_port_->setEnabled(remote);speed_->setEnabled(!remote);});
+    connect(policy_,&QComboBox::currentIndexChanged,this,[this]{updateControls(false);});
     metrics_=new QTableWidget(2,9);metrics_->setObjectName("metricsTable");metrics_->setHorizontalHeaderLabels({"Policy","Status","Original / released","Completed","Pending","Failed / retry wait","Actual stops","Virtual time","Call → destination"});metrics_->verticalHeader()->hide();metrics_->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);metrics_->setEditTriggers(QAbstractItemView::NoEditTriggers);metrics_->setSelectionMode(QAbstractItemView::NoSelection);metrics_->setMaximumHeight(118);for(int row=0;row<2;++row)for(int col=0;col<9;++col)metrics_->setItem(row,col,new QTableWidgetItem(col==0?(row==0?"ETD":"Nearest source"):"—"));layout->addWidget(metrics_);
     difference_=new QLabel("Append-only execution · no stop insertion or merging · compare outcomes, not nominal predictions");difference_->setObjectName("comparisonSummary");layout->addWidget(difference_);
     auto* splitter=new QSplitter(Qt::Horizontal);auto* left=new QGroupBox("QUEUE-AWARE ETD");auto* right=new QGroupBox("NEAREST SOURCE");auto* leftLayout=new QVBoxLayout(left);auto* rightLayout=new QVBoxLayout(right);etd_=new BuildingView;nearest_=new BuildingView;leftLayout->addWidget(etd_);rightLayout->addWidget(nearest_);splitter->addWidget(left);splitter->addWidget(right);layout->addWidget(splitter,1);
@@ -52,15 +57,27 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     auto* pollTimer=new QTimer(this);connect(pollTimer,&QTimer::timeout,this,&MainWindow::poll);pollTimer->start(30);updateControls(false);
 }
 MainWindow::~MainWindow(){thread_.requestInterruption();if(thread_.isRunning()){QMetaObject::invokeMethod(worker_,[w=worker_]{w->shutdown();},Qt::BlockingQueuedConnection);thread_.quit();thread_.wait();}}
-void MainWindow::updateControls(bool active){start_->setEnabled(!active);pause_->setEnabled(active);resume_->setEnabled(active);step_->setEnabled(active);stop_->setEnabled(active);policy_->setEnabled(!active);remote_port_->setEnabled(!active&&policy_->currentIndex()==3);speed_->setEnabled(policy_->currentIndex()!=3);}
+void MainWindow::updateControls(bool active){
+    const int selection = policy_->currentIndex();
+    start_->setEnabled(!active);
+    pause_->setEnabled(active);
+    resume_->setEnabled(active);
+    step_->setEnabled(active);
+    stop_->setEnabled(active);
+    policy_->setEnabled(!active);
+    remote_port_->setEnabled(!active && isRemoteSelection(selection));
+    private_ipv4_->setEnabled(!active && selection == remoteLanSelection);
+    speed_->setEnabled(!isRemoteSelection(selection));
+}
 void MainWindow::start(){
     pending_remote_step_.reset();
     ++generation_;mailbox_->reset(generation_);latest_={};etd_->clear();nearest_->clear();events_->clear();status_->setText("Preparing on simulation worker...");updateControls(true);
     for(int row=0;row<2;++row)for(int col=1;col<9;++col)metrics_->item(row,col)->setText("—");
     difference_->setText("Append-only execution · results appear only for this independent run");
     const auto g=generation_;const auto path=path_->text(),horizon=horizon_->text();const auto count=static_cast<std::uint64_t>(count_->value());const double weight=weight_->value(),speed=speed_->currentData().toDouble();const int policy=policy_->currentIndex();const auto remote_port=static_cast<std::uint16_t>(remote_port_->value());
-    metrics_->item(0,0)->setText(policy==3?"Remote ETD":"ETD");
-    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,remote_port]{w->start(g,path,count,horizon,weight,policy,remote_port);w->setSpeed(g,speed);},Qt::QueuedConnection);
+    metrics_->item(0,0)->setText(isRemoteSelection(policy)?"Remote ETD":"ETD");
+    const QString address=private_ipv4_->text().trimmed();
+    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,remote_port,address]{w->start(g,path,count,horizon,weight,policy,remote_port,address);w->setSpeed(g,speed);},Qt::QueuedConnection);
 }
 void MainWindow::reset(){++generation_;mailbox_->reset(generation_);latest_={};etd_->clear();nearest_->clear();events_->clear();for(int r=0;r<2;++r)for(int c=1;c<9;++c)metrics_->item(r,c)->setText("—");status_->setText("Ready · reset to independent run state");difference_->setText("Append-only execution · no stop insertion or merging");updateControls(false);const auto g=generation_;QMetaObject::invokeMethod(worker_,[w=worker_,g]{w->reset(g);},Qt::QueuedConnection);}
 void MainWindow::poll(){
@@ -73,7 +90,8 @@ void MainWindow::poll(){
         if(s.remote&&!s.terminal){
             pause_->setEnabled(!s.paused);resume_->setEnabled(s.paused&&!s.pause_pending);step_->setEnabled(s.paused&&!s.pause_pending);speed_->setEnabled(false);
             if(pending_remote_step_){if(s.sequence>*pending_remote_step_&&s.paused&&!s.pause_pending)pending_remote_step_.reset();else {resume_->setEnabled(false);step_->setEnabled(false);}}
-            difference_->setText(QString("Remote ETD · TCP 127.0.0.1:%1 · live 1x · measured network delay · no local comparison").arg(s.remote_port));
+            const QString address=policy_->currentIndex()==remoteLanSelection?private_ipv4_->text().trimmed():QStringLiteral("127.0.0.1");
+            difference_->setText(QString("Remote ETD · TCP %1:%2 · live 1x · measured network delay · no local comparison").arg(address).arg(s.remote_port));
         }
     }
     if(!changed)return;

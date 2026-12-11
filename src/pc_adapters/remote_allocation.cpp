@@ -47,7 +47,8 @@ class RemoteEndpoint final : public AllocationEndpoint {
                         auto connection = listener.accept(timeout);
                         listener.close();
                         if (auto *e = std::get_if<Error>(&connection))
-                            result = *e;
+                            result = Error{e->code, e->message +
+                                ". Check the peer's PC address and port, then start a new session with the PC listening first."};
                         else {
                             client = std::make_unique<transport::RemoteProtocolClient>(
                                 std::get<transport::TcpSocket>(std::move(connection)), "LiveSimulator1");
@@ -153,18 +154,30 @@ class RemoteEndpoint final : public AllocationEndpoint {
     std::shared_ptr<Shared> shared_;
     std::thread worker_;
 };
-} // namespace
-Result<std::unique_ptr<AllocationEndpoint>> makeRemoteEndpoint(std::uint16_t port, unsigned timeout) {
+Result<std::unique_ptr<AllocationEndpoint>> openEndpoint(std::uint16_t port, unsigned timeout,
+                                                         const std::string &address, bool lan) {
     try {
         if (!timeout || timeout > 60000)
             return Error{ErrorCode::invalid_input, "Remote accept timeout must be 1..60000 ms"};
-        auto listener = transport::TcpListener::open(port);
+        auto listener = transport::TcpListener::open(port, address, lan);
         if (auto *e = std::get_if<Error>(&listener))
-            return *e;
+            return Error{e->code, e->message + " at " + address + ":" + std::to_string(port) +
+                                  ". Check that the address belongs to this PC and the port is available."};
         return std::unique_ptr<AllocationEndpoint>(
             new RemoteEndpoint(std::get<transport::TcpListener>(std::move(listener)), timeout));
     } catch (const std::exception &) {
         return Error{ErrorCode::resource_limit, "Cannot create bounded remote worker"};
     }
+}
+} // namespace
+Result<std::unique_ptr<AllocationEndpoint>> makeRemoteEndpoint(std::uint16_t port, unsigned timeout) {
+    return openEndpoint(port, timeout, "127.0.0.1", false);
+}
+Result<std::unique_ptr<AllocationEndpoint>> makeRemoteEndpoint(std::uint16_t port,
+                                                              const std::string &private_ipv4) {
+    if (private_ipv4.find('\0') != std::string::npos || !transport::privateIpv4(private_ipv4))
+        return Error{ErrorCode::invalid_input, "Enter the PC's assigned private IPv4 address "
+                                               "(10.x, 172.16-31.x or 192.168.x) for LAN mode."};
+    return openEndpoint(port, 60000, private_ipv4, true);
 }
 } // namespace smartelevator

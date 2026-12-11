@@ -8,16 +8,16 @@
 
 namespace smartelevator {
 void SimulationWorker::fail(const std::string& message){if(timer_)timer_->stop();emit fault(generation_,QString::fromStdString(message));}
-void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port){
+void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port,QString private_ipv4){
     reset(generation);
     // Native Windows threads may start with different x87 precision. Match the caller's
     // environment so exact original-clock evaluation agrees with the headless CRT thread.
     if(!numeric_environment_valid_||std::fesetenv(&numeric_environment_)!=0){fail("Cannot establish the caller's floating-point environment.");return;}
     try {
-        if(count>5000||selection<0||selection>3){fail("GUI supports at most 5000 originals; select a valid allocation policy.");return;}
+        if(count>5000||selection<0||selection>remoteLanSelection){fail("GUI supports at most 5000 originals; select a valid allocation policy.");return;}
         std::string raw;
         Result<SimulationConfig> config=Error{ErrorCode::invalid_input,"Missing configuration"};
-        if(selection==3){QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>8192){fail("Remote configuration must be readable and at most 8192 bytes.");return;}raw=file.readAll().toStdString();config=decodeConfig(raw);}
+        if(isRemoteSelection(selection)){QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>8192){fail("Remote configuration must be readable and at most 8192 bytes.");return;}raw=file.readAll().toStdString();config=decodeConfig(raw);}
         else config=loadConfig(path.toStdString());
         if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
         const auto& c=std::get<SimulationConfig>(config);
@@ -25,8 +25,11 @@ void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t
         auto horizon_ms=parseHorizonMilliseconds(horizon.toStdString());if(auto* e=std::get_if<Error>(&horizon_ms)){fail(e->message);return;}
         auto generated=generateRequests(c,{count,std::get<std::uint64_t>(horizon_ms)});if(auto* e=std::get_if<Error>(&generated)){fail(e->message);return;}
         std::array<std::unique_ptr<RunSession>,2> prepared;
-        if(selection==3){
-            auto endpoint=makeRemoteEndpoint(remote_port);if(auto* e=std::get_if<Error>(&endpoint)){fail(e->message);return;}
+        if(isRemoteSelection(selection)){
+            auto endpoint = selection == remoteLanSelection
+                ? makeRemoteEndpoint(remote_port, private_ipv4.toStdString())
+                : makeRemoteEndpoint(remote_port);
+            if(auto* e=std::get_if<Error>(&endpoint)){fail(e->message);return;}
             auto session=RunSession::prepareRemote(std::move(raw),std::get<std::vector<Request>>(generated),RunSettings{weight},std::get<std::unique_ptr<AllocationEndpoint>>(std::move(endpoint)));
             if(auto* e=std::get_if<Error>(&session)){fail(e->message);return;}
             prepared[0]=std::get<std::unique_ptr<RunSession>>(std::move(session));prepared[0]->resume();

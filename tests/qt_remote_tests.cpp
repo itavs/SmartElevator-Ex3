@@ -1,7 +1,9 @@
 #include "main_window.hpp"
 #include "process_peer.hpp"
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
+#include <QProcess>
 #include <QtTest>
 using namespace smartelevator;
 class RemoteGuiTests : public QObject {
@@ -61,6 +63,112 @@ class RemoteGuiTests : public QObject {
         QCOMPARE(w.latest(0)->evaluation.completed, std::size_t(1));
         QVERIFY(w.latest(0)->evaluation.total_s);
         QCOMPARE(peer.wait(), 0);
+    }
+    void lanSelectionAndInvalidAddress() {
+        MainWindow w;
+        auto* policy = w.findChild<QComboBox*>("allocationPolicy");
+        auto* address = w.findChild<QLineEdit*>("privateBindAddress");
+        auto* start = w.findChild<QPushButton*>("startButton");
+        QCOMPARE(policy->currentIndex(), 2);
+        configure(w);
+        QVERIFY(!address->isEnabled());
+        policy->setCurrentIndex(remoteLanSelection);
+        QVERIFY(address->isEnabled());
+        QVERIFY(!w.findChild<QComboBox*>("playbackSpeed")->isEnabled());
+        address->setText("0.0.0.0");
+        start->click();
+        QTRY_VERIFY(w.findChild<QLabel*>("runStatus")->text().contains("private IPv4"));
+        QVERIFY(start->isEnabled());
+        QVERIFY(!w.latest(0) && !w.latest(1));
+        policy->setCurrentIndex(remoteLoopbackSelection);
+        QVERIFY(!address->isEnabled());
+    }
+    void cliOptionsAndCompleteRun_data() {
+        QTest::addColumn<bool>("lan");
+        QTest::addColumn<bool>("outputFirst");
+        QTest::newRow("legacy loopback export") << false << true;
+        QTest::newRow("private bind before export") << true << false;
+        QTest::newRow("export before private bind") << true << true;
+    }
+    void cliOptionsAndCompleteRun() {
+        QFETCH(bool, lan);
+        QFETCH(bool, outputFirst);
+        const QString address = lan ? qEnvironmentVariable("SMART_ELEVATOR_TEST_PRIVATE_IPV4") : "127.0.0.1";
+        if (address.isEmpty())
+            QSKIP("Host-only test interface not selected.");
+        const auto csv = directory.filePath(QString::fromLatin1(QTest::currentDataTag()) + ".csv");
+        QStringList args{fixture, "1", "0", "70", "0"};
+        const QStringList output{"--output", csv};
+        if (outputFirst) args += output;
+        if (lan) args << "--bind-private" << address;
+        if (!outputFirst) args += output;
+        QProcess cli, peer;
+        cli.start(REMOTE_CLI_PATH, args);
+        QTRY_VERIFY_WITH_TIMEOUT(cli.canReadLine(), 3000);
+        const auto listener = QString::fromUtf8(cli.readLine()).trimmed();
+        QVERIFY(listener.startsWith("Remote ETD live 1x; listening on " + address + ":"));
+        const auto port = listener.section(':', -1);
+        QVERIFY(port.toUShort() > 0);
+        QStringList peerArgs{address, port};
+        if (lan) peerArgs << "--allow-private";
+        peer.start(ALLOCATOR_PEER_PATH, peerArgs);
+        QVERIFY(peer.waitForStarted());
+        QTRY_COMPARE_WITH_TIMEOUT(cli.state(), QProcess::NotRunning, 6000);
+        QTRY_COMPARE(peer.state(), QProcess::NotRunning);
+        QCOMPARE(peer.exitCode(), 0);
+        QCOMPARE(cli.exitCode(), 0);
+        QVERIFY(cli.readAllStandardOutput().contains("completed=1"));
+        QVERIFY(QFileInfo(csv).size() > 0);
+    }
+    void cliInvalidLanArguments() {
+        const QList<QStringList> invalid{
+            {"--bind-private"}, {"--bind-private", "127.0.0.1"}, {"--bind-private", "0.0.0.0"},
+            {"--bind-private", "10.0.0.1", "--bind-private", "10.0.0.2"},
+            {"--bind-private", "--output"}, {"--unexpected", "value"}};
+        for (const auto& options : invalid) {
+            QProcess cli;
+            cli.start(REMOTE_CLI_PATH, QStringList{fixture, "1", "0", "70", "0"} + options);
+            QVERIFY(cli.waitForFinished(3000));
+            QCOMPARE(cli.exitCode(), 2);
+            QVERIFY(cli.readAllStandardOutput().isEmpty());
+            QVERIFY(!cli.readAllStandardError().isEmpty());
+        }
+    }
+
+    void hostOnlyLanSession_data() {
+        QTest::addColumn<QString>("peerMode");
+        QTest::newRow("real allocation") << QString("normal");
+        QTest::newRow("disconnect after decision") << QString("drop");
+    }
+    void hostOnlyLanSession() {
+        const auto address = qEnvironmentVariable("SMART_ELEVATOR_TEST_PRIVATE_IPV4");
+        if (address.isEmpty())
+            QSKIP("Set SMART_ELEVATOR_TEST_PRIVATE_IPV4 to an assigned host-only interface to test LAN binding.");
+        QFETCH(QString, peerMode);
+        MainWindow w;
+        configure(w);
+        w.findChild<QComboBox*>("allocationPolicy")->setCurrentIndex(remoteLanSelection);
+        w.findChild<QLineEdit*>("privateBindAddress")->setText(address);
+        w.findChild<QPushButton*>("startButton")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(w.latest(0) && w.latest(0)->remote_port, 3000);
+        QVERIFY(w.latest(0)->remote && !w.latest(1));
+        QVERIFY(w.findChild<QLabel*>("comparisonSummary")->text().contains(address + ":"));
+        QProcess peer;
+        peer.start(TEST_PEER_PATH, {address, QString::number(w.latest(0)->remote_port), peerMode});
+        QVERIFY(peer.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(w.latest(0)->terminal, 6000);
+        QTRY_COMPARE(peer.state(), QProcess::NotRunning);
+        QCOMPARE(peer.exitCode(), 0);
+        const auto result = w.completedResult(0);
+        QVERIFY(result && !w.completedResult(1));
+        if (peerMode == "drop") {
+            QVERIFY(result->outcome == RunOutcome::failed);
+            QVERIFY(!result->evaluation.total_s);
+        } else {
+            QVERIFY(result->outcome == RunOutcome::completed);
+            QCOMPARE(result->evaluation.completed, std::size_t(1));
+            QVERIFY(result->evaluation.total_s);
+        }
     }
     void pendingCancelResetAndClose() {
         auto w = std::make_unique<MainWindow>();

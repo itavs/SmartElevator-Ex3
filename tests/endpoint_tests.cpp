@@ -1,5 +1,6 @@
 #include "smartelevator/remote_allocation.hpp"
 #include "smartelevator/tcp_transport.hpp"
+#include <cstdlib>
 #include <fstream>
 #include <future>
 #include <iostream>
@@ -42,6 +43,23 @@ int main(int argc, char **argv) {
         std::ifstream file(argv[1]);
         std::string raw((std::istreambuf_iterator<char>(file)), {});
         auto config = take(transport::decodeConfiguration(raw));
+        for (const std::string address : {"", "localhost", "127.0.0.1", "0.0.0.0", "8.8.8.8",
+                                          "169.254.1.1", "172.32.0.1", "::1", "10.0.0.256"}) {
+            auto rejected = makeRemoteEndpoint(0, address);
+            check(std::holds_alternative<Error>(rejected));
+            check(std::get<Error>(rejected).code == ErrorCode::invalid_input);
+        }
+        if (const char* ip = std::getenv("SMART_ELEVATOR_TEST_PRIVATE_IPV4")) {
+            // Use an explicitly selected host-only interface and a kernel-assigned port.
+            auto lan = take(makeRemoteEndpoint(0, std::string(ip)));
+            auto conflict = makeRemoteEndpoint(lan->port(), std::string(ip));
+            check(std::holds_alternative<Error>(conflict));
+            check(std::get<Error>(conflict).code == ErrorCode::io);
+            // The exact same port can simultaneously be bound on loopback only
+            // when the private listener has not claimed the wildcard address.
+            auto loopback = take(makeRemoteEndpoint(lan->port()));
+            check(loopback->port() == lan->port());
+        }
         auto endpoint = take(makeRemoteEndpoint());
         auto port = endpoint->port();
         auto peer = std::async(std::launch::async, [port]()->Result<void> {

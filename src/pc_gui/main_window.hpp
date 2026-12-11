@@ -34,6 +34,7 @@ private:
     QLineEdit *path_,*horizon_;
     QSpinBox* count_;
     QSpinBox* remote_port_;
+    QLineEdit* private_ipv4_;
     QDoubleSpinBox* weight_;
     QComboBox *policy_,*speed_;
     QPushButton *start_,*pause_,*resume_,*step_,*stop_;

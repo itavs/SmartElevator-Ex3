@@ -7,11 +7,17 @@
 #include <cfenv>
 
 namespace smartelevator {
+constexpr int remoteLoopbackSelection = 3;
+constexpr int remoteLanSelection = 4;
+constexpr bool isRemoteSelection(int selection) {
+    return selection == remoteLoopbackSelection || selection == remoteLanSelection;
+}
+
 class SimulationWorker final:public QObject {
     Q_OBJECT
 public:
     explicit SimulationWorker(std::shared_ptr<PresentationMailbox> mailbox):mailbox_(std::move(mailbox)){numeric_environment_valid_=std::fegetenv(&numeric_environment_)==0;}
-    void start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port=3333);
+    void start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port=3333,QString private_ipv4={});
     void pause(std::uint64_t);
     void resume(std::uint64_t);
     void step(std::uint64_t);
