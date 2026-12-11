@@ -1,6 +1,6 @@
 # Codex Agent Instructions - SmartElevator-Ex3
 
-**Current checkpoint:** The owner formally approved Task 11 within the official assignment scope. The closure commits are local. Publication and Task 12 each require separate authorization.
+**Current checkpoint:** Tasks 1–11 are published. The [Task 12 report](docs/RESULTS_AND_CONCLUSION.md) is complete locally for final owner review. Publication requires explicit approval.
 
 ## Identity and scope
 
@@ -44,7 +44,7 @@ Never invent deadlines, grading criteria, mandated languages, sensor implementat
 
 ## Current authorization and status
 
-Tasks 1-11 are complete within their approved scopes. See [the roadmap](docs/ROADMAP.md) and [the closure record](docs/TASK11E_CLOSURE.md). Preserve A-01 through A-05, H-01 through H-04, Architecture A, D-01 through D-05, B-01 through B-05 and the restricted complete-run CSV policy in docs/OUTPUT_CSV.md.
+All twelve task deliverables are complete within their documented scopes. See [the roadmap](docs/ROADMAP.md) and [the closure record](docs/TASK11E_CLOSURE.md). Preserve A-01 through A-05, H-01 through H-04, Architecture A, D-01 through D-05, B-01 through B-05 and the restricted complete-run CSV policy in docs/OUTPUT_CSV.md.
 
 The original `references/CONTRACT.md` must remain local, unchanged and ignored; do not publish or copy its schema/example into tracked files without publication permission. `docs/LECTURE_NOTES.md` must remain on disk but outside Git tracking. Official PDFs and local course references are excluded through `.gitignore`. Preserve private files and do not force-add ignored material.
 
@@ -65,5 +65,5 @@ C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 
 
 1. Read all existing project documents, especially README, roadmap, requirements inventory, lecture notes, decisions, Task 2 specification and architecture sketch.
 2. Inspect existing files and Git state. Read the official PDF when available before analyzing its requirements.
-3. Report current authorization and next approval gate in Hebrew. Task 12 has not started and requires owner approval.
+3. Report current authorization and next approval gate in Hebrew. Publication of the final documentation requires owner approval.
 4. For each approved scope, report files changed, decisions/proposals, actual checks and results, remaining questions and the next approval gate. Mark untested claims explicitly.

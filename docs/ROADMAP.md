@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current milestone:** Task 11 complete within the official assignment scope. See the [physical validation results and owner approval](TASK11E_CLOSURE.md) and the [earlier diagnostic, CLI and GUI evidence](TASK11_IMPLEMENTATION_PLAN.md#physical-validation).
+**Current milestone:** All twelve task deliverables are complete within their documented scopes. Read the [final results](RESULTS_AND_CONCLUSION.md) and the [task-to-evidence index](../README.md#assignment-deliverables).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-10 are complete and published within their approved scopes. The owner approved formal closure of Task 11. Task 11D delivered remote ETD simulation. Task 11E demonstrated physical wireless allocation with the CLI and GUI. Task 12 has not started.
+**Status:** Tasks 1–11 were published through commit `190d505`. Task 12 is complete locally for final owner review. Publication requires separate approval.
 
 ## Reading the task entries
 
@@ -137,7 +137,7 @@ Extend the request-list output structure with allocation information, and emit a
 
 **Completion criteria (proposed project gate):** Check allocation information and every actual stop with elevator ID. Apply the owner-approved restricted export gate: certify full truthful every-stop/three-row coverage for eligible successful runs; reject nonrepresentable failures/incomplete service explicitly. This handles C-02/C-03 within project scope without claiming general failure representation; internal evidence alone is insufficient. No extra events, columns or alternative output file.
 
-**Status:** Complete within the approved project interpretation, independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. See [OUTPUT_CSV.md](OUTPUT_CSV.md) and [TASK10_VERIFICATION.md](TASK10_VERIFICATION.md). Unsupported outcomes are explicitly rejected, not represented as success. Task 11B subsequently received separate authorization; Task 12 has not started.
+**Status:** Complete within the approved project interpretation, independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717`. See [OUTPUT_CSV.md](OUTPUT_CSV.md) and [TASK10_VERIFICATION.md](TASK10_VERIFICATION.md). Unsupported outcomes are explicitly rejected, not represented as success.
 
 ## Task 11 - ESP32 implementation and BLE/WiFi integration
 
@@ -161,7 +161,7 @@ Finish the assignment with a brief written account of the results.
 
 **Completion criteria (proposed project gate):** The written summary reports actual results and limitations and checks the deliverables against Tasks 1-11. Unknown submission rules are flagged, not asserted.
 
-**Status:** Pending; requires task-specific approval.
+**Status:** COMPLETE locally. The [short results report](RESULTS_AND_CONCLUSION.md) records a reproduced paired comparison, verified ESP32 results, regression counts and engineering limits. The [twelve-task index](../README.md#assignment-deliverables) was checked against page 2 of the private assignment.
 
 ## Mapping from the superseded lecture-summary roadmap
 
@@ -187,11 +187,11 @@ This table preserves useful context without retaining the former execution order
 - Task 3 names ESP32. Task 11 requires an ESP allocation implementation and BLE or WiFi communication. The project demonstrated its Wi-Fi/TCP implementation on ESP32-S3 hardware.
 - Page 1 defines call-to-destination time. Task 2 defines the approved A-03 fixed-cohort sum. Approved trip/attempt links preserve original passenger clocks through retries; other scoped exceptions and unspecified parameters remain open.
 - The page-1 discussion of sensors and AI provides context; it does not establish an explicit obligation to implement all sensors or machine learning.
-- Language, deadline, grading rubric, submission format and demonstration format are not specified. The Guidelines heading on page 2 is empty.
+- Language, deadline, grading rubric, submission format and demonstration format are not specified. The Q&A points to supplementary class resources. It gives no submission channel or packaging instructions.
 
-## Contract constraints on later tasks
+## Contract constraints on the delivered system
 
-The final authority record in [CONTRACT_STATUS.md](CONTRACT_STATUS.md) constrains later tasks. Approved HLD settles PC/ESP32, scheduling, allocation, online and evidence boundaries. Preserve full configuration/seed delivery and causal use. Later tasks address timing, recovery mechanics and transport without schema changes. C-02/C-03 remain open Task 10 dependencies, supported by internal evidence in Tasks 4/8. The official 12-task sequence is unchanged.
+The [final class contract](CONTRACT_STATUS.md) governs configuration, requests, state and output. The [HLD](HLD.md) assigns physical simulation and stop scheduling to the PC. The allocator receives the full configuration and uses only released demand. The [remote execution guide](REMOTE_EXECUTION.md) documents timing and recovery. The [restricted CSV policy](OUTPUT_CSV.md) retains C-02/C-03 as limitations for runs whose events cannot be represented truthfully.
 
 ## End-of-task report
 

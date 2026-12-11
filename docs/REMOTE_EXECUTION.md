@@ -90,22 +90,23 @@ The positional arguments are `CONFIG.json COUNT HORIZON_SECONDS PASSENGER_KG POR
 
 ## GUI usage
 
-Select Remote ETD (loopback, live 1x), set the loopback port (0 = automatic), configuration/count/horizon/weight and Start. Start allocation_transport_peer with the displayed port. Setup, response wait, observation synchronization, pause pending/effective pause and failures appear in snapshot-derived status. The first metrics row is Remote ETD; the local nearest/comparison channel is not started. Playback is disabled. Existing local selections/default comparison remain available in separate runs.
+Select Remote ETD (loopback, live 1x), set the loopback port (0 = automatic), configuration/count/horizon/weight and **Start listening**. Start allocation_transport_peer with the displayed port. Setup, response wait, observation synchronization, pause pending/effective pause and failures appear in snapshot-derived status. The first metrics row is Remote ETD; the local nearest/comparison channel is not started. Playback is disabled. Existing local selections/default comparison remain available in separate runs.
 
 No widget reads mutable socket/simulator state. The simulation owner services bounded work per tick and renders owned snapshots; repainting is not the simulation clock. A paused remote owner continues network-only maintenance. Close/reset/cancel interrupt blocked I/O. The test peer's artificial delayed modes are test-only, not production policies or latency measurements.
 
 ## Physical ESP32 demonstration
 
 1. Use the board already provisioned with the communication firmware and the same trusted LAN used for the controlled transport test. Check that the PC still owns the private IPv4 address configured on the board. Use its configured TCP port. The PC listens and the board initiates the connection. The protocol uses plaintext and does not authenticate the peer.
-2. Close the controlled test server and any other simulator listener on that port. Run one of the following from the repository root using the Windows host kit. Supply the **PC** address when prompted.
+2. Close the controlled test server and any other simulator listener on that port. Run one of the following from the repository root using the [README build directories](../README.md#build-and-run-on-windows). Supply the **PC** address when prompted.
 
    ```powershell
    $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
    $pcLan = Read-Host 'Private IPv4 of the PC configured on the board'
-   .\build\task11d-publication-headless-20261203a\simulate_remote.exe examples/simulation-config.example.json 1 0 70 3333 --bind-private $pcLan
+   $port = Read-Host 'TCP port configured on the board'
+   .\build\final-headless\simulate_remote.exe examples/simulation-config.example.json 1 0 70 $port --bind-private $pcLan
    ```
 
-   For the GUI run `.\build\task11b-gui\elevator_gui.exe`. Select **Remote ETD (ESP32 LAN, live 1x)**, enter the PC LAN IPv4 and the provisioned port. For the first demonstration use the example JSON, one original request, horizon 0 and weight 70 kg. Click **Start**. The GUI retains **Compare both** as its startup selection.
+   For the GUI run `.\build\final-gui\elevator_gui.exe`. Select **Remote ETD (ESP32 LAN, live 1x)**, enter the PC LAN IPv4 and the provisioned port. For the first demonstration use the example JSON, one original request, horizon 0 and weight 70 kg. Click **Start listening**. The GUI retains **Compare both** as its startup selection.
 3. Wait for the CLI listener line or the GUI's TCP address and port. Press the board's **EN/RESET** button once to start a fresh communication session. The board attempts one connection per boot. Use a new PC run and a fresh board reset for a separate GUI demonstration. No serial monitor, host peer process, or firmware update is needed.
 4. Verify a correlated remote response and actual simulated service. In the GUI the recent events include the received response and elevator ID, plan acceptance, service and physical exit. In the CLI check the completed count, finite complete-cohort objective, successful reason and exit code 0. For per-request evidence add `--output` with a fresh CSV path before the run. The original successful-export conditions apply.
 5. Configuration readiness, complete observations before each new Request and a fresh post-plan batch are checked by the same protocol client in both modes. A completed session includes the final close acknowledgment. Generated simulator requests differ from the fixed transport harness inputs, so the expected elevator depends on the scenario and observed states. Communication wait includes protocol and network time.
@@ -128,4 +129,4 @@ Automated LAN tests use a software allocator on the same host. Set `SMART_ELEVAT
 
 Actual results, defects found/corrected and firmware size are in [Task 11 evidence](TASK11_IMPLEMENTATION_PLAN.md). Deterministic tests use fake monotonic timestamps with actual allocation logic; real process tests use loopback and actual PC physics/remote core, without exact objective expectations. Qt tests cover responsive pending operations, pause maintenance beyond five seconds, safe step/resume, cancellation/reset and blocked close. Existing local/CSV/incremental suites remain intact.
 
-The LAN selection changes only PC code. The shared allocator, ESP32 firmware, external contracts and Task 11D timing policy are unchanged. Task 12 has not started.
+The LAN selection changes only PC code. The shared allocator, ESP32 firmware, external contracts and Task 11D timing policy are unchanged.

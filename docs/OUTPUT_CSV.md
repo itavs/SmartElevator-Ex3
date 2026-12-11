@@ -4,7 +4,7 @@
 
 **Task 11D provenance extension:** remote runs use an internal remote_response_received fact instead of an invented exact allocation_computed timestamp. The exporter accepts that receipt stage only with matching remote-run provenance; local evidence rules and all external columns/events/timestamps remain unchanged. ASSIGN still carries creation time. Every other complete-run/every-stop/cohort/physical-service check remains mandatory. Remote failure, timeout, cancellation or unfinished runs still fail export; C-02/C-03 are not universally resolved. See [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md).
 
-Task 10 was independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717` under the restricted complete-run export policy. Task 11D adds the locally verified receipt-provenance extension above, pending independent review/publication; Task 12 has not started. [Verification](TASK10_VERIFICATION.md) preserves the original Task 10 checks and limitations.
+Task 10 was independently reviewed and published at `5812a67d498007a28f66a7efa9f79fb632875717` under the restricted complete-run export policy. Task 11D added the published remote receipt-provenance extension described above. [Verification](TASK10_VERIFICATION.md) preserves the original Task 10 checks and limitations.
 
 The private PDF page 2 Task 10 requires allocation output and a record for every actual elevator stop identifying the elevator. The final private class contract Section 12 fixes the seven columns, three event values, event-time meanings and three records per Request. Neither source is changed or reproduced here. [Contract status](CONTRACT_STATUS.md) retains the original C-02/C-03 analysis.
 
