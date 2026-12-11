@@ -1,0 +1,69 @@
+{
+  "seed": 1,
+  "building": {
+    "name": "Peer validation fixture",
+    "floors": {
+      "min": -1,
+      "max": 6
+    },
+    "elevators": [
+      {
+        "id": "Z",
+        "floors": {
+          "min": -1,
+          "max": 6
+        },
+        "initial_floor": 0,
+        "max_weight_kg": 480,
+        "max_persons": 6,
+        "door_open_s": 0.999999999,
+        "door_close_s": 1,
+        "max_speed_floors_per_s": 1,
+        "acceleration_floors_per_s2": 1,
+        "boarding_time_s": {
+          "mean": 1,
+          "std": 0,
+          "min": 1
+        }
+      },
+      {
+        "id": "B",
+        "floors": {
+          "min": -1,
+          "max": 6
+        },
+        "initial_floor": 0,
+        "max_weight_kg": 480,
+        "max_persons": 6,
+        "door_open_s": 1,
+        "door_close_s": 1,
+        "max_speed_floors_per_s": 1,
+        "acceleration_floors_per_s2": 1,
+        "boarding_time_s": {
+          "mean": 1,
+          "std": 0,
+          "min": 1
+        }
+      },
+      {
+        "id": "A",
+        "floors": {
+          "min": -1,
+          "max": 6
+        },
+        "initial_floor": 0,
+        "max_weight_kg": 480,
+        "max_persons": 6,
+        "door_open_s": 1,
+        "door_close_s": 1,
+        "max_speed_floors_per_s": 1,
+        "acceleration_floors_per_s2": 1,
+        "boarding_time_s": {
+          "mean": 1,
+          "std": 0,
+          "min": 1
+        }
+      }
+    ]
+  }
+}

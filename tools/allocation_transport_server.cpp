@@ -4,11 +4,15 @@
 #include <iterator>
 using namespace smartelevator;
 using namespace smartelevator::transport;
+void validatePeer(TcpSocket &socket, const std::string &configuration);
 int main(int argc, char **argv) {
     try {
+        const bool validation = argc > 1 && std::string(argv[argc - 1]) == "--validate-history";
+        if (validation)
+            --argc;
         if (argc != 3 && argc != 5) {
             std::cerr
-                << "Usage: allocation_transport_server CONFIG.json PORT [--bind-private RFC1918_IPV4]\n";
+                << "Usage: allocation_transport_server CONFIG.json PORT [--bind-private RFC1918_IPV4] [--validate-history]\n";
             return 2;
         }
         auto require = [](auto result) {
@@ -42,6 +46,10 @@ int main(int argc, char **argv) {
                   << std::endl;
         auto socket = require(listener.accept(60000));
         listener.close();
+        if (validation) {
+            validatePeer(socket, raw);
+            return 0;
+        }
         RemoteProtocolClient client(std::move(socket), "ControlledSession1");
         require(client.hello());
         require(client.configure(raw));
