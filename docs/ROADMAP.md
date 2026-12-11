@@ -6,7 +6,7 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current milestone:** Task 11E physical ESP32-S3 validation. The [evidence record](TASK11_IMPLEMENTATION_PLAN.md#physical-validation) identifies the observed results, their provenance and the outstanding project checks.
+**Current milestone:** Task 11E closure review. See the [physical validation results and recommendation](TASK11E_CLOSURE.md) and the [earlier diagnostic, CLI and GUI evidence](TASK11_IMPLEMENTATION_PLAN.md#physical-validation).
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
@@ -149,7 +149,7 @@ Run the allocation approach on an ESP device and link it wirelessly to the PC si
 
 **Completion criteria (proposed project gate):** An end-to-end run demonstrates the allocation method executing on the ESP and a source-destination request sent by the PC over the selected wireless link; observed communication and allocation behavior are recorded.
 
-**Status:** IN PROGRESS. The physical ESP32-S3 diagnostic, controlled Wi-Fi/TCP server and nominal full-simulator runs have succeeded. The CLI and GUI each completed one passenger. Remaining project checks and the formal closure decision are tracked in [Physical validation](TASK11_IMPLEMENTATION_PLAN.md#physical-validation).
+**Status:** IN PROGRESS pending formal owner closure. The physical ESP32-S3 served multiple passengers in the full simulator. The [closure review](TASK11E_CLOSURE.md) records decision conformance, history admission, peer loss and wireless measurements.
 
 ## Task 12 - Results and conclusion
 
@@ -184,7 +184,7 @@ This table preserves useful context without retaining the former execution order
 - JSON configuration and class agreement are explicit in Task 6. The supplied references/CONTRACT.md is final and binding, including explicit surrounding behavior. Example values are not universal defaults; the Task 6 specification is recorded in [SIMULATION_PARAMETERS.md](SIMULATION_PARAMETERS.md). Task 6 was subsequently published at `b582e4bfd5b9714b0cb5c505cac332bb19b2a925`.
 - Time-based requests and their JSON-driven auto-generator are explicit in Task 7.
 - An allocation GUI is required in Task 8; its design is open. A 2D view and speed controls are lecture recommendations, not mandated designs.
-- ESP32 is named in Task 3; Task 11 requires an ESP allocation implementation and BLE or WiFi communication. Task 11C implements the selected Wi-Fi/TCP protocol; actual board identity/deployment and hardware evidence remain open.
+- Task 3 names ESP32. Task 11 requires an ESP allocation implementation and BLE or WiFi communication. The project demonstrated its Wi-Fi/TCP implementation on ESP32-S3 hardware.
 - Page 1 defines call-to-destination time. Task 2 defines the approved A-03 fixed-cohort sum. Approved trip/attempt links preserve original passenger clocks through retries; other scoped exceptions and unspecified parameters remain open.
 - The page-1 discussion of sensors and AI provides context; it does not establish an explicit obligation to implement all sensors or machine learning.
 - Language, deadline, grading rubric, submission format and demonstration format are not specified. The Guidelines heading on page 2 is empty.

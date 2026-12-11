@@ -274,13 +274,13 @@ The two simulator end times belong to separate runs. Both use virtual simulation
 
 The saved regression reports record 22/22 headless and 24/24 Qt-enabled CTest entries passing. They cover host protocol admission, disconnects and simulator/GUI termination with a software peer. The physical tests above establish the nominal board path. They do not extend host-only failure coverage to the board.
 
-### Outstanding project checks
+### Project checks identified after the nominal demonstration
 
-The nominal end-to-end demonstration addresses the assignment's wireless allocation requirement. Before formal Task 11 closure, review the remaining project verification scope with the owner:
+The nominal end-to-end demonstration addressed the assignment's wireless allocation requirement. The owner subsequently authorized the following closure checks. The [Task 11E closure review](TASK11E_CLOSURE.md) records the physical results, host controls and remaining limits.
 
 - Interrupt a physical Wi-Fi session with an allocation pending. Record the terminal state, any retained decision, and how the PC represents incomplete service without a local replacement.
 - Compare board and PC choices for controlled ties and near-equal scores under identical observations. Verify retained decisions and explicit rejection at the admitted history limit on the physical board.
 - Measure minimum free internal heap, largest free block and stack headroom in the communication firmware under representative load. PSRAM was disabled in the reviewed profile. Qualifying an enabled PSRAM profile is outside these results.
 - Measure PC-observed request/response round trips over repeated wireless requests. A claim about allocator execution time also needs a separate device-side measurement.
 
-These checks are project verification goals rather than additional official assignment requirements. Formal Task 11 completion remains an owner review decision.
+These checks are project verification goals. Formal Task 11 completion remains an owner review decision.

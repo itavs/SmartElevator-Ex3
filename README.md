@@ -1,6 +1,6 @@
 # SmartElevator-Ex3
 
-**Current status:** The owner verified physical ESP32-S3 allocation over Wi-Fi with the full CLI and GUI. Each run completed one passenger. The GUI recorded Cedar serving floor −1 to floor 4 in 13.096 s from the original call. See the [physical validation record](docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) and [demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
+**Current status:** The physical ESP32-S3 completed an eight-passenger CLI scenario over Wi-Fi. Replaying the captured inputs on the PC reproduced all eight board choices. Task 11 is awaiting formal owner review. See the [closure results](docs/TASK11E_CLOSURE.md), [earlier physical GUI demonstration](docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) and [demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
 
 Assignment 3 - Introduction to Software Engineering (OOP/OOD)
 
@@ -41,7 +41,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - `docs/REQUEST_GENERATOR.md` - Task 7 implementation, deterministic protocol and executed verification.
 - `docs/TASK8_IMPLEMENTATION_PLAN.md` - Task 8A/8B/8C implementation and verification evidence, approved policies and remaining limitations.
 - `docs/GUI_USER_GUIDE.md` - verified Qt kit, build/launch instructions, controls, comparison, deployment checks and limitations.
-- `docs/TASK11_IMPLEMENTATION_PLAN.md` - isolated SDK, firmware build, shared-core inventory, actual evidence and missing hardware gates.
+- `docs/TASK11_IMPLEMENTATION_PLAN.md` - isolated SDK, firmware build, shared-core inventory and hardware milestones.
 - `esp32/README.md` - ESP32-S3 communication-host/diagnostic build and private configuration boundary.
 - `docs/TRANSPORT_PROTOCOL.md` - internal TCP carrier, strict sessions, readiness, observation barriers and failure/resource policy.
 - `docs/REMOTE_EXECUTION.md` - Task 11D real simulator/remote ETD lifecycle, timing, pause/step/maintenance and opt-in headless/GUI workflow.
@@ -65,7 +65,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 
 ## Current review gate
 
-Task 11 remains open for review of physical fault handling, numerical conformance and communication-firmware measurements. See the [outstanding project checks](docs/TASK11_IMPLEMENTATION_PLAN.md#outstanding-project-checks). B-01 through B-05 and the Task 11D timing convention remain in effect.
+The [Task 11E closure review](docs/TASK11E_CLOSURE.md) records physical fault handling, numerical conformance and communication-firmware measurements. B-01 through B-05 and the Task 11D timing convention remain in effect.
 
 Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md retain every-stop and failed/incomplete-service representation limitations, handled within Task 10 by the approved restricted export/rejection policy in docs/OUTPUT_CSV.md. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 
