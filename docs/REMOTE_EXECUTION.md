@@ -1,8 +1,8 @@
-# Task 11D - live remote ETD execution
+# Live remote ETD simulation on loopback or a private LAN
 
 ## Scope and authority
 
-Owner-approved Task 11D integrates the real PC simulator with the reviewed Task 11C transport. It is a project implementation/timing convention, not an additional classroom requirement. The private PDF's Task 11 and final class contract remain authoritative. Architecture A, A-01..A-05, H-01..H-04, D-01..D-05, P-01..P-08 and B-01..B-05 remain intact. Official Task 11 is in progress. Task 11E hardware work and Task 12 are not started.
+Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 remains in progress. Physical validation of the full simulator and GUI is pending.
 
 The PC owns original passenger generation/release, private trip/attempt links, physics/time, executable scheduling, retries, evidence, evaluation and output. Remote ETD selects an elevator only. No future Requests, private passenger identity, latent service draw or evaluation state is sent. Complete configuration including exact seed precedes Requests; seed is never used to reconstruct future demand.
 
@@ -10,7 +10,7 @@ The PC owns original passenger generation/release, private trip/attempt links, p
 
 [AllocationEndpoint](../include/smartelevator/allocation_endpoint.hpp) is a minimal PC execution boundary: configure, readiness, owned complete observations, submit, sampled completion/watermark, close and stop. LocalEndpoint wraps the unchanged synchronous LocalAllocationAdapter. Existing local prepare/run/CLI APIs, both policies, comparison and event traces are retained.
 
-[RemoteEndpoint](../src/pc_adapters/remote_allocation.cpp) implements that interface with one transport worker. It binds a loopback listener before returning, then the worker exclusively owns accept, socket and RemoteProtocolClient operations. A mutex/condition variable protects one command slot and one completion slot; a busy gate prevents overlapping operations. No borrowed simulator pointer enters the worker. No worker or socket mutates the PC engine, journal or registry. RunSession remains serialized on its owner thread; GUI widgets only consume owned bounded snapshots.
+[RemoteEndpoint](../src/pc_adapters/remote_allocation.cpp) binds one listener before returning. Its default address is `127.0.0.1`. LAN mode validates the explicitly supplied RFC1918 IPv4 address and asks the OS to bind that PC interface. One worker owns accept, socket and RemoteProtocolClient operations. A mutex and condition variable protect one command slot and one completion slot. RunSession remains serialized on its owner thread, and GUI widgets consume owned bounded snapshots.
 
 Each EndpointSample contains a monotonic watermark and at most one completion. Completion timestamp/publication and sample watermark are linearized under the same short mutex. Timestamp means completion of PC I/O/protocol validation/publication, not kernel packet-arrival time or ESP computation time. Network operations occur outside the mutex. This prevents the owner advancing beyond a completion that was already published and prevents GUI callback delay being mistaken for receipt delay. Timing tests inject an endpoint with a controlled monotonic clock/completion schedule and the actual existing allocation core.
 
@@ -86,7 +86,7 @@ Then start the real host peer in another terminal:
 ./build/task11b-headless/allocation_transport_peer.exe 127.0.0.1 3333
 ```
 
-Arguments: CONFIG.json COUNT HORIZON_SECONDS PASSENGER_KG PORT, optionally --output PATH for the existing safe exporter. Port 0 selects/prints an ephemeral port. This entry generates the ordinary supported original cohort and runs real physical service, unlike the independent synthetic Task 11C server. Bind is loopback only. Startup accept timeout is 5s by default; prepare the peer command promptly. Existing simulate and allocation_transport_server commands are unchanged.
+The positional arguments are `CONFIG.json COUNT HORIZON_SECONDS PASSENGER_KG PORT`. Optional pairs `--bind-private PC_IPV4` and `--output PATH` may appear in either order. Port 0 selects and prints an ephemeral port for a software peer. The PC waits up to five seconds for an initial loopback connection and up to 60 seconds for an explicitly selected LAN connection. The existing protocol deadlines apply after connection.
 
 ## GUI usage
 
@@ -94,8 +94,38 @@ Select Remote ETD (loopback, live 1x), set the loopback port (0 = automatic), co
 
 No widget reads mutable socket/simulator state. The simulation owner services bounded work per tick and renders owned snapshots; repainting is not the simulation clock. A paused remote owner continues network-only maintenance. Close/reset/cancel interrupt blocked I/O. The test peer's artificial delayed modes are test-only, not production policies or latency measurements.
 
+## Physical ESP32 demonstration
+
+1. Use the board already provisioned with the communication firmware and the same trusted LAN used for the controlled transport test. Check that the PC still owns the private IPv4 address configured on the board. Use its configured TCP port. The PC listens and the board initiates the connection. The protocol uses plaintext and does not authenticate the peer.
+2. Close the controlled test server and any other simulator listener on that port. Run one of the following from the repository root using the Windows host kit. Supply the **PC** address when prompted.
+
+   ```powershell
+   $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+   $pcLan = Read-Host 'Private IPv4 of the PC configured on the board'
+   .\build\task11d-publication-headless-20261203a\simulate_remote.exe examples/simulation-config.example.json 1 0 70 3333 --bind-private $pcLan
+   ```
+
+   For the GUI run `.\build\task11b-gui\elevator_gui.exe`. Select **Remote ETD (ESP32 LAN, live 1x)**, enter the PC LAN IPv4 and the provisioned port. For the first demonstration use the example JSON, one original request, horizon 0 and weight 70 kg. Click **Start**. The GUI retains **Compare both** as its startup selection.
+3. Wait for the CLI listener line or the GUI's TCP address and port. Press the board's **EN/RESET** button once to start a fresh communication session. The board attempts one connection per boot. Use a new PC run and a fresh board reset for a separate GUI demonstration. No serial monitor, host peer process, or firmware update is needed.
+4. Verify a correlated remote response and actual simulated service. In the GUI the recent events include the received response and elevator ID, plan acceptance, service and physical exit. In the CLI check the completed count, finite complete-cohort objective, successful reason and exit code 0. For per-request evidence add `--output` with a fresh CSV path before the run. The original successful-export conditions apply.
+5. Configuration readiness, complete observations before each new Request and a fresh post-plan batch are checked by the same protocol client in both modes. A completed session includes the final close acknowledgment. Generated simulator requests differ from the fixed transport harness inputs, so the expected elevator depends on the scenario and observed states. Communication wait includes protocol and network time.
+
+### Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Address rejected or bind failed | Enter a numeric address assigned to the PC in 10/8, 172.16/12 or 192.168/16. Check for DHCP changes and another program owning the port. Wildcard, public and loopback addresses are rejected in explicit LAN mode. |
+| Listening but no peer before timeout | Check that the firmware targets this address and port, then start a new run before resetting the board. Confirm LAN routing and client isolation settings. A firewall permission for the controlled server may not cover the simulator executable. Review any rule separately with the owner. |
+| Disconnect, malformed response or missing acknowledgment | Inspect the terminal reason and retain partial evidence. The remote session fails without reconnecting, switching to PC allocation or exporting a successful incomplete run. Start a new session for a retry. |
+
+### Offline and physical evidence
+
+The owner verified the on-board diagnostic (`Fixture1` selected A with exact replay) and the separate wireless transport harness (both controlled Requests selected Cedar and the board closed normally). The physical full-simulator demonstration above remains pending.
+
+Automated LAN tests use a software allocator on the same host. Set `SMART_ELEVATOR_TEST_PRIVATE_IPV4` to an assigned address on an isolated host-only adapter when running CTest to exercise private binding, CLI exports, GUI completion and disconnect handling. Without this setting, ordinary regression runs retain loopback and invalid-address coverage and skip the positive LAN cases. An ephemeral test port keeps these tests independent of the provisioned board.
+
 ## Verification and remaining hardware gates
 
 Actual results, defects found/corrected and firmware size are in [Task 11 evidence](TASK11_IMPLEMENTATION_PLAN.md). Deterministic tests use fake monotonic timestamps with actual allocation logic; real process tests use loopback and actual PC physics/remote core, without exact objective expectations. Qt tests cover responsive pending operations, pause maintenance beyond five seconds, safe step/resume, cancellation/reset and blocked close. Existing local/CSV/incremental suites remain intact.
 
-Firmware is rebuilt because shared socket cancellation support changed; the simulator/endpoint/Qt implementation is PC-only. ESP32-S3, SDK v5.5.6, C++17, exceptions and disabled RTTI remain. No flash, serial, physical credentials, firewall or external-network operation occurred. No physical heap/stack/PSRAM, wireless latency, silicon numerical conformance or real PC-to-ESP demonstration is established. Application transport is plaintext and unauthenticated; session IDs are correlation only. Task 11E requires separately approved identified hardware and trusted isolated LAN testing. Task 12 is not started. No push is authorized for this milestone.
+The LAN selection changes only PC code. The shared allocator, ESP32 firmware, external contracts and Task 11D timing policy are unchanged. Task 12 has not started.

@@ -2,7 +2,7 @@
 
 ## 1. Status, scope and authority
 
-Tasks 1-10 remain complete/published. Task 11A is reviewed; Task 11B and 11C are independently reviewed/published at baseline `3b5209a204bf3494d67d6c93e537f696fba45c85`. **Task 11D real simulator/remote ETD integration is locally implemented/tested pending independent review/publication.** Official Task 11 remains IN PROGRESS. Task 11E and Task 12 have not started. Sections 2-7 and 10 preserve historical 11B/11C evidence; section 11 records Task 11D. No physical device execution is claimed.
+Tasks 1-10 and the Task 11D loopback integration are published. Official Task 11 remains in progress. Sections 2-11 preserve the milestones and limitations as recorded at the time. The owner subsequently confirmed physical ESP32-S3 diagnostic/replay and a successful two-request Wi-Fi/TCP exchange with the controlled server. The new full-simulator LAN path has passed host-only tests. Its physical CLI and GUI demonstrations remain pending. See the [Task 11E procedure](REMOTE_EXECUTION.md#physical-esp32-demonstration). Task 12 has not started.
 
 The private PDF page 2 Task 11 requires allocation on an ESP and actual BLE/WiFi communication with the PC simulator. The final private class contract remains authoritative and unchanged. [HLD](HLD.md), [LLD](LLD.md), [allocation design](ALLOCATION_METHOD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [contract record](CONTRACT_STATUS.md) and [testing strategy](TEST_STRATEGY.md) govern behavior. Older status statements in those historical reviews do not reverse subsequent owner approvals.
 

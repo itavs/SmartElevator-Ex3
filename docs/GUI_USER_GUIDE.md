@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-**Task 11D extension:** [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md) documents the separate Remote ETD (loopback, live 1x) selection and port field. It uses the real physical simulator with an asynchronous endpoint; local defaults, nearest-source and comparison remain unchanged. Remote speed is fixed at 1x; setup/response/synchronization/pause-pending/failure states are visible. Paused network-only maintenance keeps the session alive without advancing physics. Single step must finish its causal action before Resume is enabled. No physical ESP32 or wireless demonstration is claimed.
+For remote allocation, select **Remote ETD (loopback, live 1x)** for a local peer or **Remote ETD (ESP32 LAN, live 1x)** for the provisioned board. LAN mode requires the PC's private IPv4 address and the board's configured port. Start the GUI session before restarting the board. Both selections use the same remote endpoint and display setup, response, synchronization and failure states. The default selection remains **Compare both**. See the [physical demonstration and troubleshooting instructions](REMOTE_EXECUTION.md#physical-esp32-demonstration).
 
 The Windows application implements the approved Qt 6 Widgets/QGraphicsView direction. The PC engine owns physical state/time; the PC scheduler owns executable stops; the portable allocator chooses a car. GUI objects render owned snapshots and send control intentions only. It is live incremental execution, not a precomputed replay. [Task 8 evidence](TASK8_IMPLEMENTATION_PLAN.md) records the checks and remaining limits; [HLD](HLD.md), [LLD](LLD.md), [Task 5](ALLOCATION_METHOD.md) and the final local contract retain their authority.
 

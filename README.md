@@ -1,6 +1,6 @@
 # SmartElevator-Ex3
 
-**Current gate:** Task 11D live remote ETD integration, verification and local review commits only; no push, hardware deployment or Task 12. [REMOTE_EXECUTION.md](docs/REMOTE_EXECUTION.md) documents the endpoint, measured-delay convention, observation barriers and CLI/GUI usage. [TASK11_IMPLEMENTATION_PLAN.md](docs/TASK11_IMPLEMENTATION_PLAN.md) records actual host/firmware evidence. Existing local simulation and the [restricted CSV export policy](docs/OUTPUT_CSV.md) remain available.
+**Current status:** Task 11E adds an explicitly selected private LAN listener to the full simulator and GUI. The owner has verified the ESP32-S3 diagnostic and controlled Wi-Fi/TCP exchange. The full simulator still awaits a physical run. See the [CLI and GUI demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
 
 Assignment 3 - Introduction to Software Engineering (OOP/OOD)
 
@@ -14,7 +14,7 @@ The official deliverables cover a repository, problem definition, HLD, LLD, allo
 
 The official two-page `I2SE_Exe3.docx.pdf` was supplied and reviewed on 2026-11-25. The source is kept privately outside this published project. `references/I2SE_Exe3.docx.pdf` is a portable local lookup convention only; no PDF has been copied there or tracked.
 
-Tasks 1-10 remain complete and published within their approved scopes. Task 11A is reviewed; Task 11B/11C are independently reviewed and published, with Task 11C baseline `3b5209a204bf3494d67d6c93e537f696fba45c85`. Task 11D integrates the real PC simulator with asynchronous remote ETD and is locally implemented/tested pending independent review/publication. Official Task 11 remains in progress; Task 11E hardware deployment and Task 12 have not started. No physical wireless/device evidence is claimed; original course sources remain private.
+Tasks 1-10 are complete and published within their approved scopes. Task 11D published asynchronous remote ETD simulation on loopback. Task 11E extends its PC listener for the existing Wi-Fi firmware. Official Task 11 remains in progress and Task 12 has not started. Original course sources remain private.
 
 ## Sources and evidence labels
 
@@ -61,11 +61,11 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 - Follow official Tasks 1-12 in order. Obtain owner approval before starting each task.
 - Use a top-down approach: problem definition, HLD, LLD and allocation design precede implementation.
 - Git initialization, external repository creation, commits, pushes, dependency installation and hardware connection require explicit authorization for the action.
-- Repository visibility is public by owner decision. C++17/CMake and the matching Windows Qt 6 Widgets/QGraphicsView kit are implemented and verified for host work. ESP-IDF v5.5.6 with ESP32-S3 is compile-verified in Task 11B; actual board deployment, resources and BLE versus WiFi integration remain later work.
+- Repository visibility is public by owner decision. The host uses C++17/CMake and Qt 6 Widgets/QGraphicsView. The ESP32-S3 uses ESP-IDF v5.5.6 and Wi-Fi/TCP.
 
 ## Current review gate
 
-Tasks 1-10 are independently reviewed and published. Task 11B is locally compile-verified with the approved ESP32-S3/ESP-IDF v5.5.6 target; review [TASK11_IMPLEMENTATION_PLAN.md](docs/TASK11_IMPLEMENTATION_PLAN.md) and [esp32/README.md](esp32/README.md). Only local build/test/documentation commits are authorized. No push, flashing, wireless/remote/timing integration or Task 12. B-01 through B-05 remain unchanged; the older 1 ms delay/periodic retry/100-attempt proposals were not adopted.
+The next hardware gate is full-simulator verification with the provisioned ESP32-S3 on a trusted LAN. See the [Task 11 evidence record](docs/TASK11_IMPLEMENTATION_PLAN.md). B-01 through B-05 and the Task 11D timing convention remain in effect.
 
 Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md retain every-stop and failed/incomplete-service representation limitations, handled within Task 10 by the approved restricted export/rejection policy in docs/OUTPUT_CSV.md. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 
