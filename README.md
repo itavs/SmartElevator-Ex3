@@ -1,6 +1,6 @@
 # SmartElevator-Ex3
 
-**Current status:** Task 11E adds an explicitly selected private LAN listener to the full simulator and GUI. The owner has verified the ESP32-S3 diagnostic and controlled Wi-Fi/TCP exchange. The full simulator still awaits a physical run. See the [CLI and GUI demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
+**Current status:** The owner verified physical ESP32-S3 allocation over Wi-Fi with the full CLI and GUI. Each run completed one passenger. The GUI recorded Cedar serving floor −1 to floor 4 in 13.096 s from the original call. See the [physical validation record](docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) and [demonstration procedure](docs/REMOTE_EXECUTION.md#physical-esp32-demonstration).
 
 Assignment 3 - Introduction to Software Engineering (OOP/OOD)
 
@@ -65,7 +65,7 @@ Do not treat a recommendation, proposal or unspecified default as an official re
 
 ## Current review gate
 
-The next hardware gate is full-simulator verification with the provisioned ESP32-S3 on a trusted LAN. See the [Task 11 evidence record](docs/TASK11_IMPLEMENTATION_PLAN.md). B-01 through B-05 and the Task 11D timing convention remain in effect.
+Task 11 remains open for review of physical fault handling, numerical conformance and communication-firmware measurements. See the [outstanding project checks](docs/TASK11_IMPLEMENTATION_PLAN.md#outstanding-project-checks). B-01 through B-05 and the Task 11D timing convention remain in effect.
 
 Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md retain every-stop and failed/incomplete-service representation limitations, handled within Task 10 by the approved restricted export/rejection policy in docs/OUTPUT_CSV.md. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. Unspecified operational details and latency remain open.
 

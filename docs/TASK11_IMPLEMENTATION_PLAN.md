@@ -2,7 +2,7 @@
 
 ## 1. Status, scope and authority
 
-Tasks 1-10 and the Task 11D loopback integration are published. Official Task 11 remains in progress. Sections 2-11 preserve the milestones and limitations as recorded at the time. The owner subsequently confirmed physical ESP32-S3 diagnostic/replay and a successful two-request Wi-Fi/TCP exchange with the controlled server. The new full-simulator LAN path has passed host-only tests. Its physical CLI and GUI demonstrations remain pending. See the [Task 11E procedure](REMOTE_EXECUTION.md#physical-esp32-demonstration). Task 12 has not started.
+Tasks 1-10 and the Task 11D loopback integration are published. Task 11 remains in progress. Sections 2-11 preserve the evidence available at each earlier milestone. The owner has since confirmed physical ESP32-S3 allocation over Wi-Fi with both full simulator front ends. See the [physical results and outstanding checks](#physical-validation) and the [demonstration procedure](REMOTE_EXECUTION.md#physical-esp32-demonstration). Task 12 has not started.
 
 The private PDF page 2 Task 11 requires allocation on an ESP and actual BLE/WiFi communication with the PC simulator. The final private class contract remains authoritative and unchanged. [HLD](HLD.md), [LLD](LLD.md), [allocation design](ALLOCATION_METHOD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [contract record](CONTRACT_STATUS.md) and [testing strategy](TEST_STRATEGY.md) govern behavior. Older status statements in those historical reviews do not reverse subsequent owner approvals.
 
@@ -125,7 +125,7 @@ Read-only serial enumeration again found only COM3/COM4 Bluetooth links, not ESP
 | 11B | Isolated exact SDK, C++17/exception build of unchanged real core, small diagnostic and host regression | Independently reviewed and published at a3f1df5. No device execution. |
 | 11C | Approved framing/session/readiness/resource policy; PC/ESP transport | Independently reviewed and published at 3b5209a. Host loopback and firmware compilation, no physical wireless evidence. |
 | 11D | Owner-approved measured-delay policy; asynchronous endpoint, actual coordinator/GUI integration and P-02 capture | Locally implemented/tested; independent review next. No push or hardware demonstration. |
-| 11E | Actual identified board/link, authorized flash/provisioning, resource/numeric/failure and real PC-to-ESP evidence | NOT STARTED. Required for official Task 11 completion. |
+| 11E | Actual identified board/link, resource, numeric and failure checks, and real PC-to-ESP evidence | Nominal physical CLI and GUI runs confirmed. See [Physical validation](#physical-validation) for remaining coverage. |
 
 Historical gates identified at 11C closure included transport review and Task 11D integration; section 11 records their subsequent status. Remaining hardware gates are actual board identification/access, separately authorized deployment/private credentials, on-device retained-decision/failure behavior, target heap/stack/PSRAM/latency and close-score numerical measurements, and actual wireless demonstration. Protocol readiness, sequence, batch barriers and simulator integration are host-tested, not device-verified.
 
@@ -253,4 +253,34 @@ Final rebuilt .bin: **1297152 bytes (0x13cb00)** in the unchanged **1536000-byte
 
 Task 11D is locally implemented/tested for independent review, not published and not official Task 11 completion. Local review commits are identified by Git history; no push is authorized. Original private PDF/contract/lecture notes, credentials, SDKs, environments and generated artifacts are excluded from the source archive. A/H/D/P/B conventions and the external schema remain unchanged.
 
-Task 11E still requires actual board identification, separately authorized deployment/private LAN credentials, wireless end-to-end operation, device failure handling, resource/PSRAM/stack/latency and close-score numerical conformance measurements. No security authentication/TLS is implemented; session IDs are correlation only. C-02/C-03 retain unsupported export limitations; no universal failure/retry representation is claimed. x87/clean-machine/filesystem/deployment limitations remain. Task 11E and Task 12 have not started. Stop after local commits for independent review.
+At the 11D stopping point, board deployment and wireless execution were pending. The subsequent physical results and remaining hardware checks are recorded below. Session IDs provide correlation only. The C-02/C-03 export limits and x87, clean-machine, filesystem and deployment limitations remain.
+
+## Physical validation
+
+The [official Task 11 requirement](ROADMAP.md#task-11---esp32-implementation-and-blewifi-integration) calls for a source-and-destination request from the PC simulation to the wireless ESP allocator. The project used Wi-Fi/TCP. In the full CLI and GUI runs the physical ESP32-S3 selected the elevator, while the PC scheduled and simulated the ride.
+
+| Physical run | Result | Evidence reviewed |
+|---|---|---|
+| Diagnostic on ESP32-S3 revision 0.2 | The flash tool verified all three written regions. The running ESP-IDF v5.5.6 application reported C++17, allocated `Fixture1` to A, passed its exact replay check and returned from `app_main`. | Private flash and UART logs checked directly. |
+| Controlled Wi-Fi/TCP server | The board joined Wi-Fi and obtained a private IPv4 address. `Transport1` and `Transport2` both selected Cedar. The board reported `Session closed normally`. | Owner-confirmed physical run. |
+| Full remote CLI simulation | 1 of 1 passengers completed. Virtual end time was approximately 15.324 s. | Owner-confirmed physical run. |
+| Full GUI simulation, Remote ETD (ESP32 LAN, live 1x) | Cedar served 1 of 1 passengers, from floor −1 to floor 4. The GUI reported `Completed`, virtual end **15.364 s** and original call-to-destination time **13.096 s**. | Owner-confirmed physical run. |
+
+The diagnostic UART reported 381,972 bytes of free internal heap, a minimum of 380,964 bytes, a largest free block of 319,488 bytes and a main-task stack high-water mark of 5,188 bytes. These readings apply to the diagnostic firmware. The private Wi-Fi preparation record identifies a pre-provisioning build. The transport, CLI and GUI results above come from the owner's report. Matching raw captures for those runs were unavailable in the reviewed evidence directory.
+
+The two simulator end times belong to separate runs. Both use virtual simulation time. The GUI call-to-destination value measures passenger service from the original call. Neither quantity measures wireless round-trip time or ESP computation time.
+
+### Offline regression evidence
+
+The saved regression reports record 22/22 headless and 24/24 Qt-enabled CTest entries passing. They cover host protocol admission, disconnects and simulator/GUI termination with a software peer. The physical tests above establish the nominal board path. They do not extend host-only failure coverage to the board.
+
+### Outstanding project checks
+
+The nominal end-to-end demonstration addresses the assignment's wireless allocation requirement. Before formal Task 11 closure, review the remaining project verification scope with the owner:
+
+- Interrupt a physical Wi-Fi session with an allocation pending. Record the terminal state, any retained decision, and how the PC represents incomplete service without a local replacement.
+- Compare board and PC choices for controlled ties and near-equal scores under identical observations. Verify retained decisions and explicit rejection at the admitted history limit on the physical board.
+- Measure minimum free internal heap, largest free block and stack headroom in the communication firmware under representative load. PSRAM was disabled in the reviewed profile. Qualifying an enabled PSRAM profile is outside these results.
+- Measure PC-observed request/response round trips over repeated wireless requests. A claim about allocator execution time also needs a separate device-side measurement.
+
+These checks are project verification goals rather than additional official assignment requirements. Formal Task 11 completion remains an owner review decision.

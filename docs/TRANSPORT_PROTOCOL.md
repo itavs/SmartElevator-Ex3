@@ -6,7 +6,7 @@
 
 Owner-approved implementation milestone: Wi-Fi/TCP, PC server and ESP32 client. The unchanged private class contract governs SimulationConfig, ElevatorState, Request and Response. This document defines an internal carrier only; no classroom JSON field, CSV column, event, allocation algorithm or physical policy changes. The implementation uses the real portable AllocationEngine, not replacement decisions. [HLD](HLD.md), [LLD](LLD.md), [allocation method](ALLOCATION_METHOD.md) and [Task 11 record](TASK11_IMPLEMENTATION_PLAN.md) remain governing sources.
 
-Host loopback evidence, firmware compilation and physical hardware evidence are different categories. Task 11C did not integrate RunCoordinator/RunSession, scheduling, GUI, evaluation or virtual time; Task 11D now adds that integration as documented above. Official Task 11 remains in progress. Task 11E hardware work has not started.
+Task 11C established the protocol on host loopback. Task 11D integrated RunSession, scheduling, GUI, evaluation and virtual time. Task 11E subsequently demonstrated the same protocol with the physical board, first in the controlled harness and then with both simulator front ends. See the [physical validation record](TASK11_IMPLEMENTATION_PLAN.md#physical-validation). Official Task 11 remains in progress.
 
 ## Framing and exact representation
 

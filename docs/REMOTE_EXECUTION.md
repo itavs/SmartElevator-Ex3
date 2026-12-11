@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 remains in progress. Physical validation of the full simulator and GUI is pending.
+Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 remains in progress after successful nominal board runs with both front ends.
 
 The PC owns original passenger generation/release, private trip/attempt links, physics/time, executable scheduling, retries, evidence, evaluation and output. Remote ETD selects an elevator only. No future Requests, private passenger identity, latent service draw or evaluation state is sent. Complete configuration including exact seed precedes Requests; seed is never used to reconstruct future demand.
 
@@ -120,7 +120,7 @@ No widget reads mutable socket/simulator state. The simulation owner services bo
 
 ### Offline and physical evidence
 
-The owner verified the on-board diagnostic (`Fixture1` selected A with exact replay) and the separate wireless transport harness (both controlled Requests selected Cedar and the board closed normally). The physical full-simulator demonstration above remains pending.
+The on-board diagnostic selected A for `Fixture1` and passed exact replay. The owner confirmed both Cedar decisions and normal closure in the wireless harness, followed by successful physical CLI and GUI runs. Each front end completed one passenger. See the [physical validation record](TASK11_IMPLEMENTATION_PLAN.md#physical-validation) for the separate times, evidence sources and remaining checks.
 
 Automated LAN tests use a software allocator on the same host. Set `SMART_ELEVATOR_TEST_PRIVATE_IPV4` to an assigned address on an isolated host-only adapter when running CTest to exercise private binding, CLI exports, GUI completion and disconnect handling. Without this setting, ordinary regression runs retain loopback and invalid-address coverage and skip the positive LAN cases. An ephemeral test port keeps these tests independent of the provisioned board.
 

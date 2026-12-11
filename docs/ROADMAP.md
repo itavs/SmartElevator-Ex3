@@ -6,11 +6,11 @@ Source: `I2SE_Exe3.docx.pdf`, page 2, ToDo; supplied and reviewed on 2026-11-25.
 
 This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below are original English paraphrases preserving the official numbering, sequence and meaning. They are not quotations or a substitute for the private handout. Stage N means official Task N; source review is preparatory work, not an additional assignment task.
 
-**Current authorization (2026-12-03):** Task 11D: asynchronous endpoint integration with real PC simulation, approved measured-delay time profile, headless/GUI controls, tests, documentation and local commits. No push, hardware deployment/provisioning, firewall change, Task 11E or Task 12. See [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md) and [TASK11_IMPLEMENTATION_PLAN.md](TASK11_IMPLEMENTATION_PLAN.md).
+**Current milestone:** Task 11E physical ESP32-S3 validation. The [evidence record](TASK11_IMPLEMENTATION_PLAN.md#physical-validation) identifies the observed results, their provenance and the outstanding project checks.
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1-10 are complete and published within their approved scopes. Task 11 is IN PROGRESS: 11A reviewed, 11B/11C independently reviewed/published at baseline `3b5209a204bf3494d67d6c93e537f696fba45c85`; 11D locally integrated/tested pending independent review/publication. No physical device/wireless verification. Task 11E and Task 12 have not started.
+**Status:** Tasks 1-10 are complete and published within their approved scopes. Task 11 is IN PROGRESS. Task 11D delivered remote ETD simulation. Task 11E demonstrated physical wireless allocation with the CLI and GUI. Task 12 has not started.
 
 ## Reading the task entries
 
@@ -149,7 +149,7 @@ Run the allocation approach on an ESP device and link it wirelessly to the PC si
 
 **Completion criteria (proposed project gate):** An end-to-end run demonstrates the allocation method executing on the ESP and a source-destination request sent by the PC over the selected wireless link; observed communication and allocation behavior are recorded.
 
-**Status:** IN PROGRESS. Task 11A is reviewed; 11B/11C are independently reviewed and published at `3b5209a204bf3494d67d6c93e537f696fba45c85`. Task 11D now integrates real PC simulation with the remote ETD transport and approved timing policy, locally tested pending independent review/publication. Task 11E physical deployment and hardware evidence have not started. See [REMOTE_EXECUTION.md](REMOTE_EXECUTION.md). This does not complete official Task 11.
+**Status:** IN PROGRESS. The physical ESP32-S3 diagnostic, controlled Wi-Fi/TCP server and nominal full-simulator runs have succeeded. The CLI and GUI each completed one passenger. Remaining project checks and the formal closure decision are tracked in [Physical validation](TASK11_IMPLEMENTATION_PLAN.md#physical-validation).
 
 ## Task 12 - Results and conclusion
 

@@ -1,6 +1,6 @@
 # ESP32-S3 allocation communication host
 
-Task 11C compiles the owner-selected ESP32-S3-DevKitC-1-N8R8 reference target using **ESP-IDF v5.5.6**, C++17, exceptions and no RTTI. The reference target is not an identified connected board. Host loopback tests use real TCP and the real shared allocation engine; they do not establish physical ESP32 or wireless execution. Official Task 11 remains in progress. Task 11D/11E simulator integration, remote timing policy and hardware deployment have not started.
+Task 11C used the ESP32-S3-DevKitC-1-N8R8 reference configuration with **ESP-IDF v5.5.6**, C++17, exceptions and no RTTI. Task 11E subsequently ran the diagnostic on the physical 16 MB ESP32-S3 and used Wi-Fi/TCP with the controlled server and full CLI and GUI. The [physical validation record](../docs/TASK11_IMPLEMENTATION_PLAN.md#physical-validation) distinguishes device logs, owner-confirmed runs and offline tests. Task 11 remains in progress.
 
 The firmware references the existing domain/value/engine sources without copies or modifications. allocation_transport adds shared frame/JSON/session/socket code and reuses the existing exact configuration decoder. Platform Wi-Fi startup is isolated in main/communication_host.cpp. No Qt, simulator, scheduler, generator, journal, evaluator or CSV writer is linked. [TRANSPORT_PROTOCOL.md](../docs/TRANSPORT_PROTOCOL.md) defines envelopes, limits and lifecycle; [TASK11_IMPLEMENTATION_PLAN.md](../docs/TASK11_IMPLEMENTATION_PLAN.md) records actual evidence.
 
@@ -39,7 +39,7 @@ The client connects once and runs the same AllocatorSession as the host peer. CO
 
 CONFIG_SMART_ELEVATOR_DIAGNOSTIC=y selects the retained typed allocation_fixture.hpp diagnostic instead of communication. Its host reference tests remain in root CTest. Fixed diagnostic inputs and compiled heap/stack logging are not evidence of on-device execution. The default communication host does not use that fixture as its production protocol.
 
-## Host checks and stopping point
+## Historical Task 11C host checks and stopping point
 
 Build PC targets using the existing UCRT64/Qt kit outside the IDF environment, then run ctest --test-dir for headless/GUI builds. transport_tests uses loopback ephemeral ports and actual shared decisions. Standalone server/peer commands are in the protocol document. No RunCoordinator or virtual clock integration is performed.
 
