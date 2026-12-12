@@ -17,6 +17,8 @@ This post-assignment diagnostic shows how the physical board reached each elevat
 
 An original, uninstrumented ESP32 can still serve TCP allocations. Missing device evidence is reported explicitly. Turning off **Live trace** selects ordinary physical allocation without starting the diagnostic receiver. Generated reports belong outside version control.
 
+At shutdown the window allows up to one second for trailing datagrams before saving. Restart waits for the previous traced report. Fresh decisions must show the configured cars, their observations, queue records, modeled legs and candidate outcomes. Replay and rejection have different evidence shapes. A request released on the PC but never confirmed on the device is listed separately in the summary. The [final verification record](FINAL_TEST_REPORT.md) includes a physical GUI run using these checks.
+
 ## Reading a request
 
 The ESP records the actual observed floor, ordered queue, occupancy, and any unrefreshed predicted commitment. Missing occupancy remains unknown. Rows for each modeled leg give the travel, door and passenger-service terms and the running ETD subtotal. Candidate rows show eligibility, capacity risk, score and the basis of comparison with the incumbent. The final decision identifies the winning car. An exact replay returns the stored decision without scoring the fleet again. The PC never reconstructs a missing device calculation.

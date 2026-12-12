@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-Task 8 is **COMPLETE, independently reviewed and published** at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including Task 8C GUI/incremental integration and the focused trace-portability correction. The historical 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Approved policies and the verification record below are unchanged. Task 9 subsequently received separate documentation/verification/local-commit authorization; see [TEST_STRATEGY.md](TEST_STRATEGY.md). Its publication remains a separate gate. Tasks 10-12 have not started.
+Task 8 is **COMPLETE, independently reviewed and published** at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`, including Task 8C GUI/incremental integration and the focused trace-portability correction. The historical 8B baseline is `da52a9cc04faf6ef31b619d9cef2b206197c8adc`. Approved policies and the verification record below are unchanged. The later [test strategy](TEST_STRATEGY.md), [CSV policy](OUTPUT_CSV.md), [ESP32 validation](TASK11E_CLOSURE.md) and [results](RESULTS_AND_CONCLUSION.md) build on this milestone.
 
 Authority: official PDF page 2 Task 8, the final private class contract, [HLD](HLD.md), [LLD](LLD.md), [Task 2](OPTIMIZATION_PROBLEM.md), [Task 5](ALLOCATION_METHOD.md), [Task 6](SIMULATION_PARAMETERS.md), [Task 7](REQUEST_GENERATOR.md), [decisions](DECISIONS.md), [contract status](CONTRACT_STATUS.md) and the owner's Task 8B/8C instructions. H-01 through H-04, Architecture A, A-01 through A-05, D-01 through D-05 and P-01 through P-08 are unchanged. B policies are approved project conventions, not extra lecturer requirements or new contract fields. Original sources remain private. Historical status text in older specifications does not override subsequent owner approvals.
 

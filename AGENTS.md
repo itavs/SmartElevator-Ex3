@@ -1,6 +1,6 @@
 # Codex Agent Instructions - SmartElevator-Ex3
 
-**Current checkpoint:** Tasks 1–11 are published. The [Task 12 report](docs/RESULTS_AND_CONCLUSION.md) is complete locally for final owner review. Publication requires explicit approval.
+**Published baseline:** All twelve assignment deliverables and the separate ESP32 trace enhancement are published. The [requirements crosswalk](docs/REQUIREMENTS_TRACEABILITY.md) identifies the evidence and scope limits. Further publication requires owner approval.
 
 ## Identity and scope
 
@@ -65,5 +65,5 @@ C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 
 
 1. Read all existing project documents, especially README, roadmap, requirements inventory, lecture notes, decisions, Task 2 specification and architecture sketch.
 2. Inspect existing files and Git state. Read the official PDF when available before analyzing its requirements.
-3. Report current authorization and next approval gate in Hebrew. Publication of the final documentation requires owner approval.
+3. Report current authorization and next approval gate in Hebrew. New publication requires owner approval.
 4. For each approved scope, report files changed, decisions/proposals, actual checks and results, remaining questions and the next approval gate. Mark untested claims explicitly.

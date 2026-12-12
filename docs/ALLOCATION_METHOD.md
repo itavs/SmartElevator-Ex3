@@ -2,7 +2,7 @@
 
 ## 1. Status, scope and authority
 
-**Status: owner-approved; Task 5 is complete at the algorithmic design/documentation level.** D-01 through D-05 and their corresponding P-01 through P-08 rules are approved project decisions. The adopted method is queue-aware nominal Estimated Time to Destination with the narrow capacity-risk preference; nearest eligible elevator to source remains the unchanged comparison baseline. Implementation, hardware behavior and later integration mechanisms are not verified by this design approval. Task 6 has not started.
+**Status: owner-approved; Task 5 is complete at the algorithmic design/documentation level.** D-01 through D-05 and their corresponding P-01 through P-08 rules are approved project decisions. The adopted method is queue-aware nominal Estimated Time to Destination with the narrow capacity-risk preference; nearest eligible elevator to source remains the unchanged comparison baseline. Implementation, hardware behavior and later integration mechanisms are not verified by this design approval. See the [implementation and evidence](REQUIREMENTS_TRACEABILITY.md).
 
 **Official scope, paraphrased:** Assignment PDF page 2, Task 5 asks for the allocation method to be designed. Page 1 defines online allocation and call-to-destination time as the objective. The source remains private; see [references/README.md](../references/README.md).
 
@@ -627,4 +627,4 @@ The original numerical reference traces are preserved, including 26 versus 16 an
 
 **Design approval recorded:** the owner approved the complete Task 5 algorithmic design, including D-01 through D-05 and their stated qualifications. Final documentation consistency and static verification support that closure; they are not proof of global optimality, unrestricted third-party interoperability or tested implementation/hardware performance. The approved operating precondition remains mandatory during later integration.
 
-**Task 5 is complete at the algorithmic design/documentation level. Task 6 has not started.** Physical truth, executable scheduling, original passenger identity/clocks, the final external contract and restricted-source handling remain unchanged. Git publication is a separate authorization from design approval.
+**Task 5 is complete and published.** Physical truth, executable scheduling, original passenger identity/clocks, the final external contract and restricted-source handling remain unchanged. Git publication is a separate authorization from design approval.

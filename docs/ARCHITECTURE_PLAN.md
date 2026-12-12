@@ -2,7 +2,7 @@
 
 Retain this sketch as historical context. Task 3 major logical boundaries are approved in [HLD.md](HLD.md), which takes precedence. The class-like names and optional features below remain unapproved implementation proposals; this is not LLD and does not authorize Task 4.
 
-The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md). H-01 assigns state/time to PC simulation, H-02 isolates local/ESP32 allocation, and H-03 gives executable scheduling to PC. Logical trips retain identity/clocks across attempts. Final closure/alignment updates remain local and uncommitted.
+The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md). H-01 assigns state/time to PC simulation, H-02 isolates local/ESP32 allocation, and H-03 gives executable scheduling to PC. Logical trips retain identity/clocks across attempts. The approved HLD was subsequently published at `6940f54`.
 
 ## Official constraints retained for traceability
 

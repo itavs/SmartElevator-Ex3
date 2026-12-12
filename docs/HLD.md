@@ -2,9 +2,9 @@
 
 **Task 10 follow-up:** The approved [complete-run export policy](OUTPUT_CSV.md) now implements truthful CSV for eligible runs and explicit rejection otherwise. C-02/C-03 remain format limitations for failures/incomplete service; they no longer block the owner-authorized restricted export implementation. Historical stage/status statements below describe their original review; architecture/model decisions remain unchanged.
 
-## 1. Draft status and authority
+## 1. Approved design and implementation status
 
-**Status:** Task 3 architecturally completed with owner approval of H-01/H-02/H-03, major logical component boundaries and logical-trip/Request-attempt conventions. The reviewed draft was published; final-contract alignment and closure documentation remain local and uncommitted. C-02/C-03 remain unresolved Task 10 output-compatibility dependencies.
+**Status:** The approved Task 3 design was published at `6940f54`. H-01 through H-04 govern the delivered system. The [implementation crosswalk](REQUIREMENTS_TRACEABILITY.md#design-roles-and-implemented-boundaries) records actual scheduling, endpoints and simulation ownership. Items called open in the original design are scoped to that review.
 
 Two architectural boundaries are explicitly approved: the PC simulator owns simulated physical state, virtual time and actual service events; the independent allocation engine supports local PC execution and later ESP32 deployment with the same behavioral contract, using only permitted online information. Following the final consistency review, Architecture A is the chosen project high-level design: allocation chooses an elevator, the PC service scheduler determines executable stop order, and the simulation engine executes it. This is an owner-approved project choice, not a claim that the lecturer mandated Architecture A. No explicit conflicting execution-authority requirement was found in the final contract. The owner approved these responsibility boundaries and logical-trip/retry conventions as architectural completion of Task 3. Downstream output compatibility is not declared resolved.
 
@@ -126,7 +126,7 @@ The configuration arrow delivers the full approved SimulationConfig including se
 
 The same behavioral contract means the same input meaning, online restrictions, allocation responsibility and response meaning in both modes. Shared source code is not mandated. The final contract requires repeatability with the same configuration and seed under the same declared allocation/service conditions; platform placement is not permission to change behavior. PRNG, sampling, observable histories and latency treatment must be made consistent during later work so that requirement can be met, rather than waived because implementation details are unspecified.
 
-Connection setup, framing, message ordering, correlation/retransmission behavior, state synchronization and recovery mechanics remain open beyond the approved full-elevator retry convention. No silent switch from remote to local allocation after a failure is approved. In particular, this draft neither freezes virtual time while waiting for a response nor assumes zero computation/communication delay. The PC owns virtual time, but mapping wall-clock delays into it requires an explicit later decision.
+Task 11 implemented setup, framing, message correlation and complete observation batches in the [transport protocol](TRANSPORT_PROTOCOL.md). A broken session terminates explicitly. No silent switch from remote to local allocation after a failure is approved. The PC maps measured remote timing into virtual time using the [remote execution convention](REMOTE_EXECUTION.md).
 
 ## 7. High-level data flow and online information
 
@@ -205,6 +205,6 @@ The reviewed component structure and H-01/H-02 boundaries are retained. The exac
 
 **Architectural completion criteria:** the HLD identifies the major components and PC/ESP32 responsibilities; establishes one authority for physical state/time, executable stop ordering and allocation; defines local/remote execution under the same external contract and online boundary; supplies the original cohort privately to evaluation; and explicitly assigns internal trip/attempt, stop, retry and completion evidence to PC components. The owner reviewed and approved these responsibility boundaries as Task 3 architectural completion. H-01, H-02 and H-03 remain unchanged.
 
-**Separate downstream gates:** Tasks 4/8 must specify and implement the detailed lifecycle and evidence handling; Task 10 must resolve C-02/C-03 before its output deliverable can be marked complete. Internal logs do not establish external output compliance. Concrete algorithms, classes, transport and physical operational details remain later work, not requirements to implement during Task 3.
+**Implementation outcome:** The PC simulator records the lifecycle and stop evidence. Task 10 exports completely representable runs and rejects unsupported histories under C-02/C-03. See the [scope and examples](OUTPUT_CSV.md).
 
-**Publication boundary:** HLD architectural completion is approved. Final closure/alignment updates have not been staged, committed or pushed. This does not assert implementation readiness, resolved C-02/C-03 or completion/authorization of later tasks.
+**Publication:** The approved HLD and its architectural closure are in the published history. Later timing, scheduling, readiness and recovery decisions are indexed by [design role](REQUIREMENTS_TRACEABILITY.md#design-roles-and-implemented-boundaries).

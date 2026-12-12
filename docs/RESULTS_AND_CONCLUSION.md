@@ -13,7 +13,7 @@ Both policies served the same 20 original passengers with the same service draws
 | Queue-aware ETD | 20 / 20 | 40 | 0 | 1,224.580 |
 | Nearest-source | 20 / 20 | 40 | 0 | 1,451.857 |
 
-ETD saved **227.277 passenger-seconds (15.65%)** on this scenario with the same number of stops. The improvement was in when passengers reached their destinations. Establishing how often ETD wins would require paired runs across more demand patterns, with incomplete cohorts reported separately.
+ETD saved **227.277 passenger-seconds (15.65%)** on this scenario with the same number of stops. The audit also found lower ETD totals for a simultaneous burst, a longer release horizon and a larger short burst at the same seed. A separate infeasible cohort completed under neither policy. These comparisons do not establish a general win rate. [Paired runs and hardware verification](FINAL_TEST_REPORT.md)
 
 ## What ran end to end
 
@@ -21,4 +21,6 @@ The class-agreed JSON describes the building and elevators. A seeded generator c
 
 The physical ESP32-S3 ran the shared allocator over Wi-Fi/TCP. Both eight-passenger CLI runs completed 8/8. Replaying the captured inputs on the PC reproduced all eight board choices. An earlier physical GUI run completed 1/1. A deliberate board reset produced an explicit failure without local fallback. Separate Windows regression builds passed all 22 headless and all 24 Qt-enabled CTest entries. [Physical closure and measurements](TASK11E_CLOSURE.md) · [GUI hardware evidence](TASK11_IMPLEMENTATION_PLAN.md#physical-validation)
 
-Across eight requests in the captured run, wireless round-trip latency measured at the PC had a median of **20.730 ms** and a range of **18.008–28.514 ms**. Allocator-only computation time remains unmeasured. A separate instrumented run observed just **480 bytes** of minimum remaining main-task stack on an 8,192-byte stack. Recheck that margin under heavier workloads or SDK changes before extending deployment. These measurements characterize the tested board, workload and network. [Measurement methods and limits](TASK11E_CLOSURE.md)
+Across eight requests in the captured run, wireless round-trip latency measured at the PC had a median of **20.730 ms** and a range of **18.008–28.514 ms**. That campaign did not isolate allocator computation time. A separate instrumented run observed just **480 bytes** of minimum remaining main-task stack on an 8,192-byte stack. Recheck that margin under heavier workloads or SDK changes before extending deployment. These measurements characterize the tested board, workload and network. [Measurement methods and limits](TASK11E_CLOSURE.md)
+
+After the assignment, a trace-capable image measured a median of **1,346.5 µs** around ten allocation calls in a controlled fixture, including instrumentation and possible preemption. Its 12,288-byte main stack retained at least **4,464 bytes** in that fixture. A separate GUI run completed **8/8** passengers and received **190** device records with no observed gaps. Uninstrumented allocator CPU time remains unmeasured. [Post-assignment evidence](ESP32_LIVE_TRACE.md)

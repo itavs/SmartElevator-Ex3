@@ -2,7 +2,7 @@
 
 Vendored unmodified JSON for Modern C++ **v3.12.0** header, MIT licensed (see LICENSE.MIT).
 Only the upstream license's trailing space on its first line is removed; legal text is unchanged.
-PC configuration adapter only; shared domain/generator headers do not include it.
+The PC and ESP32 builds use this header for configuration decoding and transport JSON. The portable allocation core and request generator do not depend on it.
 
 - Header source: https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp
 - License source: https://raw.githubusercontent.com/nlohmann/json/v3.12.0/LICENSE.MIT

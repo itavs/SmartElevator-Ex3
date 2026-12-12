@@ -1,6 +1,6 @@
 # Task 9 - System testing strategy
 
-**Task 10 update:** Task 9 is reviewed/published at 91448fce378ce8178659790733b80d1475161f80. The subsequent owner-approved [export policy](OUTPUT_CSV.md) and [verification](TASK10_VERIFICATION.md) implement SC-O checks for complete-run success and explicit unsupported-run rejection. Historical EV-01..07 and their 15/16 inventories remain Task 9 evidence; current suites have 17/18 registrations. C-02/C-03 remain representational limitations, handled by eligibility rejection rather than invented rows. No universal output coverage or hardware success is claimed.
+**Task 10 update:** Task 9 is reviewed/published at 91448fce378ce8178659790733b80d1475161f80. The subsequent owner-approved [export policy](OUTPUT_CSV.md) and [verification](TASK10_VERIFICATION.md) implement SC-O checks for complete-run success and explicit unsupported-run rejection. Historical EV-01..07 and their 15/16 inventories remain Task 9 evidence; the Task 10 suites had 17/18 registrations. C-02/C-03 remain representational limitations, handled by eligibility rejection rather than invented rows. No universal output coverage or hardware success is claimed.
 
 ## 1. Status, authority and test objectives
 
@@ -16,7 +16,7 @@ Testing aims to detect incorrect allocation, lost commitments, causal leaks, fal
 
 ## 2. Scope, risk priorities and status vocabulary
 
-In scope now: source/requirement review, existing host unit/component/integration/system checks, current configuration/generation/allocation/physical execution, incremental sessions, immutable presentation, GUI controls, numerical/resource boundaries, reproducibility and evidence integrity. CSV verification is now implemented within the subsequent approved Task 10 scope; ESP32/transport and final-result verification remain planned only. No new output convention, transport, timeout, scheduling algorithm or sampling policy is selected.
+In scope now: source/requirement review, existing host unit/component/integration/system checks, current configuration/generation/allocation/physical execution, incremental sessions, immutable presentation, GUI controls, numerical/resource boundaries, reproducibility and evidence integrity. CSV verification is now implemented within the subsequent approved Task 10 scope; ESP32/transport and final-result verification were planned at Task 9. The [crosswalk](REQUIREMENTS_TRACEABILITY.md) records the later evidence. No new output convention, transport, timeout, scheduling algorithm or sampling policy is selected.
 
 | Priority | Failure to prevent | Verification emphasis |
 |---|---|---|
@@ -167,7 +167,7 @@ The following inputs are controlled fixtures or the original public project exam
 | SC-N3 / unsupported precision/resources | Forced x87; extreme floors/speeds, time overflow, tiny positive duration below clock precision; finite history/queue/text caps | U/I / numeric admission | Default admitted domains pass; unsupported values/errors explicit; forced-x87 chronology defect remains recorded, not a passing supported-mode test | Current admission tests EV-02; historical x87 EV-H2 unresolved. |
 | SC-N4 / responsiveness/resources | Later declared small/medium/burst demand, fleet sizes and fixed seeds; slow renderer | Nonfunctional / whole host | Measure UI response, actions/second, frame/memory/retained-log growth separately from virtual time; publish actual complete/incomplete results | PLANNED; no broad benchmark or invented pass threshold in Task 9. |
 
-## 7. Output follow-up and future deliverable checks
+## 7. Output follow-up and the Task 9 plan for later deliverables
 
 ### 7.1 Task 10 - output compatibility (subsequent approved scope)
 
@@ -176,7 +176,7 @@ The fixed external header is `request_id,time_s,src,dst,elevator_id,event,floor`
 | Scenario | Input / evidence | Oracle and expected result | Level / status / dependency |
 |---|---|---|---|
 | SC-O1 / exact format | Successful one-passenger run and IDs needing UTF-8/CSV escaping | Exact header/order, UTF-8 escaping/locale and real evidence correlation pass. | Unit/integration VERIFIED in Task 10 focused tests. |
-| SC-O2 / normal timestamps | Original call 1, later actual decision, known source/destination door events and later exit | ASSIGN uses creation; source/destination doors, not boarding/exit, supply service timestamps. | VERIFIED for actual local fixtures; remote timing remains future. |
+| SC-O2 / normal timestamps | Original call 1, later actual decision, known source/destination door events and later exit | ASSIGN uses creation; source/destination doors, not boarding/exit, supply service timestamps. | VERIFIED for actual local fixtures; the later [remote timing record](REMOTE_EXECUTION.md) covers remote receipt provenance. |
 | SC-O3 / every stop, C-02 | Failed full pickup, repeated visits, zero-distance stop and normal success | Cover every stop for eligible completed runs; reject missing/extra stops and failed pickups with no final file. | PARTIAL: approved rejection gate tested; failed-stop row representation remains unsupported (C-02). |
 | SC-O4 / failed attempt and retry, C-03 | Failed original and distinct successful retry linked internally | Actual failed-pickup/retry run fails explicitly, preserving original identity/clocks internally; no fabricated rows. | VERIFIED rejection; retry CSV representation remains unsupported (C-03). |
 | SC-O5 / unfinished/infeasible, C-03 | Cancel/cutoff/quiescent/infeasible originals | Cancelled, infeasible and cutoff/incomplete runs fail export without a success file; original-cohort evaluation remains intact. | VERIFIED rejection; external incomplete-service representation remains unsupported (C-03). |
@@ -184,7 +184,7 @@ The fixed external header is `request_id,time_s,src,dst,elevator_id,event,floor`
 
 ### 7.2 Task 11 - embedded allocation and communication
 
-All rows are **PLANNED, not implemented or executed**. Hardware availability is unknown. Board, exact ESP-IDF/compiler, BLE versus WiFi, framing, timeout/receipt mapping and recovery require the relevant approvals. The strategy specifies tests without inventing a protocol or incompatible JSON fields.
+These rows record the original Task 9 plan. The [physical closure](TASK11E_CLOSURE.md) and [subsequent trace evidence](ESP32_LIVE_TRACE.md) document actual tests on the ESP32-S3 over Wi-Fi. Untested fault, deployment and duration conditions remain outside that evidence.
 
 | Scenario | Setup to declare later | Required oracle/evidence | Entry dependency |
 |---|---|---|---|
@@ -200,7 +200,7 @@ All rows are **PLANNED, not implemented or executed**. Hardware availability is 
 
 SC-R1 (PLANNED): collect a manifest of representative sparse/range buildings, low/burst demand, seeds, weights, policies, limits and exact binaries/commits. Compare complete-cohort objectives only under identical originals/private draws/physical policies. Record completed/original counts, failure and incomplete rates, actual stops and declared performance measurements with their environments; never remove failed cases from the dataset silently.
 
-SC-R2 (PLANNED): independently reconcile final tables/conclusions with retained evidence, Task 10 compatibility resolution and Task 11 hardware scope. Distinguish measured improvement on particular scenarios from general claims, report x87/installer/resource limits, and verify Tasks 1-11 against delivered artifacts. No broad benchmark or Task 12 final report is performed here.
+SC-R2 (planned at Task 9, followed by the [Task 12 results](RESULTS_AND_CONCLUSION.md)): independently reconcile final tables/conclusions with retained evidence, Task 10 compatibility resolution and Task 11 hardware scope. Distinguish measured improvement on particular scenarios from general claims, report x87/installer/resource limits, and verify Tasks 1-11 against delivered artifacts. No broad benchmark or Task 12 final report is performed here.
 
 ## 8. Regression execution and environments
 
@@ -238,7 +238,7 @@ Reviewer / disposition: ...
 
 Defect record template: ID; affected source requirement/component/scenario; severity and supported environment; minimal reproduction/command/input; expected versus actual; evidence; known root cause; open/resolved disposition; owner decision if needed; regression check and rerun evidence. No external tracker is required and no GitHub Issue creation is claimed.
 
-Known register: GAP-OUT-02 and GAP-OUT-03 reference C-02/C-03 (unsupported failure representation remains; approved Task 10 rejection gates are implemented); GAP-HW covers unimplemented board/remote verification; GAP-X87 covers the existing excess-precision attempt-chronology failure; GAP-DEPLOY covers clean-machine/high-DPI/installer verification; GAP-RES covers actual exhausted-heap/race/soak/FPS measurement; GAP-INTEROP covers third-party/ESP32 numeric consistency. These are local strategy identifiers, not newly created external issues. Missing percentages are explicitly **Not measured**, not a failed invented coverage threshold.
+Known register: GAP-OUT-02 and GAP-OUT-03 reference C-02/C-03 (unsupported failure representation remains; approved Task 10 rejection gates are implemented); GAP-HW identified the then-unimplemented board/remote path, subsequently exercised in Task 11; GAP-X87 covers the existing excess-precision attempt-chronology failure; GAP-DEPLOY covers clean-machine/high-DPI/installer verification; GAP-RES covers actual exhausted-heap/race/soak/FPS measurement; GAP-INTEROP covers third-party/ESP32 numeric consistency. These are local strategy identifiers, not newly created external issues. Missing percentages are explicitly **Not measured**, not a failed invented coverage threshold.
 
 On failure retain the first failing command, seed, stdout/stderr and environment; classify code defect, stale oracle, unsupported configuration, infrastructure problem or unresolved specification dependency. Never turn a failure into a skip based on its result. A new disagreement with an approved contract/model requires owner review; ordinary documentation errors may be corrected. A production fix requires its own authorized scope, followed by the affected tests and full regression gates; no production fix is authorized by this Task 9 document.
 

@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-For remote allocation, select **Remote ETD (loopback, live 1x)** for a local peer or **Remote ETD (ESP32 LAN, live 1x)** for the provisioned board. LAN mode requires the PC's private IPv4 address and the board's configured port. Start the GUI session before restarting the board. Both selections use the same remote endpoint and display setup, response, synchronization and failure states. The default selection remains **Compare both**. See the [physical demonstration and troubleshooting instructions](REMOTE_EXECUTION.md#physical-esp32-demonstration).
+For remote allocation, select **Remote ETD (loopback, live 1x)** for a local peer or **Remote ETD (ESP32 LAN, live 1x)** for the provisioned board. LAN mode requires the PC's private IPv4 address and the board's configured port. Start the GUI session before restarting the board. Physical LAN mode offers the optional [live trace and local report](ESP32_LIVE_TRACE.md). Both selections use the same remote endpoint and display setup, response, synchronization and failure states. The default selection remains **Compare both**. See the [physical demonstration and troubleshooting instructions](REMOTE_EXECUTION.md#physical-esp32-demonstration).
 
 The Windows application implements the approved Qt 6 Widgets/QGraphicsView direction. The PC engine owns physical state/time; the PC scheduler owns executable stops; the portable allocator chooses a car. GUI objects render owned snapshots and send control intentions only. It is live incremental execution, not a precomputed replay. [Task 8 evidence](TASK8_IMPLEMENTATION_PLAN.md) records the checks and remaining limits; [HLD](HLD.md), [LLD](LLD.md), [Task 5](ALLOCATION_METHOD.md) and the final local contract retain their authority.
 
@@ -143,4 +143,4 @@ windeployqt reported absent translation catalog metadata (English UI; translatio
 - No Task 8C ASan/UBSan run is claimed: the existing MinGW kit lacks the required sanitizer runtimes. No additional diagnostic toolchain was installed.
 - Actual Windows verification used the local screen/kit. Alternative compilers, high-DPI/multiple-monitor layouts, clean-machine deployment and redistribution packaging remain unverified.
 - Append-only scheduling intentionally limits ride sharing; no physical or allocation policy was changed to improve the visual comparison.
-- C-02/C-03 remain unresolved Task 10 dependencies. No output.csv writer, external STOP event, new column, alternate output file, ESP32 firmware or wireless transport was introduced. Task 9 strategy work is recorded separately; Tasks 10-12 have not started.
+- The [CLI CSV exporter](OUTPUT_CSV.md) explicitly rejects unrepresentable runs. The optional [physical trace window](ESP32_LIVE_TRACE.md) produces a separate diagnostic report.

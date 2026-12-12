@@ -4,7 +4,7 @@
 
 ## 1. Status, scope and authority
 
-**Status: owner-approved; Task 4 is complete at the design/documentation level.** Class responsibilities, conceptual public method contracts, ownership, module boundaries, technology direction and the reviewed flows are approved. Exact type definitions, concrete error codes, compilable headers and the implementation dependencies in Section 15 remain open. No implementation is supplied. Task 5 has not started.
+**Status:** Task 4 was approved and published at `e5a6999`. This document records the conceptual public contracts and their original design constraints. The [implementation crosswalk](REQUIREMENTS_TRACEABILITY.md#design-roles-and-implemented-boundaries) maps those roles to compiled interfaces and subsequent decisions.
 
 **Official scope, paraphrased:** Assignment PDF page 2, Task 4 calls for detailed abstractions, principal classes, and their public operations and parameters. This document refines the approved HLD without selecting Task 5's allocation algorithm, a concrete stop-scheduling policy, or later-task implementations.
 
@@ -368,6 +368,6 @@ The external output remains exactly the approved columns and ASSIGN/PICKUP/DROPO
 
 ## 16. Design approval and implementation dependencies
 
-The owner has approved the reviewed LLD responsibilities, conceptual public method contracts, ownership, module boundaries, retry/event flows, GUI separation and local/ESP32 allocation architecture. Task 4 is complete at the design/documentation level. Section 15 records implementation dependencies rather than a requirement for another broad design review. Approval does not resolve those dependencies or complete later tasks. Task 5 has not started; no allocation algorithm, concrete scheduling policy, transport protocol or implementation is supplied. Git publication is separate from design approval.
+The owner approved Task 4 responsibilities, conceptual interfaces, ownership and flows. Section 15 preserves the dependencies identified at design review. The [implemented boundaries](REQUIREMENTS_TRACEABILITY.md#design-roles-and-implemented-boundaries) describe how the later tasks realized this design.
 
 Documentation consistency, Markdown/link/table checks and Mermaid structural review are verification of this design document only, not compiled-code tests, measured performance or execution of the formal Task 9 testing-strategy deliverable.

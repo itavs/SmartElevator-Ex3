@@ -32,6 +32,8 @@ The arguments after the JSON path specify original passenger count, generation h
 .\build\final-headless\simulate.exe $config 20 30 70 etd --output build/output.csv
 ```
 
+The CLI and GUI generate their input cohorts in memory. They cannot import another simulator's `requests.csv`. Export of completed runs and this input limitation are assessed separately in the [requirements crosswalk](docs/REQUIREMENTS_TRACEABILITY.md).
+
 ## Run the GUI
 
 ```powershell
@@ -56,6 +58,8 @@ $port = Read-Host 'TCP port configured on the board'
 Physical LAN mode also offers a live allocation trace and saves a local HTML report for each traced run. It uses a trace-capable ESP32 application. The report separates device calculations from PC-observed round trips and passenger outcomes. [Live trace and reports](docs/ESP32_LIVE_TRACE.md)
 
 ## Assignment deliverables
+
+The [final project audit](docs/FINAL_PROJECT_AUDIT.md), [requirements crosswalk](docs/REQUIREMENTS_TRACEABILITY.md) and [final test report](docs/FINAL_TEST_REPORT.md) connect the design to the delivered source, verified behavior and remaining limits.
 
 The [roadmap](docs/ROADMAP.md) maps the official two-page assignment to the twelve tasks below in its original order. The comparison baseline, test counts and hardware measurements are project verification choices. The [requirements inventory](docs/REQUIREMENTS_DRAFT.md), [decisions](docs/DECISIONS.md) and [class contract status](docs/CONTRACT_STATUS.md) distinguish those choices from course requirements.
 

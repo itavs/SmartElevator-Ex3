@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-Task 7 is complete for its defined request-list, executable generator and verification scope. Local commits await separate push approval. Task 8 has not started. No allocation, physics, GUI, retry execution or ESP32 communication is implemented.
+Task 7 is complete for its defined request-list, executable generator and verification scope. The implementation was published at `c15ee62`. Tasks 8 and 11 subsequently integrated this generator with the PC simulator and remote allocator.
 
 The official PDF, page 2 Task 7, requires chronological requests and an automatic generator accepting simulation JSON. This document paraphrases that requirement. Exact external fields and CSV conventions come from the final local class contract identified in [CONTRACT_STATUS.md](CONTRACT_STATUS.md). The demand model and deterministic protocol below are owner-authorized project choices, not lecturer-mandated distributions or additional configuration fields.
 
@@ -42,7 +42,7 @@ Duplicate JSON object keys are rejected as ambiguous input rather than silently 
 - The vendored parser rejects numeric magnitudes outside its binary64 parsing envelope before SAX delivery (for example `1e400`); normalization additionally bounds exponent magnitude to 4096 and expanded digits to 4096. Such valid-but-unrepresentable inputs return explicit unsupported/resource errors, not wrapped/truncated seeds. The class contract remains unbounded; this tool does not claim support for every valid numeric spelling.
 - Demand count: 0 through 1000000. Horizon: 0 through UINT64_MAX-1 milliseconds, inclusive. No arbitrary PRNG, time or demand default is substituted.
 
-`ErrorCode` distinguishes invalid input, unsupported representation, resource exhaustion, generation infeasibility and I/O failure. These are local Result values/CLI diagnostics, not added external message fields. Expected configuration and generation failures return Error. Internal PC adapter/parser allocation handling may use exceptions; this is not an exception-free ESP32 implementation. CLI catches unexpected standard exceptions and exits unsuccessfully. Write errors can leave an explicitly unsuccessful partial output; no successful generation is reported for that case.
+`ErrorCode` distinguishes invalid input, unsupported representation, resource exhaustion, generation infeasibility and I/O failure. These are local Result values/CLI diagnostics, not added external message fields. Expected configuration and generation failures return Error. Internal PC adapter/parser allocation handling may use exceptions; this is not an exception-free ESP32 implementation. CLI catches unexpected standard exceptions and exits unsuccessfully. The stream API can report a short write. The CLI publishes the final filename only after all bytes have been written, flushed and closed.
 
 ## Demand and deterministic protocol v1
 
@@ -77,7 +77,7 @@ Sort by integer milliseconds ascending, then exact request-ID unsigned UTF-8 byt
 
 CSV is UTF-8 (generated content is ASCII), without BOM, comma-separated, with exact header `request_id,time_s,src,dst` and LF line endings. Write time as integer seconds plus exactly three decimal digits using `.`; no floating-point timestamp conversion occurs. IDs are always CSV-quoted and embedded quotes doubled; quoting does not change their logical field value. The writer checks canonical order, valid UTF-8, nonempty/unique IDs and distinct endpoints. Global endpoint membership was checked by configuration/generation, not by a writer lacking configuration.
 
-`requestsCsv` serializes the collection, `writeRequestsCsv` supports stream output, and the CLI writes binary bytes. CLI uses exclusive creation and refuses existing targets, including the input path. No overwrite/force flag is provided. Output does not contain elevator IDs, allocations, parent IDs, output.csv events or generator settings.
+`requestsCsv` serializes the collection, `writeRequestsCsv` supports stream output, and the CLI writes binary bytes. The CLI stages beside the destination and publishes without replacement, including when the requested target is the input path. Windows uses a same-volume move, while POSIX uses a hard link and requires filesystem support. A crash can leave an unpublished staging directory. No overwrite/force flag is provided. Output does not contain elevator IDs, allocations, parent IDs, output.csv events or generator settings.
 
 ## Build and execution
 
@@ -125,4 +125,4 @@ Task 8 retains authoritative physical state/time, executable scheduling, capacit
 
 C-02 and C-03 remain **unresolved Task 10 output-compatibility dependencies**. This requests.csv generator does not resolve every-stop or failed/incomplete-trip output representation, and creates no new event names, output columns or alternative output file.
 
-Task 7 deliverables and executed checks support completion in the approved scope. Owner review and separate push approval are next; Task 8 remains not started.
+Task 7 deliverables and executed checks support completion in the approved scope. See the [requirements crosswalk](REQUIREMENTS_TRACEABILITY.md) for the current input-file interoperability scope.

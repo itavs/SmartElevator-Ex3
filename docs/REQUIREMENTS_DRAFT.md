@@ -2,9 +2,9 @@
 
 ## Status and purpose
 
-**Current execution status:** Tasks 1-8 are complete, reviewed and published at `1cce4d8fd76af8d2370a8badff806adb9c14e8bc`. Task 9 strategy/inventory/evidence is locally complete pending review/publication; see [TEST_STRATEGY.md](TEST_STRATEGY.md). The earlier execution-status/proposal paragraphs below are a historical Task 3 source-alignment snapshot, not current permissions or a reversal of later approvals. O-01 through O-13 remain the source identifiers; Tasks 10-12 have not started. C-02/C-03 remain unresolved.
+**Current scope:** The twelve assignment deliverables are published. The [requirements crosswalk](REQUIREMENTS_TRACEABILITY.md) links O-01 through O-12 to their implementations and evidence. O-13 is the original-call-to-destination objective. The Task 10 qualification and class file-input boundary are recorded separately.
 
-This remains a source-alignment inventory, not an approved SRS. Tasks 1/2 are complete within scope; Task 3 has architectural completion approval in HLD.md. A-01 through A-05 and the objective are unchanged, supplemented by approved exceptional retry. Final alignment/closure updates are local and uncommitted; Tasks 4-12 remain pending. No class/interface, parameter or implementation design is performed here.
+This inventory distinguishes the official handout, final class contract and project decisions. The [problem definition](OPTIMIZATION_PROBLEM.md) preserves A-01 through A-05 and the exceptional full-elevator retry convention.
 
 Primary source: `I2SE_Exe3.docx.pdf`, supplied and reviewed on 2026-11-25; private source handling is described in `references/README.md`. Original English task summaries in official sequence are in `docs/ROADMAP.md`. No course source is reproduced here.
 
@@ -30,7 +30,7 @@ Page 1 describes destination dispatch, sensors/monitoring and AI/traffic algorit
 
 ## Approved class-level JSON contract
 
-The owner reported lecturer approval on 2026-11-29. The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. O-06 class agreement is reached; Task 6 execution remains pending. The PDF governs the objective, deliverables and task order.
+The owner reported lecturer approval on 2026-11-29. The owner confirmed the supplied local references/CONTRACT.md as the final, authoritative class contract, including its schema and explicit JSON/CSV behavior. No further version confirmation is required; example values are not universal defaults. The published [parameter inventory](SIMULATION_PARAMETERS.md) records O-06 and the class agreement. The PDF governs the objective, deliverables and task order.
 
 The final local source remains unchanged and ignored. All definitions and explicit behavior are binding; full seed configuration must be delivered without reconstructing future requests. Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. See [CONTRACT_STATUS.md](CONTRACT_STATUS.md). No complete source/schema is copied here.
 
@@ -56,18 +56,18 @@ Lecture-derived scope guidance: evaluate one building at a time; do not optimize
 
 ## Project decisions and proposals
 
-Approved workflow choices include English artifacts, Hebrew communication, independent scope, sequential approval and public visibility. Tasks 1/2 were published; Task 3 boundaries and trip/attempt conventions are approved, with closure/alignment updates local. Preserve A-01 through A-05 and the fixed-passenger objective. Only genuinely unspecified A-06 details remain open. Current authorization is documentation consistency alignment only: no staging, commit, push, implementation, dependencies or Task 4.
+Approved workflow choices include English artifacts, Hebrew owner communication, sequential task approval and public repository visibility.
 
-Baseline choice, optional policies, CLI and detailed class/process structures remain proposals. Major HLD logical components are approved. Seed delivery and online restrictions are settled; generator, PRNG and sampling mechanics remain later work. See DECISIONS.md and CONTRACT_STATUS.md.
+The project implements queue-aware ETD, nearest-source comparison, a CLI and a Qt GUI. The PC owns simulation and scheduling. Wi-Fi/TCP connects the shared allocation core on ESP32-S3. See the [design and implementation mapping](REQUIREMENTS_TRACEABILITY.md).
 
 ## Open questions requiring clarification or later approved work
 
 - Contract/version/scope are settled; source-publication permission remains unconfirmed.
-- Which scenario values and unspecified operational/event-ordering details are needed within the fixed capacity, floor, motion, door and boarding model? Other recovery remains open beyond approved full-elevator retry.
-- A-03 approves the unweighted fixed-cohort objective and explicit reporting of incomplete requests in `OPTIMIZATION_PROBLEM.md`. Numerical penalties, timeouts and exceptional handling remain open.
-- Resolve C-02/C-03 for Task 10 every-stop and truthful failed-attempt/incomplete reporting under the fixed format; internal records alone are insufficient.
-- Which ESP32 board/toolchain and BLE or WiFi transport should be selected? Existing JSON roles are fixed; cadence, ordering, framing and latency remain later details.
-- Are additional manual-input modes required beyond the request list and auto-generator?
+- The [physical policy register](TASK8_IMPLEMENTATION_PLAN.md) defines implemented event ordering, occupancy and retries. Scenarios supply their own values.
+- A-03 approves the unweighted fixed-cohort objective and explicit reporting of incomplete requests in `OPTIMIZATION_PROBLEM.md`. The remote transport has bounded deadlines. Incomplete cohorts receive a partial subtotal and no complete objective.
+- C-02/C-03 remain limitations for failed or incomplete service under the approved [restricted export policy](OUTPUT_CSV.md).
+- Deployment beyond the verified ESP32-S3, named Wi-Fi network profile and tested SDK requires separate verification.
+- See the [input compatibility review](REQUIREMENTS_TRACEABILITY.md#compatibility-and-evidence-limits) for request-list interoperability.
 - What are the deadline, grading rubric, submission channel and demonstration format? Repository visibility has been approved as public.
 
-The PDF specifies no mandated implementation language, numerical defaults, particular testing framework or coverage threshold. Its Guidelines heading is empty. Resolve these questions only within the relevant approved task; do not invent answers.
+The PDF specifies no mandated implementation language, numerical defaults, particular testing framework or coverage threshold. Its Q&A points to supplementary class resources. Resolve these questions only within the relevant approved task; do not invent answers.

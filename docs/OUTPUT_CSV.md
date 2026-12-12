@@ -83,6 +83,6 @@ On ordinary failure/success, RAII attempts to remove only this call's temporary 
 
 Construction retains rows and CSV in memory. For A attempts, J evidence records and C elevators, ordered-map validation is O(J log(A+C) + A log A + C log C), sorting is O(A log A), and space is O(A+C+output bytes), excluding input evidence. Retained records remain bounded by existing run admission. Allocation failure returns a resource error; no streaming partial-file workaround is used. No actual exhausted-disk, power-loss or exhausted-heap campaign is claimed.
 
-## Review gate
+## Published scope
 
-Task 10 is locally implemented and verified only for this approved acceptance/rejection policy. Independent owner review and publication approval remain separate. Preserve A-01 through A-05, H-01 through H-04/Architecture A, D/P/B policies and the final class contract. Tasks 11/12 have not started. Wider representation of failed/incomplete outcomes remains unsupported and requires explicit future authorization; internal logs alone do not fulfill such an extension.
+Task 10 was published under the owner-approved complete-run acceptance/rejection policy. C-02/C-03 still limit external representation of failed stops and incomplete trips. The [architecture crosswalk](REQUIREMENTS_TRACEABILITY.md) distinguishes the fixed classroom output from later diagnostic reports.

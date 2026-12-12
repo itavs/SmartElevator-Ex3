@@ -10,7 +10,7 @@ This roadmap supersedes the former eight-stage lecture-summary plan. Tasks below
 
 **Workflow:** follow Tasks 1-12 in numerical order, with owner approval before starting each task. Work top-down through problem definition, HLD, LLD and allocation design before implementation. The official order places the testing-strategy deliverable at Task 9; routine verification of an approved earlier task does not advance or complete Task 9.
 
-**Status:** Tasks 1–11 were published through commit `190d505`. Task 12 is complete locally for final owner review. Publication requires separate approval.
+**Status:** Task 12 was published in `5d878c2`. The later [ESP32 trace enhancement](ESP32_LIVE_TRACE.md) is outside the twelve assignment tasks. See the [requirements crosswalk](REQUIREMENTS_TRACEABILITY.md) for current evidence and class-contract qualifications.
 
 ## Reading the task entries
 
@@ -65,7 +65,7 @@ Develop the LLD abstraction and identify the principal classes, including their 
 
 **Completion criteria (proposed project gate):** The main class contracts are reviewable and traceable to the HLD; unresolved signatures or semantics are marked. No implementation is required.
 
-**Status:** Design/documentation completed with owner approval and published at `e5a6999af6531abb38ebc488ac6ffb8240f2d101`; see [LLD.md](LLD.md). Implementation dependencies remain open.
+**Status:** Design/documentation completed with owner approval and published at `e5a6999af6531abb38ebc488ac6ffb8240f2d101`; see [LLD.md](LLD.md). The [design-to-source crosswalk](REQUIREMENTS_TRACEABILITY.md#design-roles-and-implemented-boundaries) identifies the realized interfaces.
 
 ## Task 5 - Design the allocation method
 
@@ -125,7 +125,7 @@ Document how the system will be tested.
 
 **Completion criteria (proposed project gate):** The owner has reviewed coverage, test inputs, expected outcomes and the evidence/reporting approach. The PDF specifies no particular framework or coverage threshold.
 
-**Status:** Complete, independently reviewed and published at `91448fce378ce8178659790733b80d1475161f80` for strategy, actual test inventory, traceability and evidence. The original session is historical; Task 10 follow-up evidence is separate. See [TEST_STRATEGY.md](TEST_STRATEGY.md) and [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md). Fresh host builds passed 15/15 headless and 16/16 GUI-enabled entries. No numerical code-coverage percentage is claimed. C-02/C-03 were BLOCKED at Task 9 closure; the later owner-approved eligibility/rejection policy is in [OUTPUT_CSV.md](OUTPUT_CSV.md). Hardware/final-result checks remain planned only.
+**Status:** Complete, independently reviewed and published at `91448fce378ce8178659790733b80d1475161f80` for strategy, actual test inventory, traceability and evidence. The original session is historical; Task 10 follow-up evidence is separate. See [TEST_STRATEGY.md](TEST_STRATEGY.md) and [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md). Fresh host builds passed 15/15 headless and 16/16 GUI-enabled entries. No numerical code-coverage percentage is claimed. C-02/C-03 were BLOCKED at Task 9 closure; the later owner-approved eligibility/rejection policy is in [OUTPUT_CSV.md](OUTPUT_CSV.md). Hardware and final results were verified in Tasks 11 and 12.
 
 ## Task 10 - Simulator output format
 
@@ -161,7 +161,7 @@ Finish the assignment with a brief written account of the results.
 
 **Completion criteria (proposed project gate):** The written summary reports actual results and limitations and checks the deliverables against Tasks 1-11. Unknown submission rules are flagged, not asserted.
 
-**Status:** COMPLETE locally. The [short results report](RESULTS_AND_CONCLUSION.md) records a reproduced paired comparison, verified ESP32 results, regression counts and engineering limits. The [twelve-task index](../README.md#assignment-deliverables) was checked against page 2 of the private assignment.
+**Status:** COMPLETE and published. The [short results report](RESULTS_AND_CONCLUSION.md) records a reproduced paired comparison, verified ESP32 results, regression counts and engineering limits. The [twelve-task index](../README.md#assignment-deliverables) was checked against page 2 of the private assignment.
 
 ## Mapping from the superseded lecture-summary roadmap
 

@@ -2,6 +2,8 @@
 
 ## Approved owner workflow decisions
 
+Dated entries describe the authorization at the time. The current delivered behavior and verification are linked in the [requirements crosswalk](REQUIREMENTS_TRACEABILITY.md).
+
 - D-01: This is an independent Assignment 3 project, separate from all other projects.
 - D-02: A dedicated agent uses this project's `AGENTS.md`.
 - D-03: Code, comments, documents, filenames and commit messages are English; owner communication is Hebrew.
@@ -45,7 +47,7 @@ Approval source: explicit owner instruction on 2026-11-25. These are project dec
 - S-01: `I2SE_Exe3.docx.pdf` is authoritative. It was supplied and reviewed on 2026-11-25. `docs/ROADMAP.md` now follows its 12 tasks rather than the former eight-stage provisional sequence.
 - S-02: Page 1 defines the online objective as total time from calling an elevator until reaching the destination.
 - S-03: HLD and LLD are separate Tasks 3 and 4. ESP32 deployment must be considered in HLD.
-- S-04: JSON simulation parameters and class agreement are official Task 6 requirements. P-02 is superseded. Class agreement and final local artifact/scope are settled; project Task 6 execution remains pending.
+- S-04: JSON simulation parameters and class agreement are official Task 6 requirements. P-02 is superseded. Class agreement and final local artifact/scope are settled; the [Task 6 specification](SIMULATION_PARAMETERS.md) is published.
 - S-05: The time-based request list and JSON-driven auto-generator are required by Task 7.
 - S-06: An allocation GUI is required by Task 8; its visual design is open.
 - S-07: Task 10 requires allocation/stop output records; Task 11 requires ESP allocation execution and BLE or WiFi communication with the PC simulator. Hardware is an eventual deliverable, not merely an extension.
@@ -59,7 +61,7 @@ Approval source: explicit owner instruction on 2026-11-25. These are project dec
 
 These are based on summarized auto-generated transcripts, not verified verbatim lecturer clarifications. They cannot replace the official task order.
 
-## Unapproved technical proposals
+## Proposals at the Task 3 review
 
 - P-01: Historical repository-name proposal resolved by D-08: `SmartElevator-Ex3`, public under `itavs`. This is an owner decision, not an official visibility requirement.
 - P-02: Historical JSON proposal superseded by S-04 and C-01; use the final class contract without incompatible changes.
@@ -68,7 +70,7 @@ These are based on summarized auto-generated transcripts, not verified verbatim 
 - P-05: Use a simple baseline first and optionally compare additional policies; a second policy is not an explicit ToDo requirement.
 - P-06: Approved HLD.md supersedes the historical sketch at architecture level. Class names and optional implementation proposals remain unapproved; detailed classes belong to Task 4.
 
-## Open decisions and questions
+## Questions recorded at the Task 3 review
 
 - Q-01: Source was supplied and reviewed privately. `references/I2SE_Exe3.docx.pdf` is a portable lookup convention, not its current location. PDF publication is excluded; local lecture notes remain ignored.
 - Q-02: Select implementation language, libraries, toolchain and board details at the appropriate approved tasks.
@@ -80,4 +82,4 @@ These are based on summarized auto-generated transcripts, not verified verbatim 
 
 ## Execution status
 
-Tasks 1 and 2 are complete within their documented scopes and were committed and published with separate approval. Task 3 has architectural completion approval: H-01 PC simulation authority, H-02 independent local/ESP32 allocation, H-03 Architecture A with PC-owned executable stop scheduling, and the major logical component boundaries. The reviewed HLD draft was published at dae008d; final-contract alignment, architectural closure and this consistency update remain local and uncommitted. Tasks 4-12 have not started and require separate approval. Approved project recovery conventions distinguish one logical passenger trip from its Request attempts. A full-elevator failed pickup creates a new request_id; each valid allocation remains final for its own attempt. Internal PC links preserve the original passenger, call time and fixed evaluation cohort across retries. Failed attempts neither add passengers nor reset measurement. C-02 and C-03 in docs/HLD.md and docs/CONTRACT_STATUS.md remain unresolved Task 10 output-compatibility dependencies: every-stop coverage and truthful failed-attempt/incomplete-trip reporting. Tasks 4/8 must preserve complete internal evidence; internal logs alone do not fulfill Task 10. No added external fields, STOP event, columns or alternative output file are approved. A-01 through A-05 and the Task 2 objective are unchanged. No implementation, LLD, allocation method or testing strategy exists. Current authorization is documentation consistency alignment only: no staging, commit, push, implementation, dependencies or Task 4.
+All twelve assignment deliverables are published. The [crosswalk](REQUIREMENTS_TRACEABILITY.md) maps the approved boundaries to the delivered code. The PC owns state, virtual time, scheduling and evaluation. Each valid assignment remains final per attempt. Retry preserves the original passenger and clock. The external class formats are binding. [CSV export](OUTPUT_CSV.md) covers representable complete runs, with explicit rejection for unsupported outcomes.

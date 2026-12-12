@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 is complete within the official assignment scope. The [closure record](TASK11E_CLOSURE.md) distinguishes measured wireless round trips from unmeasured allocator-only computation time.
+Task 11D integrates the PC simulator with the Task 11C transport. Task 11E adds an explicit PC listener address for the physical ESP32. The assignment and final class contract remain authoritative. Architecture A and the approved allocation, simulation and timing conventions apply to both connections. Task 11 is complete within the official assignment scope. The [closure record](TASK11E_CLOSURE.md) measures wireless round trips. The later [device trace](ESP32_LIVE_TRACE.md) also measures elapsed time around instrumented allocator calls.
 
 The PC owns original passenger generation/release, private trip/attempt links, physics/time, executable scheduling, retries, evidence, evaluation and output. Remote ETD selects an elevator only. No future Requests, private passenger identity, latent service draw or evaluation state is sent. Complete configuration including exact seed precedes Requests; seed is never used to reconstruct future demand.
 

@@ -2,7 +2,7 @@
 
 ## 1. Scope, authority and completion boundary
 
-**Status:** Task 6 configuration specification completed within the authorized documentation scope, subject to the verification evidence in Section 11. Publication is pending separate approval. Task 7 has not started; no application configuration loader, generator, simulator, GUI or firmware is implemented.
+**Status:** Task 6 was published at `b582e4b`. Section 11 records specification verification. The later [configuration decoder](../src/pc_adapters/config.cpp) and [generator](REQUEST_GENERATOR.md) implement these inputs.
 
 **Official requirement, paraphrased:** Assignment PDF page 2, Task 6 requires a detailed JSON representation of simulation parameters agreed upon with the class. The final supplied class contract already settles that agreement; this task applies it to this project rather than reopening agreement or designing another schema.
 
