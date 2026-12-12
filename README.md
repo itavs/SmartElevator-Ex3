@@ -53,6 +53,8 @@ $port = Read-Host 'TCP port configured on the board'
 .\build\final-headless\simulate_remote.exe examples/simulation-config.example.json 1 0 70 $port --bind-private $pcLan
 ```
 
+Physical LAN mode also offers a live allocation trace and saves a local HTML report for each traced run. It uses a trace-capable ESP32 application. The report separates device calculations from PC-observed round trips and passenger outcomes. [Live trace and reports](docs/ESP32_LIVE_TRACE.md)
+
 ## Assignment deliverables
 
 The [roadmap](docs/ROADMAP.md) maps the official two-page assignment to the twelve tasks below in its original order. The comparison baseline, test counts and hardware measurements are project verification choices. The [requirements inventory](docs/REQUIREMENTS_DRAFT.md), [decisions](docs/DECISIONS.md) and [class contract status](docs/CONTRACT_STATUS.md) distinguish those choices from course requirements.
