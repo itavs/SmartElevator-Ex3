@@ -1,8 +1,8 @@
 #include "smartelevator/tcp_transport.hpp"
 
 namespace smartelevator::transport {
-Result<void> serveAllocator(TcpSocket &socket) {
-    AllocatorSession session;
+Result<void> serveAllocator(TcpSocket &socket, SessionTrace* available) {
+    AllocatorSession session(available);
     std::uint64_t outgoing = 1;
     for (;;) {
         auto frame = socket.receive();

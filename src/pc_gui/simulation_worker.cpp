@@ -4,11 +4,12 @@
 #include <QThread>
 #include <cmath>
 #include <QFile>
+#include <QJsonDocument>
 #include "smartelevator/remote_allocation.hpp"
 
 namespace smartelevator {
 void SimulationWorker::fail(const std::string& message){if(timer_)timer_->stop();emit fault(generation_,QString::fromStdString(message));}
-void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port,QString private_ipv4){
+void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port,QString private_ipv4,std::shared_ptr<GuiTraceEvidence> trace){
     reset(generation);
     // Native Windows threads may start with different x87 precision. Match the caller's
     // environment so exact original-clock evaluation agrees with the headless CRT thread.
@@ -21,13 +22,33 @@ void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t
         else config=loadConfig(path.toStdString());
         if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
         const auto& c=std::get<SimulationConfig>(config);
+        RemoteTraceOptions trace_options;
+        if(selection==remoteLanSelection && trace){
+            const auto configJson=QJsonDocument::fromJson(QByteArray::fromStdString(raw)).object();
+            auto building=configJson.value("building").toObject();
+            building.remove("address");
+            building.remove("name");
+            building.remove("metadata");
+            {
+                std::lock_guard<std::mutex> lock(trace->mutex);
+                trace->configuration={{"seed",QString::fromStdString(c.seed)},{"building",building}};
+            }
+            trace_options.session=trace->session.toStdString();
+            trace_options.on_round_trip=[trace](const Response& r,double ms){
+                std::lock_guard<std::mutex> lock(trace->mutex);
+                // One correlated exchange per attempt in the GUI. The peer admits 64 attempts.
+                if(trace->round_trips.size()<64)
+                    trace->round_trips.append(QJsonObject{{"request_id",QString::fromStdString(r.request_id)},
+                        {"elevator_id",QString::fromStdString(r.elevator_id)},{"round_trip_ms",ms}});
+            };
+        }
         if(c.building.elevators.size()>64){fail("GUI supports up to 64 elevators. Headless support is documented separately.");return;}
         auto horizon_ms=parseHorizonMilliseconds(horizon.toStdString());if(auto* e=std::get_if<Error>(&horizon_ms)){fail(e->message);return;}
         auto generated=generateRequests(c,{count,std::get<std::uint64_t>(horizon_ms)});if(auto* e=std::get_if<Error>(&generated)){fail(e->message);return;}
         std::array<std::unique_ptr<RunSession>,2> prepared;
         if(isRemoteSelection(selection)){
             auto endpoint = selection == remoteLanSelection
-                ? makeRemoteEndpoint(remote_port, private_ipv4.toStdString())
+                ? makeRemoteEndpoint(remote_port, private_ipv4.toStdString(), std::move(trace_options))
                 : makeRemoteEndpoint(remote_port);
             if(auto* e=std::get_if<Error>(&endpoint)){fail(e->message);return;}
             auto session=RunSession::prepareRemote(std::move(raw),std::get<std::vector<Request>>(generated),RunSettings{weight},std::get<std::unique_ptr<AllocationEndpoint>>(std::move(endpoint)));

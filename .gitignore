@@ -21,6 +21,7 @@ dist/
 .coverage
 htmlcov/
 logs/
+TraceReports/
 .tmp/
 
 # ESP-IDF generated files; SDK/tools live outside the repository.

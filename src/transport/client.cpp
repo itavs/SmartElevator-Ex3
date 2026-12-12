@@ -8,6 +8,7 @@ Result<void> RemoteProtocolClient::fault(Error error) {
     return error;
 }
 Result<void> RemoteProtocolClient::send(std::string type, std::string payload) {
+    const bool time_request = measure_requests_ && type == "REQUEST";
     if (failed_ || closed_ || outgoing_ == std::numeric_limits<std::uint64_t>::max())
         return fault({ErrorCode::session_fault, "Client session is terminal/exhausted"});
     last_sent_ = outgoing_++;
@@ -17,6 +18,7 @@ Result<void> RemoteProtocolClient::send(std::string type, std::string payload) {
     auto frame = encodeFrame(std::get<std::string>(encoded));
     if (auto *e = std::get_if<Error>(&frame))
         return fault(*e);
+    if (time_request) request_send_ = std::chrono::steady_clock::now();
     auto sent = socket_.send(std::get<std::string>(frame));
     if (auto *e = std::get_if<Error>(&sent))
         return fault(*e);
@@ -30,6 +32,7 @@ Result<Message> RemoteProtocolClient::expected(std::string_view type, unsigned t
     auto frame = socket_.receive(timeout);
     if (auto *e = std::get_if<Error>(&frame))
         return reject(*e);
+    if (measure_requests_ && type == "RESPONSE") reply_received_ = std::chrono::steady_clock::now();
     auto message = decodeMessage(std::get<std::string>(frame));
     if (auto *e = std::get_if<Error>(&message))
         return reject(*e);
@@ -117,6 +120,7 @@ Result<void> RemoteProtocolClient::observations(const std::vector<ElevatorState>
     return std::monostate{};
 }
 Result<void> RemoteProtocolClient::submit(const OnlineRequest &request) {
+    validated_round_trip_ms_.reset();
     try {
         if (!configured_ || pending_)
             return fault({ErrorCode::not_ready, "One pending allocation only, after initialization"});
@@ -176,6 +180,8 @@ Result<Response> RemoteProtocolClient::receiveResponse(unsigned timeout) {
             observed_ = false;
         }
         pending_.reset();
+        if (measure_requests_)
+            validated_round_trip_ms_ = std::chrono::duration<double, std::milli>(reply_received_ - request_send_).count();
         return *last_;
     } catch (const std::bad_alloc &) {
         return reject(

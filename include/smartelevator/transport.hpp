@@ -45,6 +45,8 @@ std::string errorJson(const Error &, bool decision_may_exist);
 class AllocatorSession {
   public:
     enum class State { hello, configuration, observations, batch, ready, closed, failed };
+    explicit AllocatorSession(SessionTrace* available=nullptr) : available_trace_(available) {}
+    ~AllocatorSession() { if(trace_) trace_->finish(state_==State::closed); }
     Result<std::optional<Message>> handle(const Message &);
     void connectionLost() { state_ = State::failed; }
     State state() const { return state_; }
@@ -52,6 +54,8 @@ class AllocatorSession {
     const std::optional<Response> &lastDecision() const { return last_; }
 
   private:
+    SessionTrace* available_trace_;
+    SessionTrace* trace_=nullptr;
     State state_ = State::hello;
     std::string session_;
     std::uint64_t incoming_ = 1, outgoing_ = 1;

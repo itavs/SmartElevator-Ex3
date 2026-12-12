@@ -72,27 +72,33 @@ Result<double> AllocationEngine::score(std::size_t i,const OnlineRequest& r) con
     const auto& car=cars_[i];const auto& spec=config_.building.elevators[i];
     double total=0;Floor tail=car.state.floor;
     auto add=[&](double cost){if(!std::isfinite(cost)||cost<0||cost>std::numeric_limits<double>::max()-total)return false;total+=cost;return true;};
+    Floor origin=tail; double travel_s=0;
     auto leg=[&](Floor f)->Result<void>{
         auto d=distance(tail,f);
         if(d>9007199254740991ull)return Error{ErrorCode::unsupported_domain,"ETD distance exceeds exact binary64 integer domain"};
         auto travel=travelTime(static_cast<double>(d),spec.max_speed_floors_per_s,spec.acceleration_floors_per_s2);
         if(auto* e=std::get_if<Error>(&travel))return *e;
         if(!add(std::get<double>(travel)))return Error{ErrorCode::numeric,"ETD sum overflow"};
+        if(trace_){origin=tail;travel_s=std::get<double>(travel);}
         tail=f;return std::monostate{};
     };
     // Every anonymous raw visit charges travel + doors, never fictional passengers.
     for(auto f:car.state.queue) {
         auto result=leg(f);if(auto* e=std::get_if<Error>(&result))return *e;
         if(!add(spec.door_open_s)||!add(spec.door_close_s))return Error{ErrorCode::numeric,"Raw stop cost overflow"};
+        if(trace_)trace_->leg(spec.id,"queue",origin,f,travel_s,spec.door_open_s,0,spec.door_close_s,total);
     }
     if(car.shadow)for(auto f:{car.shadow->request.src,car.shadow->request.dst}) {
         auto result=leg(f);if(auto* e=std::get_if<Error>(&result))return *e;
         if(!add(spec.door_open_s)||!add(car.service)||!add(spec.door_close_s))return Error{ErrorCode::numeric,"Shadow service cost overflow"};
+        if(trace_)trace_->leg(spec.id,"shadow",origin,f,travel_s,spec.door_open_s,car.service,spec.door_close_s,total);
     }
     auto source=leg(r.src);if(auto* e=std::get_if<Error>(&source))return *e;
     if(!add(spec.door_open_s)||!add(car.service)||!add(spec.door_close_s))return Error{ErrorCode::numeric,"Source service cost overflow"};
+    if(trace_)trace_->leg(spec.id,"pickup",origin,r.src,travel_s,spec.door_open_s,car.service,spec.door_close_s,total);
     auto destination=leg(r.dst);if(auto* e=std::get_if<Error>(&destination))return *e;
     if(!add(spec.door_open_s))return Error{ErrorCode::numeric,"Destination service cost overflow"};
+    if(trace_)trace_->leg(spec.id,"destination",origin,r.dst,travel_s,spec.door_open_s,0,0,total);
     return total==0?0.0:total;
 }
 Result<Response> AllocationEngine::allocate(const OnlineRequest& r) {
@@ -102,7 +108,10 @@ Result<Response> AllocationEngine::allocate(const OnlineRequest& r) {
         auto record=history_.find(r.request_id);
         if(record!=history_.end()) {
             if(!same(record->second.request,r))return Error{ErrorCode::conflict,"Request ID has conflicting parsed fields"};
-            if(record->second.response)return *record->second.response; // Final replay survives session faults.
+            if(record->second.response) {
+                if(trace_)trace_->decision(*record->second.response,true,"exact_replay");
+                return *record->second.response;
+            }
         }else {
             if(history_.size()>=limits_.history_entries||r.request_id.size()>(limits_.text_bytes-text_bytes_)/2)return Error{ErrorCode::resource_limit,"Request history admission failed"};
             record=history_.emplace(r.request_id,Record{r,std::nullopt}).first;
@@ -113,15 +122,28 @@ Result<Response> AllocationEngine::allocate(const OnlineRequest& r) {
         for(const auto& car:cars_)if(!car.observed||!car.refreshed)return Error{ErrorCode::not_ready,"Initial or post-acceptance all-elevator refresh is missing"};
         std::optional<std::size_t> best;
         double best_time=0;std::uint64_t best_distance=0;bool best_risk=false;
+        const char* reason="first_candidate";
         for(std::size_t i=0;i<cars_.size();++i) {
             const auto& spec=config_.building.elevators[i];const auto& car=cars_[i];
-            if(!spec.floors.contains(r.src)||!spec.floors.contains(r.dst))continue;
+            if(trace_)trace_->observation(car.state,car.shadow?&car.shadow->request:nullptr);
+            if(!spec.floors.contains(r.src)||!spec.floors.contains(r.dst)){
+                if(trace_)trace_->excluded(spec.id,!spec.floors.contains(r.src)?"source_not_served":"destination_not_served");
+                continue;
+            }
             const bool full=(car.state.persons&&*car.state.persons>=spec.max_persons)||(car.state.load_kg&&*car.state.load_kg>=spec.max_weight_kg);
             const bool risk=full&&car.state.queue.empty()&&!car.shadow;
             if(policy_==AllocationPolicy::estimated_destination) {
                 auto cost=score(i,r);if(auto* e=std::get_if<Error>(&cost))return *e;
                 const auto time=std::get<double>(cost);
-                if(!best||(risk!=best_risk?!risk:(time!=best_time?time<best_time:byteLess(spec.id,config_.building.elevators[*best].id)))){best=i;best_time=time;best_risk=risk;}
+                const bool leads=!best||(risk!=best_risk?!risk:(time!=best_time?time<best_time:byteLess(spec.id,config_.building.elevators[*best].id)));
+                if(trace_) {
+                    const char* basis=!best?"first_candidate":risk!=best_risk?"preferred_capacity_pool":
+                                      time!=best_time?"lower_etd":"id_tie";
+                    trace_->candidate(spec.id,full,risk,time,leads,basis);
+                    // The last comparison also explains why the incumbent survived.
+                    reason=basis;
+                }
+                if(leads){best=i;best_time=time;best_risk=risk;}
             }else {
                 const auto d=distance(car.state.floor,r.src);
                 if(!best||d<best_distance||(d==best_distance&&byteLess(spec.id,config_.building.elevators[*best].id))){best=i;best_distance=d;}
@@ -136,6 +158,7 @@ Result<Response> AllocationEngine::allocate(const OnlineRequest& r) {
         record->second.response.emplace(std::move(stored));cars_[*best].shadow=&record->second;
         text_bytes_+=r.request_id.size()+chosen.size();
         for(auto& car:cars_)car.refreshed=false;
+        if(trace_)trace_->decision(returned,false,reason);
         return returned;
     }catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"Allocation storage failed; no new orphan choice/shadow"};}
 }

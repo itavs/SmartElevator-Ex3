@@ -18,6 +18,10 @@ int main(int argc, char **argv) {
         const std::string mode = argv[3];
         for (;;) {
             auto message = take(decodeMessage(take(socket.receive())));
+            if (mode == "trace_delay" && (message.session.size() != 36 || message.session.substr(0,4) != "TE1_"))
+                throw std::runtime_error("Traced GUI session missing on the existing wire envelope");
+            if (mode == "untraced" && message.session != "LiveSimulator1")
+                throw std::runtime_error("Untraced session unexpectedly requested diagnostics");
             auto handled = peer.handle(message);
             if (auto *e = std::get_if<Error>(&handled))
                 throw std::runtime_error(e->message);
@@ -29,7 +33,7 @@ int main(int argc, char **argv) {
                     socket.close();
                     return 0;
                 }
-                if (mode == "delay")
+                if (mode == "delay" || mode == "trace_delay")
                     std::this_thread::sleep_for(std::chrono::milliseconds(300));
                 if (mode == "blocked")
                     std::this_thread::sleep_for(std::chrono::seconds(2));

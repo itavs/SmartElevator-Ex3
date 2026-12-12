@@ -10,13 +10,17 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QTreeWidget>
+#include <QCheckBox>
+#include <QPointer>
 
 namespace smartelevator {
 class PolicyPane;
+class TraceWindow;
 class MainWindow final : public QMainWindow {
 public:
     explicit MainWindow(QWidget* parent=nullptr);
     ~MainWindow() override;
+    void closeEvent(QCloseEvent* event) override;
     std::shared_ptr<const GuiSnapshot> latest(std::size_t channel) const {return channel<2&&latest_[channel]?latest_[channel]->snapshot:nullptr;}
     std::shared_ptr<const RunResult> completedResult(std::size_t channel) const {return channel<2&&latest_[channel]?latest_[channel]->terminal_result:nullptr;}
 private:
@@ -27,6 +31,12 @@ private:
     void selectMode();
     void clearDisplay();
     void activity();
+    void interruptTrace();
+    void finishTrace(const QString& status, std::shared_ptr<const RunResult> result={});
+    std::shared_ptr<GuiTraceEvidence> trace_;
+    QPointer<TraceWindow> trace_window_;
+    QCheckBox* trace_toggle_;
+    QPushButton* open_report_;
     std::shared_ptr<PresentationMailbox> mailbox_=std::make_shared<PresentationMailbox>();
     std::array<std::optional<PresentationFrame>,2> latest_;
     std::uint64_t generation_=0;

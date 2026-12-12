@@ -1,9 +1,11 @@
 #include "main_window.hpp"
+#include "trace_window.hpp"
 #include "process_peer.hpp"
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QProcess>
+#include <QJsonDocument>
 #include <QtTest>
 using namespace smartelevator;
 class RemoteGuiTests : public QObject {
@@ -91,6 +93,14 @@ class RemoteGuiTests : public QObject {
         QTRY_VERIFY(w.findChild<QLabel*>("runStatus")->text().contains("private IPv4"));
         QVERIFY(start->isEnabled());
         QVERIFY(!w.latest(0) && !w.latest(1));
+        auto* failedTrace=w.findChild<TraceWindow*>();
+        QVERIFY(failedTrace);
+        QTRY_VERIFY_WITH_TIMEOUT(!failedTrace->reportPath().isEmpty(),3000);
+        QFile summaryFile(QFileInfo(failedTrace->reportPath()).dir().filePath("summary.json"));
+        QVERIFY(summaryFile.open(QIODevice::ReadOnly));
+        const auto summary=QJsonDocument::fromJson(summaryFile.readAll()).object();
+        QVERIFY(summary["run_status"].toString().startsWith("Error"));
+        QVERIFY(summary["pc_round_trips"].toArray().isEmpty());
         policy->setCurrentIndex(remoteLoopbackSelection);
         QVERIFY(!address->isEnabled());
     }
@@ -148,7 +158,8 @@ class RemoteGuiTests : public QObject {
 
     void hostOnlyLanSession_data() {
         QTest::addColumn<QString>("peerMode");
-        QTest::newRow("real allocation") << QString("normal");
+        QTest::newRow("traced GUI with legacy peer") << QString("trace_delay");
+        QTest::newRow("tracing off") << QString("untraced");
         QTest::newRow("disconnect after decision") << QString("drop");
     }
     void hostOnlyLanSession() {
@@ -160,7 +171,13 @@ class RemoteGuiTests : public QObject {
         configure(w);
         w.findChild<QComboBox*>("allocationPolicy")->setCurrentIndex(remoteLanSelection);
         w.findChild<QLineEdit*>("privateBindAddress")->setText(address);
+        auto* toggle=w.findChild<QCheckBox*>("espTraceEnabled");
+        QVERIFY(toggle && toggle->isChecked());
+        const bool traced=peerMode!="untraced";
+        toggle->setChecked(traced);
         w.findChild<QPushButton*>("startButton")->click();
+        auto* trace=w.findChild<TraceWindow*>();
+        QCOMPARE(trace!=nullptr,traced);
         QTRY_VERIFY_WITH_TIMEOUT(w.latest(0) && w.latest(0)->remote_port, 3000);
         QVERIFY(w.latest(0)->remote && !w.latest(1));
         QVERIFY(w.findChild<QLabel*>("comparisonSummary")->text().contains(address + ":"));
@@ -179,6 +196,20 @@ class RemoteGuiTests : public QObject {
             QVERIFY(result->outcome == RunOutcome::completed);
             QCOMPARE(result->evaluation.completed, std::size_t(1));
             QVERIFY(result->evaluation.total_s);
+        }
+        if(traced){
+            QTRY_VERIFY_WITH_TIMEOUT(!w.findChild<QPushButton*>("openTraceReport")->isHidden(),3000);
+            QFile file(QFileInfo(trace->reportPath()).dir().filePath("summary.json"));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            auto summary=QJsonDocument::fromJson(file.readAll()).object();
+            QCOMPARE(summary["completed"].toInteger(),qint64(result->evaluation.completed));
+            const auto samples=summary["pc_round_trips"].toArray();
+            QCOMPARE(samples.size(),peerMode=="drop"?0:1);
+            if(!samples.empty()){
+                const auto sample=samples.first().toObject();
+                QCOMPARE(sample["elevator_id"].toString(),QString("A"));
+                QVERIFY(sample["round_trip_ms"].toDouble()>=290);
+            }
         }
     }
     void pendingCancelResetAndClose() {

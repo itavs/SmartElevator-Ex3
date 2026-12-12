@@ -1,4 +1,5 @@
 #include "main_window.hpp"
+#include "trace_window.hpp"
 #include <QApplication>
 #include <QDir>
 #include <QFileDialog>
@@ -9,6 +10,10 @@
 #include <QSplitter>
 #include <QStyle>
 #include <QVBoxLayout>
+#include <QCloseEvent>
+#include <QDesktopServices>
+#include <QUuid>
+#include <QUrl>
 
 namespace smartelevator {
 namespace {
@@ -204,6 +209,11 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     private_ipv4_->setMaximumWidth(140);
     lanFields->addWidget(caption("PC address","subtle"));
     lanFields->addWidget(private_ipv4_);
+    trace_toggle_=new QCheckBox("Live trace");
+    trace_toggle_->setObjectName("espTraceEnabled");
+    trace_toggle_->setToolTip("Receive calculations from the ESP32 and save a local run report.");
+    trace_toggle_->setChecked(true);
+    lanFields->addWidget(trace_toggle_);
     net->addWidget(lan_);
     net->addWidget(caption("Port","subtle"));
     remote_port_=new QSpinBox;
@@ -277,6 +287,12 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     step_=button("Step","stepButton");
     stop_=button("Stop","stopButton");
     auto* resetButton=button("Reset","resetButton");
+    open_report_=button("Open report","openTraceReport");
+    open_report_->hide();
+    connect(open_report_,&QPushButton::clicked,this,[this]{
+        if(trace_window_ && !QDesktopServices::openUrl(QUrl::fromLocalFile(trace_window_->reportPath())))
+            showStatus(status_,"Could not open the report in the default browser.",true);
+    });
     controls->addStretch();
     controls->addWidget(caption("Playback","subtle"));
     speed_=new QComboBox;
@@ -349,6 +365,7 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     connect(&thread_,&QThread::finished,worker_,&QObject::deleteLater);
     connect(worker_,&SimulationWorker::fault,this,[this](quint64 g,const QString& message){
         if(g!=generation_)return;
+        finishTrace("Error: "+message);
         showStatus(status_,"Error: "+message,true);
         updateControls(false);
     });
@@ -360,12 +377,44 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     updateControls(false);
 }
 MainWindow::~MainWindow(){
+    interruptTrace();
+    if(trace_window_)trace_window_->finishNow();
     thread_.requestInterruption();
     if(thread_.isRunning()){
         QMetaObject::invokeMethod(worker_,[w=worker_]{w->shutdown();},Qt::BlockingQueuedConnection);
         thread_.quit();
         thread_.wait();
     }
+}
+void MainWindow::closeEvent(QCloseEvent* event){
+    interruptTrace();
+    if(trace_window_){
+        trace_window_->finishNow();
+        trace_window_->hide();
+    }
+    QMainWindow::closeEvent(event);
+}
+void MainWindow::finishTrace(const QString& status,std::shared_ptr<const RunResult> result){
+    if(!trace_ || !trace_window_)return;
+    QJsonObject configuration;
+    QJsonArray samples;
+    {
+        std::lock_guard<std::mutex> lock(trace_->mutex);
+        configuration=trace_->configuration;
+        samples=trace_->round_trips;
+    }
+    trace_window_->setConfiguration(configuration);
+    trace_window_->finish(status,std::move(result),samples);
+    trace_.reset();
+}
+void MainWindow::interruptTrace(){
+    if(!trace_)return;
+    // Capture the final registry/evidence before reset invalidates the mailbox generation.
+    if(thread_.isRunning()){
+        QMetaObject::invokeMethod(worker_,[w=worker_,g=generation_]{w->cancel(g);},Qt::BlockingQueuedConnection);
+        poll();
+    }
+    finishTrace("Interrupted before a terminal simulation result was available");
 }
 void MainWindow::selectMode(){
     const int mode=policy_->currentIndex();
@@ -396,6 +445,7 @@ void MainWindow::updateControls(bool active){
     settings_->setEnabled(!active);
     remote_port_->setEnabled(!active&&isRemoteSelection(selection));
     private_ipv4_->setEnabled(!active&&selection==remoteLanSelection);
+    trace_toggle_->setEnabled(!active&&selection==remoteLanSelection);
 }
 void MainWindow::clearDisplay(){
     pending_remote_step_.reset();
@@ -407,6 +457,7 @@ void MainWindow::clearDisplay(){
     events_->clear();
 }
 void MainWindow::start(){
+    interruptTrace();
     clearDisplay();
     selectMode();
     showStatus(status_,"Preparing run…");
@@ -416,13 +467,30 @@ void MainWindow::start(){
     const auto count=static_cast<std::uint64_t>(count_->value());
     const double weight=weight_->value(),speed=speed_->currentData().toDouble();
     const int policy=policy_->currentIndex();
-    const auto port=static_cast<std::uint16_t>(remote_port_->value());
-    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,port,address]{
-        w->start(g,path,count,horizon,weight,policy,port,address);
+    auto port=static_cast<std::uint16_t>(remote_port_->value());
+    if(policy==remoteLanSelection && trace_toggle_->isChecked()){
+        if(trace_window_){
+            trace_window_->finishNow();
+            delete trace_window_.data();
+        }
+        open_report_->hide();
+        trace_=std::make_shared<GuiTraceEvidence>();
+        trace_->session="TE1_"+QUuid::createUuid().toString(QUuid::Id128);
+        QJsonObject scenario{{"count",int(count)},{"horizon_s",horizon},{"passenger_weight_kg",weight}};
+        trace_window_=new TraceWindow(trace_->session,address,port,{},scenario,this);
+        connect(trace_window_,&TraceWindow::reportSaved,this,[this](const QString& file){
+            open_report_->setVisible(!file.isEmpty());
+        });
+        if(!port)port=trace_window_->boundPort();
+        trace_window_->show();
+    }
+    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,port,address,trace=trace_]{
+        w->start(g,path,count,horizon,weight,policy,port,address,trace);
         w->setSpeed(g,speed);
     },Qt::QueuedConnection);
 }
 void MainWindow::reset(){
+    interruptTrace();
     clearDisplay();
     selectMode();
     showStatus(status_,"Ready");
@@ -441,6 +509,8 @@ void MainWindow::poll(){
         const auto& s=*frame.snapshot;
         panes_[i]->present(frame);
         if(s.remote){
+            if(i==0 && s.terminal)
+                finishTrace(QString::fromStdString(s.status),frame.terminal_result);
             const QString addr=policy_->currentIndex()==remoteLanSelection?private_ipv4_->text().trimmed():"127.0.0.1";
             difference_->setText(QString("%1  ·  TCP %2:%3  ·  Live 1x  ·  %4")
                 .arg(policy_->currentIndex()==remoteLanSelection?"LAN peer":"Loopback peer",addr)

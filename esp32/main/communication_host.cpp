@@ -1,4 +1,5 @@
 #include "communication_host.hpp"
+#include "device_trace.hpp"
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "esp_wifi.h"
@@ -96,6 +97,6 @@ Result<void> runCommunicationHost(const NetworkOptions &options) {
     if (auto *error = std::get_if<Error>(&connection))
         return *error;
     auto socket = std::get<transport::TcpSocket>(std::move(connection));
-    return transport::serveAllocator(socket);
+    return transport::serveAllocator(socket,deviceTrace(options.pc_ipv4,options.port));
 }
 } // namespace smartelevator::esp32_platform

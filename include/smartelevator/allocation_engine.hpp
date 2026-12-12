@@ -1,5 +1,5 @@
 #pragma once
-#include "allocation_values.hpp"
+#include "allocation_trace.hpp"
 #include <map>
 
 namespace smartelevator {
@@ -16,7 +16,8 @@ struct PredictionStatus {
 };
 class AllocationEngine {
 public:
-    AllocationEngine(AllocationPolicy policy, CoreLimits limits): policy_(policy),limits_(limits) {}
+    AllocationEngine(AllocationPolicy policy, CoreLimits limits, AllocationTrace* trace=nullptr)
+        : policy_(policy),limits_(limits),trace_(trace) {}
     AllocationEngine(const AllocationEngine&)=delete;
     AllocationEngine& operator=(const AllocationEngine&)=delete;
     Result<void> initialize(const SimulationConfig&);
@@ -40,6 +41,7 @@ private:
     std::optional<std::size_t> index(const std::string&) const;
     const AllocationPolicy policy_;
     const CoreLimits limits_;
+    AllocationTrace* const trace_;
     bool initialized_=false,faulted_=false;
     SimulationConfig config_;
     std::vector<Car> cars_;

@@ -25,10 +25,10 @@ struct Shared {
 };
 class RemoteEndpoint final : public AllocationEndpoint {
   public:
-    RemoteEndpoint(transport::TcpListener listener, unsigned timeout)
+    RemoteEndpoint(transport::TcpListener listener, unsigned timeout, RemoteTraceOptions trace)
         : port_(listener.port()), shared_(std::make_shared<Shared>()) {
         listener.setCancellation(shared_->stop);
-        worker_ = std::thread([s = shared_, listener = std::move(listener), timeout]() mutable {
+        worker_ = std::thread([s = shared_, listener = std::move(listener), timeout, trace = std::move(trace)]() mutable {
             std::unique_ptr<transport::RemoteProtocolClient> client;
             try {
                 for (;;) {
@@ -51,7 +51,9 @@ class RemoteEndpoint final : public AllocationEndpoint {
                                 ". Check the peer's PC address and port, then start a new session with the PC listening first."};
                         else {
                             client = std::make_unique<transport::RemoteProtocolClient>(
-                                std::get<transport::TcpSocket>(std::move(connection)), "LiveSimulator1");
+                                std::get<transport::TcpSocket>(std::move(connection)),
+                                trace.session.empty() ? "LiveSimulator1" : trace.session,
+                                static_cast<bool>(trace.on_round_trip));
                             result = client->hello();
                             if (!std::holds_alternative<Error>(result))
                                 result = client->configure(command.json);
@@ -66,8 +68,13 @@ class RemoteEndpoint final : public AllocationEndpoint {
                             auto reply = client->receiveResponse();
                             if (auto *e = std::get_if<Error>(&reply))
                                 result = *e;
-                            else
+                            else {
                                 response = std::get<Response>(std::move(reply));
+                                if (trace.on_round_trip && client->lastRequestRoundTripMs()) {
+                                    try { trace.on_round_trip(*response, *client->lastRequestRoundTripMs()); }
+                                    catch (...) { /* Diagnostic loss must not change an allocation. */ }
+                                }
+                            }
                         }
                     } else
                         result = client->close();
@@ -155,7 +162,7 @@ class RemoteEndpoint final : public AllocationEndpoint {
     std::thread worker_;
 };
 Result<std::unique_ptr<AllocationEndpoint>> openEndpoint(std::uint16_t port, unsigned timeout,
-                                                         const std::string &address, bool lan) {
+                                                         const std::string &address, bool lan, RemoteTraceOptions trace = {}) {
     try {
         if (!timeout || timeout > 60000)
             return Error{ErrorCode::invalid_input, "Remote accept timeout must be 1..60000 ms"};
@@ -164,7 +171,7 @@ Result<std::unique_ptr<AllocationEndpoint>> openEndpoint(std::uint16_t port, uns
             return Error{e->code, e->message + " at " + address + ":" + std::to_string(port) +
                                   ". Check that the address belongs to this PC and the port is available."};
         return std::unique_ptr<AllocationEndpoint>(
-            new RemoteEndpoint(std::get<transport::TcpListener>(std::move(listener)), timeout));
+            new RemoteEndpoint(std::get<transport::TcpListener>(std::move(listener)), timeout, std::move(trace)));
     } catch (const std::exception &) {
         return Error{ErrorCode::resource_limit, "Cannot create bounded remote worker"};
     }
@@ -174,10 +181,14 @@ Result<std::unique_ptr<AllocationEndpoint>> makeRemoteEndpoint(std::uint16_t por
     return openEndpoint(port, timeout, "127.0.0.1", false);
 }
 Result<std::unique_ptr<AllocationEndpoint>> makeRemoteEndpoint(std::uint16_t port,
-                                                              const std::string &private_ipv4) {
+                                                              const std::string &private_ipv4,
+                                                              RemoteTraceOptions trace) {
     if (private_ipv4.find('\0') != std::string::npos || !transport::privateIpv4(private_ipv4))
         return Error{ErrorCode::invalid_input, "Enter the PC's assigned private IPv4 address "
                                                "(10.x, 172.16-31.x or 192.168.x) for LAN mode."};
-    return openEndpoint(port, 60000, private_ipv4, true);
+    if (!trace.session.empty() && (trace.session.size() != 36 || trace.session.compare(0,4,"TE1_") != 0 ||
+        trace.session.find_first_not_of("0123456789abcdef",4) != std::string::npos))
+        return Error{ErrorCode::invalid_input, "Invalid trace session identifier"};
+    return openEndpoint(port, 60000, private_ipv4, true, std::move(trace));
 }
 } // namespace smartelevator

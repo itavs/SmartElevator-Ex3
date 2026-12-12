@@ -3,7 +3,14 @@
 
 namespace smartelevator::transport {
 Result<std::optional<Message>> AllocatorSession::handle(const Message &m) {
+    bool began=false;
+    std::optional<std::int64_t> duration;
     auto reject = [&](Error error) -> Result<std::optional<Message>> {
+        if(trace_ && m.type=="REQUEST") {
+            if(!began)trace_->begin(nullptr);
+            trace_->rejected(error);
+            trace_->end(duration);
+        }
         state_ = State::failed;
         return error;
     };
@@ -30,6 +37,8 @@ Result<std::optional<Message>> AllocatorSession::handle(const Message &m) {
             if (auto *e = std::get_if<Error>(&valid))
                 return reject(*e);
             session_ = m.session;
+            if(available_trace_ && traceSession(session_) && available_trace_->start(session_))
+                trace_=available_trace_;
             state_ = State::configuration;
             return ack("HELLO_ACK");
         }
@@ -47,7 +56,7 @@ Result<std::optional<Message>> AllocatorSession::handle(const Message &m) {
             if (auto *e = std::get_if<Error>(&decoded))
                 return reject(*e);
             const auto &config = std::get<SimulationConfig>(decoded);
-            core_ = std::make_unique<AllocationEngine>(AllocationPolicy::estimated_destination, core_limits);
+            core_ = std::make_unique<AllocationEngine>(AllocationPolicy::estimated_destination, core_limits, trace_);
             auto initialized = core_->initialize(config);
             if (auto *e = std::get_if<Error>(&initialized))
                 return reject(*e);
@@ -108,11 +117,14 @@ Result<std::optional<Message>> AllocatorSession::handle(const Message &m) {
             if (auto *e = std::get_if<Error>(&decoded))
                 return reject(*e);
             const auto &request = std::get<OnlineRequest>(decoded);
+            if(trace_){trace_->begin(&request);began=true;}
             const bool replay = decided_.count(request.request_id) != 0;
             if (!replay && state_ != State::ready)
                 return reject({ErrorCode::not_ready,
                                "Fresh complete observation barrier required before new decision"});
+            const auto start=trace_?trace_->micros():0;
             auto allocated = core_->allocate(request);
+            if(trace_)duration=trace_->micros()-start;
             if (auto *e = std::get_if<Error>(&allocated))
                 return reject(*e);
             last_ = std::get<Response>(
@@ -123,7 +135,9 @@ Result<std::optional<Message>> AllocatorSession::handle(const Message &m) {
                 return reject(*e);
             if (!replay)
                 state_ = State::observations;
-            return ack("RESPONSE", std::get<std::string>(std::move(payload)));
+            auto reply=ack("RESPONSE", std::get<std::string>(std::move(payload)));
+            if(trace_ && !std::holds_alternative<Error>(reply))trace_->end(duration);
+            return reply;
         }
         return reject({ErrorCode::conflict, "Unknown message or invalid session transition"});
     } catch (const std::bad_alloc &) {
