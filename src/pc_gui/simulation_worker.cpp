@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include "smartelevator/remote_allocation.hpp"
+#include "smartelevator/transport.hpp"
 
 namespace smartelevator {
 void SimulationWorker::fail(const std::string& message){if(timer_)timer_->stop();emit fault(generation_,QString::fromStdString(message));}
@@ -16,12 +17,16 @@ void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t
     if(!numeric_environment_valid_||std::fesetenv(&numeric_environment_)!=0){fail("Cannot establish the caller's floating-point environment.");return;}
     try {
         if(count>5000||selection<0||selection>remoteLanSelection){fail("GUI supports at most 5000 originals; select a valid allocation policy.");return;}
+        if(isRemoteSelection(selection) && count>transport::core_limits.history_entries){fail("Remote profile admits at most 64 original passengers.");return;}
+        auto settings=validateRunSettings(RunSettings{weight});
+        if(auto* e=std::get_if<Error>(&settings)){fail(e->message);return;}
         std::string raw;
         Result<SimulationConfig> config=Error{ErrorCode::invalid_input,"Missing configuration"};
         if(isRemoteSelection(selection)){QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>8192){fail("Remote configuration must be readable and at most 8192 bytes.");return;}raw=file.readAll().toStdString();config=decodeConfig(raw);}
         else config=loadConfig(path.toStdString());
         if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
         const auto& c=std::get<SimulationConfig>(config);
+        if(isRemoteSelection(selection) && c.building.elevators.size()>transport::core_limits.elevators){fail("Remote profile admits at most four elevators.");return;}
         RemoteTraceOptions trace_options;
         if(selection==remoteLanSelection && trace){
             const auto configJson=QJsonDocument::fromJson(QByteArray::fromStdString(raw)).object();

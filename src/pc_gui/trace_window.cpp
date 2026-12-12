@@ -7,6 +7,7 @@
 #include <QComboBox>
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QHeaderView>
 #include <QHostAddress>
@@ -238,11 +239,105 @@ QString safeStatus(QString s) {
     return s.replace(endpoint, "[address omitted]").replace(path, "[path omitted]");
 }
 QString cell(const QString &s) { return "<td>" + e(s) + "</td>"; }
+// Validate the shape and provenance of the emitted computation. Scores and
+// travel times come exclusively from the device, including for equal scores.
+bool freshDecisionEvidence(const QVector<const Row*>& body,const QJsonObject& request,
+                           const QJsonArray& fleet,const QString& selected) {
+    qsizetype pos=0;
+    auto consume=[&](const QString& kind,const QString& car) -> const QJsonObject* {
+        if(pos>=body.size() || body[pos]->kind!=kind || body[pos]->car!=car)return nullptr;
+        return &body[pos++]->record;
+    };
+    QString leader;
+    for(const auto& configured:fleet){
+        const QString car=configured.toObject()["id"].toString();
+        const auto* obs=consume("observation",car);
+        if(!obs)return false;
+        const auto n=obs->value("queue_size").toInteger(-1);
+        if(n<0 || n>body.size()-pos)return false;
+        QVector<QJsonValue> stops;
+        for(qint64 i=0;i<n;++i){
+            const auto* stop=consume("queue_stop",car);
+            if(!stop || stop->value("index").toInteger(-1)!=i)return false;
+            stops.push_back(stop->value("floor"));
+        }
+        if(const auto* excluded=consume("candidate",car)){
+            if(excluded->value("eligible").toBool())return false;
+            continue;
+        }
+        auto floor=obs->value("floor");
+        QJsonValue subtotal;
+        auto leg=[&](const QString& phase,const QJsonValue& destination){
+            const auto* trace=consume("leg",car);
+            if(!trace || trace->value("phase")!=phase || trace->value("from")!=floor ||
+               trace->value("to")!=destination)return false;
+            floor=destination;
+            subtotal=trace->value("subtotal_s");
+            return true;
+        };
+        for(const auto& stop:stops)if(!leg("queue",stop))return false;
+        if(!obs->value("shadow_request_id").isNull() &&
+           (!leg("shadow",obs->value("shadow_src")) || !leg("shadow",obs->value("shadow_dst"))))return false;
+        if(!leg("pickup",request.value("src")) || !leg("destination",request.value("dst")))return false;
+        const auto* candidate=consume("candidate",car);
+        if(!candidate || !candidate->value("eligible").toBool() || candidate->value("score_s")!=subtotal)return false;
+        if(candidate->value("leading").toBool())leader=car;
+    }
+    return !fleet.isEmpty() && pos==body.size() && leader==selected;
+}
+QStringList requestEvidenceIssues(const QVector<Row>& rows,const QJsonArray& fleet) {
+    QStringList issues;
+    const Row* begin=nullptr;
+    const Row* decision=nullptr;
+    bool rejected=false;
+    QVector<const Row*> body;
+    QHash<QString,QString> retained;
+    for(qsizetype i=0;i<rows.size();++i){
+        const auto& row=rows[i];
+        if(row.kind=="hello" || row.kind=="close"){
+            if(begin || (row.kind=="hello" ? i!=0 : i+1!=rows.size()))
+                issues<<"Unexpected session boundary in device record sequence";
+            continue;
+        }
+        if(row.kind=="begin"){
+            if(begin)issues<<"Missing end record for "+begin->request;
+            begin=&row; decision=nullptr; rejected=false; body.clear();continue;
+        }
+        if(!begin || row.request!=begin->request){
+            issues<<"Device record outside its request interval: "+row.request;continue;
+        }
+        if(row.kind=="decision"){
+            if(decision || rejected)issues<<"Unexpected decision order for "+row.request;
+            decision=&row;
+            if(row.record["retained"].toBool()){
+                if(!body.isEmpty() || retained.value(row.request)!=row.car)
+                    issues<<"Replay lacks its matching original device decision: "+row.request;
+            }else{
+                if(retained.contains(row.request) || !freshDecisionEvidence(body,begin->record,fleet,row.car))
+                    issues<<"Missing or inconsistent candidate calculations for "+row.request;
+                retained.insert(row.request,row.car);
+            }
+        }else if(row.kind=="rejected"){
+            if(rejected)issues<<"Duplicate rejection for "+row.request;
+            rejected=true; // A final choice can precede a later protocol/storage rejection.
+        }else if(row.kind=="end"){
+            if(!decision && !rejected)issues<<"Missing decision or rejection for "+row.request;
+            if(decision && !row.record["duration_us"].isDouble())
+                issues<<"Missing device allocation duration for "+row.request;
+            begin=nullptr;
+        }else{
+            if(decision || rejected)issues<<"Late calculation after request outcome: "+row.request;
+            body.append(&row);
+        }
+    }
+    if(begin)issues<<"Missing end record for "+begin->request;
+    return issues;
+}
 SaveResult writeReport(Report r) {
     if (r.folder.isEmpty())
         return {{}, "Could not create the private run directory"};
     std::sort(r.rows.begin(), r.rows.end(), [](const Row &a, const Row &b) { return a.seq < b.seq; });
-    QStringList issues;
+    QStringList issues=requestEvidenceIssues(r.rows,r.config["building"].toObject()["elevators"].toArray());
     QJsonObject hardware;
     QHash<QString, int> began, ended, choices;
     QHash<QString, QString> deviceChoices;
@@ -253,7 +348,7 @@ SaveResult writeReport(Report r) {
     QString evidenceRows, tripRows, timingRows, attemptRows;
     qint64 highest = 0, drops = 0;
     bool footer = false;
-    QSet<QString> expected;
+    QSet<QString> expected,received,timed,released;
     for (const auto &row : r.rows) {
         highest = row.seq;
         const auto &obj = row.record;
@@ -336,9 +431,15 @@ SaveResult writeReport(Report r) {
             attempts.append(attempt);
         }
         for (auto &event : result.journal.records())
-            if (event.kind == EventKind::request_released ||
-                event.kind == EventKind::remote_response_received)
-                expected.insert(str(event.attempt_id));
+            if (event.kind == EventKind::request_released || event.kind == EventKind::remote_response_received) {
+                const auto id=str(event.attempt_id);
+                if(event.kind==EventKind::remote_response_received) {
+                    expected.insert(id);
+                    received.insert(id);
+                } else {
+                    released.insert(id);
+                }
+            }
     } else
         issues << "Terminal PC passenger evidence unavailable";
     for (const auto &v : r.rtts) {
@@ -347,6 +448,7 @@ SaveResult writeReport(Report r) {
             continue;
         const auto id = o["request_id"].toString();
         expected.insert(id);
+        timed.insert(id);
         auto ms = o["round_trip_ms"].toDouble();
         roundTrips.push_back(ms);
         if (o.contains("elevator_id") && deviceChoices.value(id) != o["elevator_id"].toString())
@@ -354,6 +456,7 @@ SaveResult writeReport(Report r) {
         timingRows += "<tr>" + cell(id) + cell(o["elevator_id"].toString()) +
                       cell(QString::number(ms, 'g', 12)) + "</tr>";
     }
+    for(const auto& id:received-timed)issues<<"Missing PC round-trip sample for "+id;
     for (auto i = began.cbegin(); i != began.cend(); ++i)
         expected.insert(i.key());
     for (auto i = ended.cbegin(); i != ended.cend(); ++i)
@@ -362,11 +465,15 @@ SaveResult writeReport(Report r) {
         expected.insert(i.key());
     QStringList incompleteRequests;
     for (const auto &id : expected)
-        if (!began.value(id) || ended.value(id) != began.value(id) || choices.value(id) != began.value(id))
+        if (!began.value(id) || ended.value(id) != began.value(id) || !choices.value(id))
             incompleteRequests << id;
     incompleteRequests.sort();
     if (!incompleteRequests.isEmpty())
         issues << "Missing or incomplete request records: " + incompleteRequests.join(", ");
+    // A PC release may stop before wire dispatch (infeasible, cancelled or queued).
+    QStringList unconfirmed;
+    for(const auto& id:released)if(!began.contains(id) && !received.contains(id))unconfirmed<<id;
+    unconfirmed.sort();
     issues.removeDuplicates();
     QJsonObject summary{{"session", r.session},
                         {"started_utc", r.started},
@@ -374,6 +481,7 @@ SaveResult writeReport(Report r) {
                         {"run_status", r.status},
                         {"device_footer", footerFields},
                         {"trace_complete", issues.isEmpty()},
+                        {"released_without_confirmed_device_execution",QJsonArray::fromStringList(unconfirmed)},
                         {"trace_issues", QJsonArray::fromStringList(issues)},
                         {"records", r.rows.size()},
                         {"sequence_gaps", missing},
@@ -476,7 +584,8 @@ class TraceWindow::State {
     Report report;
     QSet<qint64> seen;
     int bytes = 0;
-    qint64 highest = 0, drops = 0;
+    qint64 highest = 0, drops = 0, footerSequence = 0;
+    bool footerReceived() const { return footerSequence>0 && footerSequence==highest && highest==seen.size(); }
     bool ending = false, saving = false, done = false;
     QString path;
     std::future<SaveResult> saveTask;
@@ -578,12 +687,15 @@ TraceWindow::TraceWindow(QString session, QString bindIPv4, quint16 port, QJsonO
             if (s_->saveTask.valid() &&
                 s_->saveTask.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
                 completed();
-        } else
+        } else {
             receive(64);
+            if(s_->ending && s_->footerReceived())save();
+        }
     });
     s.poll.start(20);
 }
 TraceWindow::~TraceWindow() { finishNow(); }
+bool TraceWindow::finalized() const { return s_->done; }
 quint16 TraceWindow::boundPort() const { return s_->socket.localPort(); }
 QString TraceWindow::reportPath() const { return s_->path; }
 void TraceWindow::setConfiguration(QJsonObject cfg) {
@@ -646,8 +758,10 @@ void TraceWindow::receive(int budget) {
         s.bytes += data.size();
         s.seen.insert(seq);
         s.highest = qMax(s.highest, seq);
-        if (kind == "close")
+        if (kind == "close") {
             s.drops = values["dropped"].toInteger();
+            s.footerSequence = seq;
+        }
         s.model.add({seq, time, kind, id, values["elevator_id"].toString(), details(values), record});
     }
     if (s.model.rows.size() != before || s.report.invalid || s.report.overflow) {
@@ -673,7 +787,8 @@ void TraceWindow::finish(QString status, std::shared_ptr<const RunResult> result
     s.report.result = std::move(result);
     for (const auto &v : pcRoundTrips)
         s.report.rtts.push_back(only(v.toObject(), {"request_id", "elevator_id", "round_trip_ms"}));
-    s.drain.start(350);
+    // The sender may drain for up to 750 ms at close. Allow for LAN delivery.
+    s.drain.start(s.socket.state()==QAbstractSocket::BoundState ? 1000 : 0);
 }
 void TraceWindow::save() {
     auto &s = *s_;
@@ -722,6 +837,14 @@ void TraceWindow::finishNow() {
         return;
     if (!s_->ending)
         finish("Interrupted before a terminal PC result");
+    // Forced destruction cannot schedule another GUI callback. Use the remainder
+    // of the same bounded deadline, including queued datagrams. Normal close is asynchronous.
+    QDeadlineTimer limit(qMax(0,s_->drain.remainingTime()));
+    while(!s_->saving && s_->socket.state()==QAbstractSocket::BoundState && !limit.hasExpired()){
+        receive(1024);
+        if(s_->footerReceived())break;
+        if(!s_->socket.hasPendingDatagrams() && !s_->socket.waitForReadyRead(int(limit.remainingTime())))break;
+    }
     save();
     completed();
 }

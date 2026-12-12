@@ -35,6 +35,7 @@ private:
     void finishTrace(const QString& status, std::shared_ptr<const RunResult> result={});
     std::shared_ptr<GuiTraceEvidence> trace_;
     QPointer<TraceWindow> trace_window_;
+    bool close_pending_ = false;
     QCheckBox* trace_toggle_;
     QPushButton* open_report_;
     std::shared_ptr<PresentationMailbox> mailbox_=std::make_shared<PresentationMailbox>();

@@ -1,8 +1,6 @@
 #include "smartelevator/output_csv.hpp"
-#include <atomic>
-#include <chrono>
+#include "smartelevator/csv_file.hpp"
 #include <cmath>
-#include <fstream>
 #include <iomanip>
 #include <locale>
 #include <map>
@@ -29,12 +27,6 @@ struct Visit {
     double opened=0;
 };
 struct Row { double time; unsigned event; const RequestAttempt* attempt; };
-Result<std::size_t> writeBytes(std::ostream& out,const std::string& bytes) {
-    try {out.write(bytes.data(),static_cast<std::streamsize>(bytes.size()));out.flush();}
-    catch(const std::ios_base::failure&){return Error{ErrorCode::io,"CSV stream write/flush failed"};}
-    if(!out)return Error{ErrorCode::io,"CSV stream write/flush failed"};
-    return bytes.size();
-}
 Result<std::string> construct(const RunResult& run) {
     for(const auto& e:run.journal.records()) {
         if(e.kind==EventKind::pickup_failed)return rejected("failed pickup cannot supply three truthful rows (C-02/C-03)");
@@ -163,40 +155,16 @@ Result<std::string> construct(const RunResult& run) {
     if(!out)return Error{ErrorCode::io,"CSV construction failed"};
     return out.str();
 }
-struct Staging {
-    std::filesystem::path directory,payload;
-    ~Staging(){std::error_code ignored;if(!payload.empty())std::filesystem::remove(payload,ignored);if(!directory.empty())std::filesystem::remove(directory,ignored);}
-};
 }
 Result<std::string> outputCsv(const RunResult& run) {
     try{return construct(run);}catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"CSV export memory exhausted"};}
 }
 Result<std::size_t> writeOutputCsv(std::ostream& out,const RunResult& run) {
     auto csv=outputCsv(run);if(auto* e=std::get_if<Error>(&csv))return *e;
-    return writeBytes(out,std::get<std::string>(csv));
+    return writeCsvBytes(out,std::get<std::string>(csv));
 }
 Result<std::size_t> publishOutputCsv(const std::filesystem::path& destination,const RunResult& run) {
     auto csv=outputCsv(run);if(auto* e=std::get_if<Error>(&csv))return *e;
-    try {
-        if(destination.empty()||destination.filename().empty())return Error{ErrorCode::io,"Invalid CSV destination"};
-        const auto parent=destination.has_parent_path()?destination.parent_path():std::filesystem::path(".");
-        Staging staging;static std::atomic<std::uint64_t> serial{0};
-        for(unsigned retry=0;retry<64;++retry) {
-            auto candidate=parent/(".elevator-export-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+"-"+std::to_string(serial++));
-            std::error_code ec;
-            if(std::filesystem::create_directory(candidate,ec)){staging.directory=std::move(candidate);break;}
-            if(ec)return Error{ErrorCode::io,"Cannot create CSV staging directory: "+ec.message()};
-        }
-        if(staging.directory.empty())return Error{ErrorCode::io,"CSV staging names exhausted"};
-        staging.payload=staging.directory/"payload";
-        const auto& bytes=std::get<std::string>(csv);
-        std::ofstream out(staging.payload,std::ios::binary|std::ios::out);
-        auto written=writeBytes(out,bytes);if(auto* error=std::get_if<Error>(&written))return *error;
-        out.close();if(!out)return Error{ErrorCode::io,"CSV staging close failed"};
-        std::error_code ec;std::filesystem::create_hard_link(staging.payload,destination,ec);
-        if(ec)return Error{ErrorCode::io,"Cannot publish CSV without replacement (existing target or unsupported/I/O path): "+ec.message()};
-        return bytes.size();
-    }catch(const std::filesystem::filesystem_error& e){return Error{ErrorCode::io,"CSV filesystem failure: "+std::string(e.what())};}
-    catch(const std::bad_alloc&){return Error{ErrorCode::resource_limit,"CSV publication memory exhausted"};}
+    return publishCsvBytes(destination,std::get<std::string>(csv),CsvPublication::hard_link);
 }
 } // namespace smartelevator

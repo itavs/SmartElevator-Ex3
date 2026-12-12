@@ -123,6 +123,20 @@ private slots:
         w.findChild<QPushButton*>("resetButton")->click();w.findChild<QLineEdit*>("configPath")->setText("missing-configuration.json");w.findChild<QPushButton*>("startButton")->click();
         QTRY_VERIFY_WITH_TIMEOUT(w.findChild<QLabel*>("runStatus")->text().startsWith("Error:"),5000);QVERIFY(!w.latest(0));
     }
+    void standaloneNearest(){
+        MainWindow w;
+        w.show();
+        w.findChild<QComboBox*>("allocationPolicy")->setCurrentIndex(1);
+        w.findChild<QSpinBox*>("requestCount")->setValue(1);
+        w.findChild<QLineEdit*>("horizonSeconds")->setText("0");
+        w.findChild<QComboBox*>("playbackSpeed")->setCurrentIndex(4);
+        w.findChild<QPushButton*>("startButton")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(w.completedResult(1),5000);
+        QCOMPARE(w.completedResult(1)->outcome,RunOutcome::completed);
+        QCOMPARE(w.completedResult(1)->evaluation.completed,std::size_t(1));
+        QVERIFY(!w.latest(0));QVERIFY(!w.completedResult(0));
+        QVERIFY(w.findChild<QWidget*>("nearestBuilding")->isVisible());
+    }
     void cancellationResetAndShutdown(){
         auto w=std::make_unique<MainWindow>();w->show();w->findChild<QComboBox*>("playbackSpeed")->setCurrentIndex(0);w->findChild<QPushButton*>("startButton")->click();
         QTRY_VERIFY_WITH_TIMEOUT(w->latest(0),10000);w->findChild<QPushButton*>("stopButton")->click();QTRY_VERIFY_WITH_TIMEOUT(w->latest(0)->terminal,5000);QCOMPARE(w->latest(0)->status,std::string("Cancelled"));QVERIFY(!w->latest(0)->evaluation.total_s);

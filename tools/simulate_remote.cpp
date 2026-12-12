@@ -47,13 +47,20 @@ int main(int argc, char **argv) {
             if (raw.size() > transport::max_frame)
                 throw std::runtime_error("Remote config exceeds admission limit");
         }
+        if (input.bad())
+            throw std::runtime_error("Cannot read the complete configuration");
         auto config = take(transport::decodeConfiguration(raw));
         auto count = take(parseRequestCount(argv[2]));
         auto horizon = take(parseHorizonMilliseconds(argv[3]));
         std::size_t end = 0;
         const double weight = std::stod(argv[4], &end);
         if (end != std::string(argv[4]).size())
-            return 2;
+            throw std::runtime_error("PASSENGER_KG must be a positive finite number");
+        const RunSettings settings{weight};
+        take(validateRunSettings(settings));
+        if (count > transport::core_limits.history_entries ||
+            config.building.elevators.size() > transport::core_limits.elevators)
+            throw std::runtime_error("Remote profile admits at most 64 original passengers and four elevators");
         const std::string_view port_text = argv[5];
         std::uint16_t tcp_port = 0;
         const auto port_end = port_text.data() + port_text.size();
@@ -63,10 +70,11 @@ int main(int argc, char **argv) {
         auto originals = take(generateRequests(config, {count, horizon}));
         auto endpoint = take(private_bind ? makeRemoteEndpoint(tcp_port, *private_bind)
                                           : makeRemoteEndpoint(tcp_port));
-        std::cout << "Remote ETD live 1x; listening on " << private_bind.value_or("127.0.0.1")
-                  << ':' << endpoint->port() << std::endl;
+        const auto listening_port = endpoint->port();
         auto session = take(
-            RunSession::prepareRemote(std::move(raw), originals, RunSettings{weight}, std::move(endpoint)));
+            RunSession::prepareRemote(std::move(raw), originals, settings, std::move(endpoint)));
+        std::cout << "Remote ETD live 1x; listening on " << private_bind.value_or("127.0.0.1")
+                  << ':' << listening_port << std::endl;
         session->resume();
         while (!session->terminal()) {
             take(session->advance());
@@ -82,9 +90,10 @@ int main(int argc, char **argv) {
         else
             std::cout << " INCOMPLETE partial_sum_s=" << result.evaluation.partial_sum_s;
         std::cout << '\n' << result.reason << '\n';
-        if (output)
-            std::cout << "Exported " << take(publishOutputCsv(std::filesystem::u8path(*output), result))
-                      << " bytes\n";
+        if (output) {
+            const auto bytes = take(publishOutputCsv(std::filesystem::u8path(*output), result));
+            std::cout << "Exported " << bytes << " bytes\n";
+        }
         return result.outcome == RunOutcome::completed ? 0 : 1;
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';

@@ -3,11 +3,22 @@
 #include "process_peer.hpp"
 #include <QFile>
 #include <QFileInfo>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QTemporaryDir>
 #include <QProcess>
 #include <QJsonDocument>
 #include <QtTest>
 using namespace smartelevator;
+class ReportOpener : public QObject {
+    Q_OBJECT
+public:
+    QUrl opened;
+    ReportOpener(){QDesktopServices::setUrlHandler("file",this,"record");}
+    ~ReportOpener(){QDesktopServices::unsetUrlHandler("file");}
+public slots:
+    void record(const QUrl& url){opened=url;}
+};
 class RemoteGuiTests : public QObject {
     Q_OBJECT
     QTemporaryDir directory;
@@ -91,11 +102,11 @@ class RemoteGuiTests : public QObject {
         address->setText("0.0.0.0");
         start->click();
         QTRY_VERIFY(w.findChild<QLabel*>("runStatus")->text().contains("private IPv4"));
-        QVERIFY(start->isEnabled());
         QVERIFY(!w.latest(0) && !w.latest(1));
         auto* failedTrace=w.findChild<TraceWindow*>();
         QVERIFY(failedTrace);
         QTRY_VERIFY_WITH_TIMEOUT(!failedTrace->reportPath().isEmpty(),3000);
+        QVERIFY(start->isEnabled());
         QFile summaryFile(QFileInfo(failedTrace->reportPath()).dir().filePath("summary.json"));
         QVERIFY(summaryFile.open(QIODevice::ReadOnly));
         const auto summary=QJsonDocument::fromJson(summaryFile.readAll()).object();
@@ -107,17 +118,25 @@ class RemoteGuiTests : public QObject {
     void cliOptionsAndCompleteRun_data() {
         QTest::addColumn<bool>("lan");
         QTest::addColumn<bool>("outputFirst");
-        QTest::newRow("legacy loopback export") << false << true;
-        QTest::newRow("private bind before export") << true << false;
-        QTest::newRow("export before private bind") << true << true;
+        QTest::addColumn<bool>("existingFile");
+        QTest::newRow("legacy loopback export") << false << true << false;
+        QTest::newRow("private bind before export") << true << false << false;
+        QTest::newRow("export before private bind") << true << true << false;
+        QTest::newRow("refused loopback export") << false << true << true;
     }
     void cliOptionsAndCompleteRun() {
         QFETCH(bool, lan);
         QFETCH(bool, outputFirst);
+        QFETCH(bool, existingFile);
         const QString address = lan ? qEnvironmentVariable("SMART_ELEVATOR_TEST_PRIVATE_IPV4") : "127.0.0.1";
         if (address.isEmpty())
             QSKIP("Host-only test interface not selected.");
         const auto csv = directory.filePath(QString::fromLatin1(QTest::currentDataTag()) + ".csv");
+        if (existingFile) {
+            QFile original(csv);
+            QVERIFY(original.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+            QCOMPARE(original.write("original"), 8);
+        }
         QStringList args{fixture, "1", "0", "70", "0"};
         const QStringList output{"--output", csv};
         if (outputFirst) args += output;
@@ -137,8 +156,15 @@ class RemoteGuiTests : public QObject {
         QTRY_COMPARE_WITH_TIMEOUT(cli.state(), QProcess::NotRunning, 6000);
         QTRY_COMPARE(peer.state(), QProcess::NotRunning);
         QCOMPARE(peer.exitCode(), 0);
-        QCOMPARE(cli.exitCode(), 0);
-        QVERIFY(cli.readAllStandardOutput().contains("completed=1"));
+        QCOMPARE(cli.exitCode(), existingFile ? 2 : 0);
+        const auto text=cli.readAllStandardOutput();
+        QVERIFY(text.contains("completed=1"));
+        QCOMPARE(text.contains("Exported "), !existingFile);
+        if (existingFile) {
+            QFile original(csv);
+            QVERIFY(original.open(QIODevice::ReadOnly));
+            QCOMPARE(original.readAll(), QByteArray("original"));
+        }
         QVERIFY(QFileInfo(csv).size() > 0);
     }
     void cliInvalidLanArguments() {
@@ -199,6 +225,9 @@ class RemoteGuiTests : public QObject {
         }
         if(traced){
             QTRY_VERIFY_WITH_TIMEOUT(!w.findChild<QPushButton*>("openTraceReport")->isHidden(),3000);
+            ReportOpener opener;
+            w.findChild<QPushButton*>("openTraceReport")->click();
+            QCOMPARE(opener.opened.toLocalFile(),trace->reportPath());
             QFile file(QFileInfo(trace->reportPath()).dir().filePath("summary.json"));
             QVERIFY(file.open(QIODevice::ReadOnly));
             auto summary=QJsonDocument::fromJson(file.readAll()).object();
@@ -211,6 +240,36 @@ class RemoteGuiTests : public QObject {
                 QVERIFY(sample["round_trip_ms"].toDouble()>=290);
             }
         }
+    }
+    void tracedResetAndClose(){
+        const auto address=qEnvironmentVariable("SMART_ELEVATOR_TEST_PRIVATE_IPV4");
+        if(address.isEmpty())QSKIP("Requires an assigned private host-only interface");
+        MainWindow w;
+        w.show();
+        configure(w);
+        w.findChild<QComboBox*>("allocationPolicy")->setCurrentIndex(remoteLanSelection);
+        w.findChild<QLineEdit*>("privateBindAddress")->setText(address);
+        auto* start=w.findChild<QPushButton*>("startButton");
+        start->click();
+        QTRY_VERIFY_WITH_TIMEOUT(w.latest(0) && w.latest(0)->remote_port,3000);
+        auto* trace=w.findChild<TraceWindow*>();QVERIFY(trace);
+        QSignalSpy first(trace,&TraceWindow::reportSaved);
+        w.findChild<QPushButton*>("resetButton")->click();
+        QVERIFY(!start->isEnabled());
+        QTRY_COMPARE_WITH_TIMEOUT(first.size(),1,3000);
+        QVERIFY(start->isEnabled());
+        QVERIFY(w.findChild<QPushButton*>("openTraceReport")->isHidden());
+        const auto firstFile=trace->reportPath();
+        QFile summary(QFileInfo(firstFile).dir().filePath("summary.json"));QVERIFY(summary.open(QIODevice::ReadOnly));
+        QCOMPARE(QJsonDocument::fromJson(summary.readAll()).object()["run_status"].toString(),"Cancelled");
+        start->click();
+        QTRY_VERIFY_WITH_TIMEOUT(w.latest(0) && w.latest(0)->remote_port,3000);
+        auto* next=w.findChild<TraceWindow*>();QVERIFY(next);
+        QSignalSpy second(next,&TraceWindow::reportSaved);
+        w.close();
+        QTRY_COMPARE_WITH_TIMEOUT(second.size(),1,3000);
+        QVERIFY(next->reportPath()!=firstFile && QFileInfo::exists(next->reportPath()));
+        QTRY_VERIFY(!w.isVisible());
     }
     void pendingCancelResetAndClose() {
         auto w = std::make_unique<MainWindow>();

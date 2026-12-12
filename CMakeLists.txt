@@ -23,7 +23,9 @@ target_link_libraries(pc_physics PUBLIC pc_simulation_values)
 add_library(pc_run src/pc_simulation/run_coordinator.cpp)
 target_link_libraries(pc_run PUBLIC pc_physics pc_evidence local_allocation scenario_source pc_config)
 add_library(pc_output src/pc_adapters/output_csv.cpp)
-target_link_libraries(pc_output PUBLIC pc_run)
+add_library(csv_file src/pc_adapters/csv_file.cpp)
+target_link_libraries(csv_file PUBLIC elevator_domain)
+target_link_libraries(pc_output PUBLIC pc_run PRIVATE csv_file)
 add_library(pc_config src/pc_adapters/config.cpp)
 target_include_directories(pc_config PUBLIC include PRIVATE third_party/nlohmann_json)
 target_link_libraries(pc_config PUBLIC elevator_domain)
@@ -47,7 +49,7 @@ target_link_libraries(allocation_transport_peer PRIVATE allocation_peer)
 add_library(request_generator src/pc_simulation/generator.cpp)
 target_link_libraries(request_generator PUBLIC elevator_domain)
 add_executable(generate_requests tools/generate_requests.cpp)
-target_link_libraries(generate_requests PRIVATE pc_config request_generator)
+target_link_libraries(generate_requests PRIVATE pc_config request_generator csv_file)
 add_executable(allocation_harness tools/allocation_harness.cpp)
 target_link_libraries(allocation_harness PRIVATE local_allocation scenario_source pc_config request_generator)
 add_executable(simulate tools/simulate.cpp)
@@ -98,6 +100,7 @@ if(BUILD_TESTING)
   add_test(NAME output_csv_tests COMMAND output_csv_tests ${CMAKE_CURRENT_BINARY_DIR})
   add_test(NAME output_cli_tests COMMAND ${CMAKE_COMMAND}
     -DPROGRAM=$<TARGET_FILE:simulate>
+    -DREMOTE_PROGRAM=$<TARGET_FILE:simulate_remote>
     -DCONFIG=${CMAKE_CURRENT_SOURCE_DIR}/examples/simulation-config.example.json
     -DTEST_DIR=${CMAKE_CURRENT_BINARY_DIR}
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/output_cli_test.cmake)

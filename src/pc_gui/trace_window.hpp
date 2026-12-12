@@ -16,6 +16,7 @@ class TraceWindow final : public QDialog {
     void setConfiguration(QJsonObject config);
     void finish(QString status, std::shared_ptr<const RunResult> result = {}, QJsonArray pcRoundTrips = {});
     void finishNow();
+    bool finalized() const;
     QString reportPath() const;
   signals:
     void reportSaved(QString htmlPath);

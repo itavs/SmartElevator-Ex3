@@ -388,10 +388,18 @@ MainWindow::~MainWindow(){
 }
 void MainWindow::closeEvent(QCloseEvent* event){
     interruptTrace();
-    if(trace_window_){
-        trace_window_->finishNow();
-        trace_window_->hide();
+    if(trace_window_ && !trace_window_->finalized()){
+        event->ignore();
+        if(!close_pending_){
+            close_pending_=true;
+            setEnabled(false);
+            connect(trace_window_,&TraceWindow::reportSaved,this,[this]{
+                QTimer::singleShot(0,this,[this]{close();});
+            });
+        }
+        return;
     }
+    if(trace_window_)trace_window_->hide();
     QMainWindow::closeEvent(event);
 }
 void MainWindow::finishTrace(const QString& status,std::shared_ptr<const RunResult> result){
@@ -436,7 +444,7 @@ void MainWindow::selectMode(){
 }
 void MainWindow::updateControls(bool active){
     const int selection=policy_->currentIndex();
-    start_->setEnabled(!active);
+    start_->setEnabled(!active && (!trace_window_ || trace_window_->finalized()));
     pause_->setEnabled(active);
     resume_->setEnabled(active);
     step_->setEnabled(active);
@@ -450,6 +458,7 @@ void MainWindow::updateControls(bool active){
 void MainWindow::clearDisplay(){
     pending_remote_step_.reset();
     ++generation_;
+    open_report_->hide();
     mailbox_->reset(generation_);
     latest_={};
     for(auto* pane:panes_)pane->clear();
@@ -469,17 +478,15 @@ void MainWindow::start(){
     const int policy=policy_->currentIndex();
     auto port=static_cast<std::uint16_t>(remote_port_->value());
     if(policy==remoteLanSelection && trace_toggle_->isChecked()){
-        if(trace_window_){
-            trace_window_->finishNow();
-            delete trace_window_.data();
-        }
+        if(trace_window_)delete trace_window_.data();
         open_report_->hide();
         trace_=std::make_shared<GuiTraceEvidence>();
         trace_->session="TE1_"+QUuid::createUuid().toString(QUuid::Id128);
         QJsonObject scenario{{"count",int(count)},{"horizon_s",horizon},{"passenger_weight_kg",weight}};
         trace_window_=new TraceWindow(trace_->session,address,port,{},scenario,this);
-        connect(trace_window_,&TraceWindow::reportSaved,this,[this](const QString& file){
-            open_report_->setVisible(!file.isEmpty());
+        connect(trace_window_,&TraceWindow::reportSaved,this,[this,g](const QString& file){
+            open_report_->setVisible(g==generation_ && !file.isEmpty());
+            if(!close_pending_)start_->setEnabled(true);
         });
         if(!port)port=trace_window_->boundPort();
         trace_window_->show();

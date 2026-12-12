@@ -68,13 +68,8 @@ class RemoteEndpoint final : public AllocationEndpoint {
                             auto reply = client->receiveResponse();
                             if (auto *e = std::get_if<Error>(&reply))
                                 result = *e;
-                            else {
+                            else
                                 response = std::get<Response>(std::move(reply));
-                                if (trace.on_round_trip && client->lastRequestRoundTripMs()) {
-                                    try { trace.on_round_trip(*response, *client->lastRequestRoundTripMs()); }
-                                    catch (...) { /* Diagnostic loss must not change an allocation. */ }
-                                }
-                            }
                         }
                     } else
                         result = client->close();
@@ -92,6 +87,13 @@ class RemoteEndpoint final : public AllocationEndpoint {
                             s->ready = false;
                             s->stop->store(true);
                         }
+                    }
+                    // Publish the authoritative receipt before doing optional diagnostics.
+                    // The worker owns the protocol client and its retained response.
+                    if (!failed && command.kind == EndpointKind::response && trace.on_round_trip &&
+                        client->lastRequestRoundTripMs()) {
+                        try { trace.on_round_trip(*client->lastResponse(), *client->lastRequestRoundTripMs()); }
+                        catch (...) { /* Diagnostic loss must not change an allocation. */ }
                     }
                     if (failed || command.kind == EndpointKind::closed)
                         break;

@@ -32,10 +32,17 @@ QJsonObject summary(TraceWindow &w) {
 class TraceTests : public QObject {
     Q_OBJECT
   private slots:
+    void captureAndReport_data(){
+        QTest::addColumn<bool>("omitCalculations");
+        QTest::newRow("complete device calculations")<<false;
+        QTest::newRow("contiguous packets with omitted calculations")<<true;
+    }
     void captureAndReport() {
+        QFETCH(bool,omitCalculations);
         QTemporaryDir dir;
-        TraceWindow w(token, "127.0.0.1", 0, {{"password", "EXCLUDE_FROM_REPORT"}}, {{"count", 1}}, nullptr,
-                      dir.path());
+        QJsonObject building{{"elevators",QJsonArray{QJsonObject{{"id","<A>"}}}}};
+        TraceWindow w(token, "127.0.0.1", 0, {{"building",building},{"password", "EXCLUDE_FROM_REPORT"}},
+                      {{"count", 1}}, nullptr,dir.path());
         QVERIFY(w.boundPort());
         w.show();
         QUdpSocket sender;
@@ -46,9 +53,18 @@ class TraceTests : public QObject {
               {"wifi_key", "EXCLUDE_FROM_REPORT"}},
              "");
         send(sender, w, 2, "begin", {{"src", 0}, {"dst", 2}, {"time_s", 1}});
-        send(sender, w, 4, "decision",
+        int candidateSeq=3;
+        if(!omitCalculations){
+            send(sender,w,candidateSeq++,"observation",{{"elevator_id","<A>"},{"floor",0},{"time_s",0},
+                {"queue_size",0},{"persons",1},{"load_kg",70},{"shadow_request_id",QJsonValue::Null}});
+            send(sender,w,candidateSeq++,"leg",{{"elevator_id","<A>"},{"phase","pickup"},{"from",0},{"to",0},
+                {"travel_s",0},{"door_open_s",0.25},{"service_s",0.75},{"door_close_s",0.25},{"subtotal_s",1.25}});
+            send(sender,w,candidateSeq++,"leg",{{"elevator_id","<A>"},{"phase","destination"},{"from",0},{"to",2},
+                {"travel_s",2.75},{"door_open_s",0.25},{"service_s",0},{"door_close_s",0},{"subtotal_s",4.25}});
+        }
+        send(sender, w, candidateSeq+1, "decision",
              {{"elevator_id", "<A>"}, {"reason", "smallest ETD"}, {"retained", false}});
-        send(sender, w, 3, "candidate",
+        send(sender, w, candidateSeq, "candidate",
              {{"elevator_id", "<A>"},
               {"score_s", 4.25},
               {"eligible", true},
@@ -56,7 +72,7 @@ class TraceTests : public QObject {
               {"risk", false},
               {"leading", true},
               {"full", false}});
-        send(sender, w, 3, "candidate",
+        send(sender, w, candidateSeq, "candidate",
              {{"elevator_id", "<A>"},
               {"score_s", 4.25},
               {"eligible", true},
@@ -66,24 +82,30 @@ class TraceTests : public QObject {
               {"full", false}});
         auto *view = w.findChild<QTableView *>("deviceTraceTable");
         QVERIFY(view);
-        QTRY_COMPARE(view->model()->rowCount(), 4);
+        QTRY_COMPARE(view->model()->rowCount(), candidateSeq+1);
         w.findChild<QLineEdit *>("traceSearch")->setText("4.25");
-        QCOMPARE(view->model()->rowCount(), 1);
+        QCOMPARE(view->model()->rowCount(), omitCalculations?1:2);
         auto result = std::make_shared<RunResult>(10);
         result->outcome = RunOutcome::cancelled;
+        const auto released = result->journal.record(
+            {EventKind::request_released, 2, 2, 0, 0, "QueuedAtCancellation", "", 0});
+        QVERIFY(!std::holds_alternative<Error>(released));
         QSignalSpy saved(&w, &TraceWindow::reportSaved);
         w.finish("Cancelled", result, {{QJsonObject{{"request_id", "R1"}, {"round_trip_ms", 12.5}}}});
-        send(sender, w, 5, "end",
+        send(sender, w, candidateSeq+2, "end",
              {{"duration_us", 25},
               {"stack_free_min_bytes", 700},
               {"heap_free_bytes", 250000},
               {"heap_min_bytes", 220000}});
-        send(sender, w, 6, "close", {{"dropped", 0}, {"normal", true}}, "");
+        QTimer::singleShot(500, &w, [&]{send(sender, w, candidateSeq+3, "close", {{"dropped", 0}, {"normal", true}}, "");});
         QTRY_COMPARE(saved.count(), 1);
         auto s = summary(w);
-        QCOMPARE(s["records"].toInt(), 6);
+        QCOMPARE(s["records"].toInt(), candidateSeq+3);
         QCOMPARE(s["duplicate_packets"].toInt(), 1);
-        QVERIFY(s["trace_complete"].toBool());
+        QCOMPARE(s["trace_complete"].toBool(), !omitCalculations);
+        QCOMPARE(s["released_without_confirmed_device_execution"].toArray(),
+                 QJsonArray{QStringLiteral("QueuedAtCancellation")});
+        if(omitCalculations) QVERIFY(s["trace_issues"].toArray().first().toString().contains("candidate calculations"));
         QCOMPARE(s["run_status"].toString(), "Cancelled");
         QCOMPARE(s["pc_request_round_trip_ms"].toObject()["median"].toDouble(), 12.5);
         QCOMPARE(s["allocator_elapsed_us"].toObject()["median"].toInt(), 25);
@@ -93,7 +115,7 @@ class TraceTests : public QObject {
         auto evidence = read(QFileInfo(w.reportPath()).dir().filePath("allocation_trace.jsonl"));
         QVERIFY(!evidence.contains("EXCLUDE_FROM_REPORT"));
         auto rows = evidence.trimmed().split('\n');
-        QCOMPARE(rows.size(), 6);
+        QCOMPARE(rows.size(), candidateSeq+3);
         for (int i = 0; i < rows.size(); ++i)
             QCOMPARE(QJsonDocument::fromJson(rows[i]).object()["seq"].toInt(), i + 1);
     }
