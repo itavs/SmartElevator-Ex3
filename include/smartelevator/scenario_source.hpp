@@ -2,13 +2,16 @@
 #include "allocation_values.hpp"
 
 namespace smartelevator {
-// PC-only original generated cohort. Never passed to the allocation core.
-// Retry attempts will be released by RunCoordinator in 8B, not inserted here.
+// PC-only validation used by both external CSV input and the release source.
+Result<void> validateOriginalCohort(const std::vector<Request>& originals, const SimulationConfig& config,
+                                    std::size_t original_limit);
+// Immutable PC-only original cohort, generated or imported. RunCoordinator
+// releases retries separately. The allocation core sees individual releases.
 class ScenarioSource {
 public:
     explicit ScenarioSource(std::size_t original_limit): limit_(original_limit) {}
     Result<void> load(const std::vector<Request>& originals,const SimulationConfig& config);
-    // Caller-supplied release boundary in the generated millisecond subset;
+    // Caller-supplied release boundary on the supported millisecond grid;
     // does not advance or define a physical virtual clock.
     Result<std::optional<OnlineRequest>> releaseNext(std::uint64_t boundary_ms);
     const std::vector<Request>& originalCohort() const {return originals_;}

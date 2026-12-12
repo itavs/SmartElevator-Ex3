@@ -137,6 +137,55 @@ private slots:
         QVERIFY(!w.latest(0));QVERIFY(!w.completedResult(0));
         QVERIFY(w.findChild<QWidget*>("nearestBuilding")->isVisible());
     }
+    void localImportedDemand_data(){
+        QTest::addColumn<int>("mode");
+        QTest::newRow("ETD")<<0;
+        QTest::newRow("Nearest")<<1;
+        QTest::newRow("Compare")<<2;
+    }
+    void localImportedDemand(){
+        QFETCH(int,mode);
+        QTemporaryDir d;
+        const QString path=d.filePath(QString::fromUtf8("originals testé.csv"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("request_id,time_s,src,dst\n\"E,01\",0.125,0,2\nE-02,0.125,2,0\n");
+        file.close();
+        MainWindow w;
+        w.show();
+        w.findChild<QComboBox*>("allocationPolicy")->setCurrentIndex(mode);
+        w.findChild<QComboBox*>("playbackSpeed")->setCurrentIndex(4);
+        auto* count=w.findChild<QSpinBox*>("requestCount");
+        count->setValue(5000);
+        auto* horizon=w.findChild<QLineEdit*>("horizonSeconds");
+        horizon->setText("not a generator horizon");
+        auto* source=w.findChild<QComboBox*>("requestSource");
+        auto* input=w.findChild<QLineEdit*>("requestCsvPath");
+        auto* start=w.findChild<QPushButton*>("startButton");
+        auto* status=w.findChild<QLabel*>("requestSourceStatus");
+        QCOMPARE(source->currentIndex(),0);
+        source->setCurrentIndex(1);
+        QVERIFY(!count->isEnabled() && !horizon->isEnabled() && !start->isEnabled());
+        input->setText(d.filePath("missing.csv"));
+        QTRY_VERIFY(status->text().contains("failed"));QVERIFY(!start->isEnabled());
+        input->setText(path);
+        QTRY_VERIFY(status->text().contains("2 validated"));
+        QVERIFY(start->isEnabled());
+        // A validated run uses a snapshot even if the private source subsequently changes.
+        QVERIFY(file.open(QIODevice::Truncate | QIODevice::WriteOnly));
+        file.write("discarded later edit");file.close();
+        start->click();
+        for(std::size_t channel=0;channel<2;++channel){
+            if(mode!=2 && mode!=int(channel))continue;
+            QTRY_VERIFY_WITH_TIMEOUT(w.completedResult(channel),5000);
+            const auto& result=*w.completedResult(channel);
+            QCOMPARE(result.evaluation.completed,std::size_t(2));
+            QCOMPARE(result.registry.trips()[0].original.request_id,std::string("E,01"));
+            QCOMPARE(result.registry.trips()[1].original.time_ms,std::uint64_t(125));
+        }
+        source->setCurrentIndex(0);
+        QVERIFY(count->isEnabled() && horizon->isEnabled());
+    }
     void cancellationResetAndShutdown(){
         auto w=std::make_unique<MainWindow>();w->show();w->findChild<QComboBox*>("playbackSpeed")->setCurrentIndex(0);w->findChild<QPushButton*>("startButton")->click();
         QTRY_VERIFY_WITH_TIMEOUT(w->latest(0),10000);w->findChild<QPushButton*>("stopButton")->click();QTRY_VERIFY_WITH_TIMEOUT(w->latest(0)->terminal,5000);QCOMPARE(w->latest(0)->status,std::string("Cancelled"));QVERIFY(!w->latest(0)->evaluation.total_s);

@@ -661,7 +661,7 @@ TraceWindow::TraceWindow(QString session, QString bindIPv4, quint16 port, QJsonO
     s.report.started = now();
     s.report.session = session;
     s.report.config = publicConfig(config);
-    s.report.scenario = only(scenario, {"count", "horizon_s", "passenger_weight_kg"});
+    s.report.scenario = only(scenario, {"request_source", "count", "horizon_s", "passenger_weight_kg"});
     if (reportsRoot.isEmpty())
         reportsRoot = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
                           .filePath("TraceReports");

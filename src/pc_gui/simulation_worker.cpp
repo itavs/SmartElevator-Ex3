@@ -1,6 +1,7 @@
 #include "simulation_worker.hpp"
 #include "smartelevator/config.hpp"
 #include "smartelevator/generator.hpp"
+#include "smartelevator/request_csv.hpp"
 #include <QThread>
 #include <cmath>
 #include <QFile>
@@ -9,8 +10,42 @@
 #include "smartelevator/transport.hpp"
 
 namespace smartelevator {
+Result<GuiImport> prepareGuiImport(const QString& configPath,const QString& requestPath,int selection) {
+    try {
+        const bool remote=isRemoteSelection(selection);
+        const qint64 limit=remote ? transport::max_frame : 1024*1024;
+        QFile source(configPath);
+        if(!source.open(QIODevice::ReadOnly))
+            return Error{ErrorCode::io,"Cannot open simulation configuration"};
+        const QByteArray bytes=source.read(limit+1);
+        if(source.error()!=QFileDevice::NoError)
+            return Error{ErrorCode::io,"Cannot read simulation configuration"};
+        if(bytes.size()>limit)
+            return Error{ErrorCode::resource_limit,remote ? "Remote configuration exceeds 8192 bytes" : "Configuration exceeds 1 MiB"};
+        auto raw=bytes.toStdString();
+        auto config=remote ? transport::decodeConfiguration(raw) : decodeConfig(raw);
+        if(auto* error=std::get_if<Error>(&config))return *error;
+        auto& model=std::get<SimulationConfig>(config);
+        if(model.building.elevators.size()>(remote ? transport::core_limits.elevators : 64))
+            return Error{ErrorCode::resource_limit,remote ? "Remote profile admits at most four elevators" : "GUI admits at most 64 elevators"};
+#ifdef _WIN32
+        const std::filesystem::path file(requestPath.toStdWString());
+#else
+        const auto file=std::filesystem::u8path(requestPath.toUtf8().toStdString());
+#endif
+        auto requests=remote ? loadRequestCsv(file,model,transport::core_limits.history_entries,transport::max_id)
+                             : loadRequestCsv(file,model,5000);
+        if(auto* error=std::get_if<Error>(&requests))return *error;
+        return GuiImport{std::make_shared<GuiImportedDemand>(GuiImportedDemand{
+            std::move(raw),std::move(model),std::get<std::vector<Request>>(std::move(requests))})};
+    } catch(const std::bad_alloc&) {
+        return Error{ErrorCode::resource_limit,"Could not allocate memory to prepare the imported run"};
+    } catch(const std::filesystem::filesystem_error&) {
+        return Error{ErrorCode::io,"Cannot access the selected requests file"};
+    }
+}
 void SimulationWorker::fail(const std::string& message){if(timer_)timer_->stop();emit fault(generation_,QString::fromStdString(message));}
-void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port,QString private_ipv4,std::shared_ptr<GuiTraceEvidence> trace){
+void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port,QString private_ipv4,std::shared_ptr<GuiTraceEvidence> trace,GuiImport imported){
     reset(generation);
     // Native Windows threads may start with different x87 precision. Match the caller's
     // environment so exact original-clock evaluation agrees with the headless CRT thread.
@@ -22,7 +57,8 @@ void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t
         if(auto* e=std::get_if<Error>(&settings)){fail(e->message);return;}
         std::string raw;
         Result<SimulationConfig> config=Error{ErrorCode::invalid_input,"Missing configuration"};
-        if(isRemoteSelection(selection)){QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>8192){fail("Remote configuration must be readable and at most 8192 bytes.");return;}raw=file.readAll().toStdString();config=decodeConfig(raw);}
+        if(imported){config=imported->config;raw=imported->config_json;}
+        else if(isRemoteSelection(selection)){QFile file(path);if(!file.open(QIODevice::ReadOnly)||file.size()>8192){fail("Remote configuration must be readable and at most 8192 bytes.");return;}raw=file.readAll().toStdString();config=decodeConfig(raw);}
         else config=loadConfig(path.toStdString());
         if(auto* e=std::get_if<Error>(&config)){fail(e->message);return;}
         const auto& c=std::get<SimulationConfig>(config);
@@ -48,20 +84,27 @@ void SimulationWorker::start(std::uint64_t generation,QString path,std::uint64_t
             };
         }
         if(c.building.elevators.size()>64){fail("GUI supports up to 64 elevators. Headless support is documented separately.");return;}
-        auto horizon_ms=parseHorizonMilliseconds(horizon.toStdString());if(auto* e=std::get_if<Error>(&horizon_ms)){fail(e->message);return;}
-        auto generated=generateRequests(c,{count,std::get<std::uint64_t>(horizon_ms)});if(auto* e=std::get_if<Error>(&generated)){fail(e->message);return;}
+        std::vector<Request> generated;
+        if(!imported){
+            auto horizon_ms=parseHorizonMilliseconds(horizon.toStdString());
+            if(auto* e=std::get_if<Error>(&horizon_ms)){fail(e->message);return;}
+            auto requests=generateRequests(c,{count,std::get<std::uint64_t>(horizon_ms)});
+            if(auto* e=std::get_if<Error>(&requests)){fail(e->message);return;}
+            generated=std::get<std::vector<Request>>(std::move(requests));
+        }
+        const auto& originals=imported ? imported->originals : generated;
         std::array<std::unique_ptr<RunSession>,2> prepared;
         if(isRemoteSelection(selection)){
             auto endpoint = selection == remoteLanSelection
                 ? makeRemoteEndpoint(remote_port, private_ipv4.toStdString(), std::move(trace_options))
                 : makeRemoteEndpoint(remote_port);
             if(auto* e=std::get_if<Error>(&endpoint)){fail(e->message);return;}
-            auto session=RunSession::prepareRemote(std::move(raw),std::get<std::vector<Request>>(generated),RunSettings{weight},std::get<std::unique_ptr<AllocationEndpoint>>(std::move(endpoint)));
+            auto session=RunSession::prepareRemote(std::move(raw),originals,RunSettings{weight},std::get<std::unique_ptr<AllocationEndpoint>>(std::move(endpoint)));
             if(auto* e=std::get_if<Error>(&session)){fail(e->message);return;}
             prepared[0]=std::get<std::unique_ptr<RunSession>>(std::move(session));prepared[0]->resume();
         }
         for(std::size_t i=0;i<2;++i)if(selection==2||selection==static_cast<int>(i)){
-            auto session=RunSession::prepare(c,std::get<std::vector<Request>>(generated),RunSettings{weight},i==0?AllocationPolicy::estimated_destination:AllocationPolicy::nearest_source);
+            auto session=RunSession::prepare(c,originals,RunSettings{weight},i==0?AllocationPolicy::estimated_destination:AllocationPolicy::nearest_source);
             if(auto* e=std::get_if<Error>(&session)){fail(e->message);return;}
             prepared[i]=std::move(std::get<std::unique_ptr<RunSession>>(session));prepared[i]->resume();
         }

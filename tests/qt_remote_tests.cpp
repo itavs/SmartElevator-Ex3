@@ -119,25 +119,42 @@ class RemoteGuiTests : public QObject {
         QTest::addColumn<bool>("lan");
         QTest::addColumn<bool>("outputFirst");
         QTest::addColumn<bool>("existingFile");
-        QTest::newRow("legacy loopback export") << false << true << false;
-        QTest::newRow("private bind before export") << true << false << false;
-        QTest::newRow("export before private bind") << true << true << false;
-        QTest::newRow("refused loopback export") << false << true << true;
+        QTest::addColumn<bool>("imported");
+        QTest::newRow("legacy loopback export") << false << true << false << false;
+        QTest::newRow("imported loopback export") << false << true << false << true;
+        QTest::newRow("private bind before export") << true << false << false << false;
+        QTest::newRow("export before private bind") << true << true << false << false;
+        QTest::newRow("refused loopback export") << false << true << true << false;
     }
     void cliOptionsAndCompleteRun() {
         QFETCH(bool, lan);
         QFETCH(bool, outputFirst);
         QFETCH(bool, existingFile);
+        QFETCH(bool, imported);
         const QString address = lan ? qEnvironmentVariable("SMART_ELEVATOR_TEST_PRIVATE_IPV4") : "127.0.0.1";
         if (address.isEmpty())
             QSKIP("Host-only test interface not selected.");
-        const auto csv = directory.filePath(QString::fromLatin1(QTest::currentDataTag()) + ".csv");
+        const auto csv = directory.filePath(QString::fromLatin1(QTest::currentDataTag()) +
+                                            (imported ? QStringLiteral(" 結果.csv") : QStringLiteral(".csv")));
         if (existingFile) {
             QFile original(csv);
             QVERIFY(original.open(QIODevice::WriteOnly | QIODevice::NewOnly));
             QCOMPARE(original.write("original"), 8);
         }
-        QStringList args{fixture, "1", "0", "70", "0"};
+        QStringList args;
+        if (imported) {
+            const auto importedConfig=directory.filePath(QStringLiteral("building 棟 בניין.json"));
+            QVERIFY(QFile::copy(fixture, importedConfig));
+            QFile external(directory.filePath(QStringLiteral("requests 旅 בקשות.csv")));
+            QVERIFY(external.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+            const QByteArray data="request_id,time_s,src,dst\nExternal-A,0.125,0,1\nExternal-B,0.125,1,0\n";
+            QCOMPARE(external.write(data),data.size());
+            external.close();
+            args << importedConfig << "--requests" << external.fileName();
+        } else {
+            args << fixture << "1" << "0";
+        }
+        args << "70" << "0";
         const QStringList output{"--output", csv};
         if (outputFirst) args += output;
         if (lan) args << "--bind-private" << address;
@@ -158,7 +175,7 @@ class RemoteGuiTests : public QObject {
         QCOMPARE(peer.exitCode(), 0);
         QCOMPARE(cli.exitCode(), existingFile ? 2 : 0);
         const auto text=cli.readAllStandardOutput();
-        QVERIFY(text.contains("completed=1"));
+        QVERIFY(text.contains(imported ? "originals=2 completed=2" : "completed=1"));
         QCOMPARE(text.contains("Exported "), !existingFile);
         if (existingFile) {
             QFile original(csv);
@@ -166,6 +183,14 @@ class RemoteGuiTests : public QObject {
             QCOMPARE(original.readAll(), QByteArray("original"));
         }
         QVERIFY(QFileInfo(csv).size() > 0);
+        if (imported) {
+            QFile exported(csv);
+            QVERIFY(exported.open(QIODevice::ReadOnly));
+            const auto rows=exported.readAll().split('\n');
+            QCOMPARE(rows.size(),8); // header, three records per passenger, final newline
+            QCOMPARE(rows[1],QByteArray("\"External-A\",0.125,0,1,\"A\",ASSIGN,0"));
+            QCOMPARE(rows[2],QByteArray("\"External-B\",0.125,1,0,\"A\",ASSIGN,1"));
+        }
     }
     void cliInvalidLanArguments() {
         const QList<QStringList> invalid{
@@ -182,6 +207,31 @@ class RemoteGuiTests : public QObject {
         }
     }
 
+    void importedLoopbackAndPreflight(){
+        const QString csv=directory.filePath("loopback-requests.csv");
+        QFile file(csv);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QByteArray rows="request_id,time_s,src,dst\n";
+        for(int i=0;i<65;++i)rows+="R"+QByteArray::number(100+i)+",0,0,1\n";
+        file.write(rows);file.close();
+        MainWindow w;configure(w);
+        auto* path=w.findChild<QLineEdit*>("requestCsvPath");
+        auto* source=w.findChild<QComboBox*>("requestSource");
+        auto* start=w.findChild<QPushButton*>("startButton");
+        source->setCurrentIndex(1);path->setText(csv);
+        auto* status=w.findChild<QLabel*>("requestSourceStatus");
+        QTRY_VERIFY(status->text().contains("failed"));
+        QVERIFY(!start->isEnabled() && !w.latest(0));
+        const auto valid=directory.filePath("loopback-valid.csv");
+        QFile input(valid);QVERIFY(input.open(QIODevice::WriteOnly));
+        input.write("request_id,time_s,src,dst\nExternal-1,0.250,0,1\n");input.close();
+        path->setText(valid);QTRY_VERIFY(start->isEnabled());
+        start->click();QTRY_VERIFY(w.latest(0) && w.latest(0)->remote_port);
+        ProcessPeer peer(TEST_PEER_PATH,w.latest(0)->remote_port,"untraced");
+        QTRY_VERIFY_WITH_TIMEOUT(w.completedResult(0),5000);
+        QCOMPARE(w.completedResult(0)->evaluation.completed,std::size_t(1));
+        QCOMPARE(w.completedResult(0)->registry.trips().at(0).original.request_id,std::string("External-1"));
+    }
     void hostOnlyLanSession_data() {
         QTest::addColumn<QString>("peerMode");
         QTest::newRow("traced GUI with legacy peer") << QString("trace_delay");
@@ -201,6 +251,15 @@ class RemoteGuiTests : public QObject {
         QVERIFY(toggle && toggle->isChecked());
         const bool traced=peerMode!="untraced";
         toggle->setChecked(traced);
+        const bool imported=peerMode=="trace_delay";
+        if(imported){
+            const auto csv=directory.filePath("private-fixture-filename.csv");
+            QFile f(csv);QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("request_id,time_s,src,dst\nExternalLAN,0,0,1\n");f.close();
+            w.findChild<QComboBox*>("requestSource")->setCurrentIndex(1);
+            w.findChild<QLineEdit*>("requestCsvPath")->setText(csv);
+            QTRY_VERIFY(w.findChild<QLabel*>("requestSourceStatus")->text().contains("1 validated"));
+        }
         w.findChild<QPushButton*>("startButton")->click();
         auto* trace=w.findChild<TraceWindow*>();
         QCOMPARE(trace!=nullptr,traced);
@@ -230,7 +289,15 @@ class RemoteGuiTests : public QObject {
             QCOMPARE(opener.opened.toLocalFile(),trace->reportPath());
             QFile file(QFileInfo(trace->reportPath()).dir().filePath("summary.json"));
             QVERIFY(file.open(QIODevice::ReadOnly));
-            auto summary=QJsonDocument::fromJson(file.readAll()).object();
+            const auto bytes=file.readAll();
+            auto summary=QJsonDocument::fromJson(bytes).object();
+            if(imported){
+                const auto scenario=summary["scenario"].toObject();
+                QCOMPARE(scenario["request_source"].toString(),"imported_csv");
+                QCOMPARE(scenario["count"].toInt(),1);
+                QVERIFY(!scenario.contains("horizon_s") && !bytes.contains("private-fixture-filename"));
+                QCOMPARE(result->registry.trips().at(0).original.request_id,std::string("ExternalLAN"));
+            }
             QCOMPARE(summary["completed"].toInteger(),qint64(result->evaluation.completed));
             const auto samples=summary["pc_round_trips"].toArray();
             QCOMPARE(samples.size(),peerMode=="drop"?0:1);

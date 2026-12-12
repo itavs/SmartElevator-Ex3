@@ -16,6 +16,15 @@ constexpr bool isRemoteSelection(int selection) {
     return selection == remoteLoopbackSelection || selection == remoteLanSelection;
 }
 
+// Both local comparison channels use this immutable, PC-only input snapshot.
+struct GuiImportedDemand {
+    std::string config_json;
+    SimulationConfig config;
+    std::vector<Request> originals;
+};
+using GuiImport = std::shared_ptr<const GuiImportedDemand>;
+Result<GuiImport> prepareGuiImport(const QString& configPath,const QString& requestPath,int selection);
+
 // Owned by one GUI run. Transport diagnostics never enter simulator or allocator state.
 struct GuiTraceEvidence {
     QString session;
@@ -28,7 +37,7 @@ class SimulationWorker final:public QObject {
     Q_OBJECT
 public:
     explicit SimulationWorker(std::shared_ptr<PresentationMailbox> mailbox):mailbox_(std::move(mailbox)){numeric_environment_valid_=std::fegetenv(&numeric_environment_)==0;}
-    void start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port=3333,QString private_ipv4={},std::shared_ptr<GuiTraceEvidence> trace={});
+    void start(std::uint64_t generation,QString path,std::uint64_t count,QString horizon,double weight,int selection,std::uint16_t remote_port=3333,QString private_ipv4={},std::shared_ptr<GuiTraceEvidence> trace={},GuiImport imported={});
     void pause(std::uint64_t);
     void resume(std::uint64_t);
     void step(std::uint64_t);

@@ -193,10 +193,10 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     configure->setCheckable(true);
     modes->addWidget(configure);
     modes->addStretch();
-    auto* scenarioSummary=caption("","subtle");
-    scenarioSummary->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-    scenarioSummary->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
-    modes->addWidget(scenarioSummary,2);
+    scenario_summary_=caption("","subtle");
+    scenario_summary_->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    scenario_summary_->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
+    modes->addWidget(scenario_summary_,2);
     network_=new QWidget;
     auto* net=new QHBoxLayout(network_);
     net->setContentsMargins(0,0,0,0);
@@ -252,17 +252,40 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     weight_->setDecimals(2);
     weight_->setValue(70);
     weight_->setSuffix(" kg");
-    const auto summarize=[this,scenarioSummary]{
-        scenarioSummary->setText(QString("%1 passengers   ·   %2 s horizon   ·   %3 kg each")
-            .arg(count_->value()).arg(horizon_->text()).arg(weight_->value()));
-    };
-    connect(count_,&QSpinBox::valueChanged,this,summarize);
-    connect(horizon_,&QLineEdit::textChanged,this,summarize);
-    connect(weight_,&QDoubleSpinBox::valueChanged,this,summarize);
-    connect(policy_,&QComboBox::currentIndexChanged,scenarioSummary,[this,scenarioSummary]{
-        scenarioSummary->setVisible(!isRemoteSelection(policy_->currentIndex()));
+    source_=new QComboBox;
+    source_->setObjectName("requestSource");
+    source_->addItems({"Generate requests automatically","Import requests from CSV"});
+    inputs->addWidget(caption("Request source","subtle"),2,0);
+    inputs->addWidget(source_,2,1,1,5);
+    csv_fields_=new QWidget;
+    auto* csvLayout=new QHBoxLayout(csv_fields_);
+    csvLayout->setContentsMargins(0,0,0,0);
+    csv_path_=new QLineEdit;
+    csv_path_->setObjectName("requestCsvPath");
+    csv_path_->setPlaceholderText("Select requests.csv");
+    auto* csvBrowse=new QPushButton("Browse CSV…");
+    csvBrowse->setObjectName("browseRequestCsv");
+    csvLayout->addWidget(csv_path_,1);
+    csvLayout->addWidget(csvBrowse);
+    inputs->addWidget(csv_fields_,3,1,1,5);
+    source_status_=caption("","subtle");
+    source_status_->setObjectName("requestSourceStatus");
+    source_status_->setWordWrap(true);
+    source_status_->setToolTip("After editing a source file, select it again to load and validate the new contents.");
+    inputs->addWidget(source_status_,4,1,1,5);
+    connect(csvBrowse,&QPushButton::clicked,this,[this]{
+        const auto file=QFileDialog::getOpenFileName(this,"Import timed requests",csv_path_->text(),"CSV files (*.csv);;All files (*)");
+        if(file.isEmpty())return;
+        if(file==csv_path_->text())refreshDemandSource();
+        else csv_path_->setText(file);
     });
-    summarize();
+    connect(source_,&QComboBox::currentIndexChanged,this,&MainWindow::refreshDemandSource);
+    connect(csv_path_,&QLineEdit::textChanged,this,&MainWindow::refreshDemandSource);
+    connect(path_,&QLineEdit::textChanged,this,&MainWindow::refreshDemandSource);
+    connect(policy_,&QComboBox::currentIndexChanged,this,&MainWindow::refreshDemandSource);
+    connect(count_,&QSpinBox::valueChanged,this,&MainWindow::showDemandSummary);
+    connect(horizon_,&QLineEdit::textChanged,this,&MainWindow::showDemandSummary);
+    connect(weight_,&QDoubleSpinBox::valueChanged,this,&MainWindow::showDemandSummary);
     inputs->addWidget(caption("Passengers","subtle"),1,0);
     inputs->addWidget(count_,1,1);
     inputs->addWidget(caption("Horizon (s)","subtle"),1,2);
@@ -374,6 +397,7 @@ MainWindow::MainWindow(QWidget* parent):QMainWindow(parent),worker_(new Simulati
     connect(pollTimer,&QTimer::timeout,this,&MainWindow::poll);
     pollTimer->start(30);
     selectMode();
+    refreshDemandSource();
     updateControls(false);
 }
 MainWindow::~MainWindow(){
@@ -442,9 +466,55 @@ void MainWindow::selectMode(){
         mode==remoteLanSelection?"LAN listener · start listening, then connect the provisioned board":
         remote?"Loopback listener · connect the local test peer":"Local allocation");
 }
-void MainWindow::updateControls(bool active){
+void MainWindow::showDemandSummary(){
+    const bool imported=source_->currentIndex()==1;
+    scenario_summary_->setVisible(true);
+    scenario_summary_->setText(imported ? source_status_->text() :
+        (isRemoteSelection(policy_->currentIndex()) ? QString("Generated · %1 passengers").arg(count_->value()) :
+         QString("Generated · %1 passengers · %2 s horizon · %3 kg each")
+            .arg(count_->value()).arg(horizon_->text()).arg(weight_->value())));
+    scenario_summary_->setToolTip(scenario_summary_->text());
+}
+void MainWindow::refreshDemandSource(){
+    const auto revision=++source_revision_;
+    const bool import=source_->currentIndex()==1;
+    imported_.reset();
+    csv_fields_->setVisible(import);
+    source_status_->setVisible(import);
+    count_->setEnabled(!import);
+    horizon_->setEnabled(!import);
+    const auto csv=csv_path_->text(), config=path_->text();
     const int selection=policy_->currentIndex();
-    start_->setEnabled(!active && (!trace_window_ || trace_window_->finalized()));
+    source_status_->setText(csv.isEmpty()?"Select a CSV file to validate":"Validating CSV…");
+    showDemandSummary();
+    updateStartButton();
+    if(!import || csv.isEmpty())return;
+    QTimer::singleShot(150,this,[this,csv,config,selection,revision]{
+        if(revision!=source_revision_)return;
+        QMetaObject::invokeMethod(worker_,[this,csv,config,selection,revision]{
+            auto checked=prepareGuiImport(config,csv,selection);
+            QMetaObject::invokeMethod(this,[this,revision,checked=std::move(checked)]{
+                if(revision!=source_revision_)return;
+                if(const auto* error=std::get_if<Error>(&checked))
+                    source_status_->setText("CSV validation failed · "+QString::fromStdString(error->message));
+                else {
+                    imported_=std::get<GuiImport>(checked);
+                    source_status_->setText(QString("Imported CSV · %1 validated requests").arg(imported_->originals.size()));
+                }
+                showDemandSummary();
+                updateStartButton();
+            },Qt::QueuedConnection);
+        },Qt::QueuedConnection);
+    });
+}
+void MainWindow::updateStartButton(){
+    start_->setEnabled(!active_ && !close_pending_ && (!trace_window_ || trace_window_->finalized()) &&
+                       (source_->currentIndex()==0 || imported_));
+}
+void MainWindow::updateControls(bool active){
+    active_=active;
+    const int selection=policy_->currentIndex();
+    updateStartButton();
     pause_->setEnabled(active);
     resume_->setEnabled(active);
     step_->setEnabled(active);
@@ -473,7 +543,8 @@ void MainWindow::start(){
     updateControls(true);
     const auto g=generation_;
     const auto path=path_->text(),horizon=horizon_->text(),address=private_ipv4_->text().trimmed();
-    const auto count=static_cast<std::uint64_t>(count_->value());
+    const auto imported=imported_;
+    const auto count=imported ? imported->originals.size() : static_cast<std::uint64_t>(count_->value());
     const double weight=weight_->value(),speed=speed_->currentData().toDouble();
     const int policy=policy_->currentIndex();
     auto port=static_cast<std::uint16_t>(remote_port_->value());
@@ -482,17 +553,18 @@ void MainWindow::start(){
         open_report_->hide();
         trace_=std::make_shared<GuiTraceEvidence>();
         trace_->session="TE1_"+QUuid::createUuid().toString(QUuid::Id128);
-        QJsonObject scenario{{"count",int(count)},{"horizon_s",horizon},{"passenger_weight_kg",weight}};
+        QJsonObject scenario{{"count",int(count)},{"request_source",imported?"imported_csv":"generated"},{"passenger_weight_kg",weight}};
+        if(!imported)scenario["horizon_s"]=horizon;
         trace_window_=new TraceWindow(trace_->session,address,port,{},scenario,this);
         connect(trace_window_,&TraceWindow::reportSaved,this,[this,g](const QString& file){
             open_report_->setVisible(g==generation_ && !file.isEmpty());
-            if(!close_pending_)start_->setEnabled(true);
+            updateStartButton();
         });
         if(!port)port=trace_window_->boundPort();
         trace_window_->show();
     }
-    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,port,address,trace=trace_]{
-        w->start(g,path,count,horizon,weight,policy,port,address,trace);
+    QMetaObject::invokeMethod(worker_,[w=worker_,g,path,count,horizon,weight,policy,speed,port,address,trace=trace_,imported]{
+        w->start(g,path,count,horizon,weight,policy,port,address,trace,imported);
         w->setSpeed(g,speed);
     },Qt::QueuedConnection);
 }
