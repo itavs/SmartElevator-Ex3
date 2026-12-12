@@ -32,7 +32,13 @@ The arguments after the JSON path specify original passenger count, generation h
 .\build\final-headless\simulate.exe $config 20 30 70 etd --output build/output.csv
 ```
 
-The CLI and GUI generate their input cohorts in memory. They cannot import another simulator's `requests.csv`. Export of completed runs and this input limitation are assessed separately in the [requirements crosswalk](docs/REQUIREMENTS_TRACEABILITY.md).
+To run an existing class-format request list, replace the count and generation horizon with `--requests FILE`. The weight and policy still apply. Both policies in a comparison consume the same validated cohort. The [eight-passenger example](examples/requests.example.csv) works with the public building configuration.
+
+```powershell
+.\build\final-headless\simulate.exe $config --requests examples/requests.example.csv 70 both
+```
+
+In GUI scenario settings choose **Import requests from CSV**, browse to the file and check the validated count before starting. Automatic generation remains the default. [Input validation and supported precision](docs/REQUEST_GENERATOR.md#external-request-csv-input) · [GUI guide](docs/GUI_USER_GUIDE.md#inputs-and-controls)
 
 ## Run the GUI
 
@@ -54,6 +60,8 @@ $pcLan = Read-Host 'Private IPv4 of the PC configured on the board'
 $port = Read-Host 'TCP port configured on the board'
 .\build\final-headless\simulate_remote.exe examples/simulation-config.example.json 1 0 70 $port --bind-private $pcLan
 ```
+
+For a physical run using the imported example, use `simulate_remote.exe $config --requests examples/requests.example.csv 70 $port --bind-private $pcLan` with the same listener and board startup sequence.
 
 Physical LAN mode also offers a live allocation trace and saves a local HTML report for each traced run. It uses a trace-capable ESP32 application. The report separates device calculations from PC-observed round trips and passenger outcomes. [Live trace and reports](docs/ESP32_LIVE_TRACE.md)
 

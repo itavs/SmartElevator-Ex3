@@ -44,6 +44,8 @@ cmake --build build/final-gui --target physical_trace_gui
 .\build\final-gui\physical_trace_gui.exe $pcLan $port examples/simulation-config.example.json
 ```
 
+Append `examples/requests.example.csv` to use the imported eight-passenger scenario. The diagnostic report records the selected source and validated count. Private input paths stay on the host. [Physical import results](FINAL_TEST_REPORT.md#external-request-file-remediation)
+
 Inspect the reported directory for the terminal passenger count, matching request/decision IDs, sequence continuity, device footer, timing samples and stack/heap readings. A green simulation alone cannot establish that the trace was complete.
 
 ## Verification on the laboratory ESP32-S3

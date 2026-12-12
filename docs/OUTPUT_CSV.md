@@ -14,6 +14,12 @@ C-02/C-03 are handled by eligibility rejection for this project scope; their und
 
 ## Component and data boundaries
 
+### Compatibility review with external request input
+
+Consider a call from floor 1 to floor 4. If car A opens at floor 1 and the passenger boards, then reaches floor 4 and opens its doors, the assignment and both service rows truthfully cover the two stops. Now suppose the car is full at floor 1 and nobody boards or exits there. The PC records that stop and the failed pickup. An assignment row carries the call time and cannot identify the stop time. A pickup row would assert boarding, and a drop-off row would assert destination service. No permitted value can describe this stop truthfully (C-02).
+
+Suppose the same passenger later succeeds on a retry with a new ID. Its three service rows describe that later attempt. They cannot supply a pickup or destination for the earlier failed ID. Likewise, a cancellation after boarding has a real pickup and no destination arrival. Requiring three rows for either unsuccessful attempt forces an invented event (C-03). Keeping only successful IDs would omit part of the run. These cases are rejected as a whole. The same eligibility and journal checks apply to imported and generated cohorts. An extension covering these outcomes requires an agreed external convention.
+
 The PC-only `pc_output` CMake target contains [output_csv.cpp](../src/pc_adapters/output_csv.cpp) and exposes [output_csv.hpp](../include/smartelevator/output_csv.hpp):
 
 | Operation | Result / behavior |

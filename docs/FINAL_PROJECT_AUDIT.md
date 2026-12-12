@@ -6,7 +6,7 @@ The audit started from published commit `f0c270d`. It compares the official hand
 
 | Impact | Finding | Disposition |
 |---|---|---|
-| High for class interoperability | Class contract §11 describes a request CSV as simulator input. The generator writes that file, but the CLI and GUI consume a cohort generated in memory. Another group's request file cannot be loaded. | Open owner decision. Document the limitation for the demonstration, or authorize file import with the same validation, order, clocks and CLI/GUI behavior. This audit adds no importer. |
+| High for class interoperability | At the audit baseline, the generator wrote the class request CSV but the CLI and GUI could only simulate generated demand. | Closed in the subsequent compatibility remediation for the supported numeric and resource domain. Both entry points now use the same PC importer. [Input specification](REQUEST_GENERATOR.md#external-request-csv-input) |
 | High for unrestricted stop reporting | The PDF calls for every actual stop. The supplementary success-event vocabulary cannot truthfully encode every failed pickup, retry and incomplete trip. | Retain the owner-approved export policy for representable complete runs. Task 10 remains partial against unrestricted reporting. A different external representation requires class clarification. See [CSV eligibility](OUTPUT_CSV.md). |
 | Medium | Contiguous diagnostic sequence numbers could hide omitted candidate calculations. A report could also treat a PC release as proof of device execution. | For a fresh decision, validate fleet observations, queue indices, modeled legs, candidate evidence and selection. Treat retained decisions and rejections separately. Correlate PC receipts with board decisions and timing. Report releases without confirmed device execution separately. |
 | Medium | Restart or close could interrupt the final datagram drain. A prior run's report control could remain visible. | A traced run allows a bounded drain and report save before a normal restart or close. The report control follows the run. Loss and abnormal termination can still produce incomplete evidence. |
@@ -25,17 +25,17 @@ Historical LLD methods were conceptual. The implementation uses a resumable run 
 | Include from the reviewed Git tree | Purpose |
 |---|---|
 | `README.md`, `CMakeLists.txt`, `.gitignore` | Orientation, host build and generated-file boundaries |
-| `include/`, `src/`, `tools/`, `examples/` | Shared allocation, simulation, GUI, adapters, commands and public run inputs |
+| `include/`, `src/`, `tools/`, `examples/` | Shared allocation, simulation, GUI, CSV input adapter, commands and public run inputs. Include the authored `examples/requests.example.csv` alongside its building JSON. |
 | `tests/`, `esp32/` tracked files, `third_party/` including the MIT license | Repeatable verification, unprovisioned ESP-IDF firmware source, vendored dependency |
 | Tracked `docs/`, `references/README.md` | Deliverables, results, protocols, constraints and reference-handling guidance |
 | Optional tracked `experiments/arduino-uno/`, `AGENTS.md`, `agent/FIRST_MESSAGE.md` | Supplemental UNO evidence and project workflow. The UNO experiment is separate from official ESP32 verification. |
 
 Exclude repository metadata, build trees, SDKs, provisioned configs, binaries, credentials, raw hardware logs, Flash backups, local HTML/JSON reports, generated CSVs, private class sources and lecture notes. Start any future package from the reviewed tracked revision. Do not recursively copy a developer workspace. The handout defines the engineering tasks. No packaging format, submission portal or publication approval is inferred here.
 
-**Release decision.** The project can demonstrate the documented assignment scope with its own generated cohorts and eligible complete-run outputs. Unqualified class interoperability and general every-stop export remain open. Owner review of these qualifications precedes packaging or publication.
+**Release decision.** The simulator supports generated cohorts and valid external request lists within its documented admission limits. The remaining external-format decision concerns general every-stop export. The approved writer continues to reject runs it cannot encode truthfully. [Task 10 counterexamples](OUTPUT_CSV.md#compatibility-review-with-external-request-input)
 
 ## Final review
 
-Independent reviews covered the course requirements, algorithm and physical lifecycle, GUI, transport and trace evidence. A second review of the report logic found that a release alone was insufficient to establish device execution. A cancellation regression now protects that distinction. The final reviewer checked the host corrections and the release documentation against the contract and historical records. Both external-format qualifications above remain open.
+Independent reviews covered the course requirements, algorithm and physical lifecycle, GUI, transport and trace evidence. A second review of the report logic found that a release alone was insufficient to establish device execution. A cancellation regression now protects that distinction. The final reviewer checked the host corrections and the release documentation against the contract and historical records. Both external-format findings were open at that review; the subsequent input remediation is identified above.
 
 Repository checks covered Markdown file links and heading anchors, table widths, Git whitespace, the vendored header digest and ignored/tracked overlap. Historical Git objects and current release files were screened for the original private source blobs, known provisioning secrets and generated artifact paths. The authorized supplemental UNO serial transcript is distinct from the excluded private ESP captures. These checks support release of the reviewed files. They cannot certify the absence of every possible secret.

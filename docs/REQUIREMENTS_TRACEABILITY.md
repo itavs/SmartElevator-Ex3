@@ -1,10 +1,10 @@
 # Requirements and implementation traceability
 
-The private assignment sets the online call-to-destination objective on page 1 and orders the twelve deliverables on page 2. The final class contract adds concrete data and event conventions. This review uses the published assignment and subsequent diagnostic enhancement at `f0c270d` as its baseline. The Task 10 qualification and the file-input gap below matter when demonstrating interoperability.
+The private assignment sets the online call-to-destination objective on page 1 and orders the twelve deliverables on page 2. The final class contract adds concrete data and event conventions. This crosswalk covers the published assignment, diagnostic enhancement and subsequent PC request-file remediation.
 
 ## Official deliverables
 
-Against the PDF itself, Tasks 1–9, 11 and 12 are supported in full within the documented operating assumptions. Task 10 is partial against the unrestricted every-stop requirement. Its narrower, formally approved project deliverable is complete. No numbered task is wholly unsupported. The class-contract input limitation below applies independently to the Task 7/8 handoff.
+Against the PDF itself, Tasks 1–9, 11 and 12 are supported in full within the documented operating assumptions. Task 10 is partial against the unrestricted every-stop requirement. Its narrower, formally approved project deliverable is complete. No numbered task is wholly unsupported. The Task 7/8 handoff now accepts class request files within the limits below.
 
 | Task | Requirement in brief | Delivered artifact and verification |
 |---:|---|---|
@@ -38,7 +38,7 @@ The post-assignment [live trace](ESP32_LIVE_TRACE.md) adds device-side observati
 
 ## Compatibility and evidence limits
 
-- **Request file input.** Class contract §11 describes `requests.csv` as input to the simulator. At the reviewed baseline the demonstration entry points generate the list in memory and the generator can export it. They cannot read a separately prepared request CSV. This limits exchanging an existing cohort with another class implementation.
+- **Request file input.** Class contract §11 describes `requests.csv` as simulator input. The [shared PC importer](../src/pc_adapters/request_csv.cpp) admits an ordered, validated original cohort for the existing run session. Invalid input and unsupported time precision fail explicitly. The GUI and CLI share this boundary in local and remote modes. [Usage and limits](REQUEST_GENERATOR.md#external-request-csv-input)
 - **Output coverage.** The PDF calls for stop coverage. Class contract §12 has three success-event types and describes three rows per request. A failed pickup at a real stop or an unfinished request can lack the events needed for those rows. The owner approved explicit export rejection for such runs. General representation remains unresolved under C-02/C-03.
 - **Comparability.** The private contract specifies seeded randomness. Exact cross-project runs also depend on a common generator, draw ordering, event semantics and numeric conventions. The project demonstrates paired local runs and matching decisions from replaying identical observations. Independently timed wireless runs can deliver different observation histories.
 - **Scope of measurements.** The assignment firmware and trace-capable firmware have separate hardware records. Captured wireless round trips include network and host time. Timed calls on the trace build include instrumentation and any preemption. Neither establishes uninstrumented allocator CPU time or worst-case stack demand.

@@ -79,4 +79,6 @@ Relational validation follows final semantic rules and later validation design, 
 
 ## 8. Architectural closure and documentation alignment
 
+Class §11 file interchange now reaches the local and remote simulator through the shared PC request importer. Its supported numeric and resource domain is documented in the [input guide](REQUEST_GENERATOR.md#external-request-csv-input). C-02 and C-03 concern output and remain open under the original event vocabulary. [Concrete failed-stop and retry examples](OUTPUT_CSV.md#compatibility-review-with-external-request-input)
+
 The published HLD records H-01 through H-04 and the logical-trip/attempt convention. A-01 through A-05 and the original passenger objective remain in effect. See the [CSV policy](OUTPUT_CSV.md) for C-02/C-03 and the [crosswalk](REQUIREMENTS_TRACEABILITY.md) for Task 11 and subsequent reports. The original contract is private.

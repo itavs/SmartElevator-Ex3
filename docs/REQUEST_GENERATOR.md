@@ -81,6 +81,22 @@ CSV is UTF-8 (generated content is ASCII), without BOM, comma-separated, with ex
 
 ## Build and execution
 
+### External request CSV input
+
+The PC can also load a previously prepared cohort. Use `simulate CONFIG --requests FILE WEIGHT etd|nearest|both` or `simulate_remote CONFIG --requests FILE WEIGHT PORT` with the usual remote options. The GUI uses the same importer. [Public example](../examples/requests.example.csv)
+
+Supply UTF-8 comma-delimited records with the exact header `request_id,time_s,src,dst`. Quoted identifiers can contain delimiters and doubled quotes. Each original ID must be unique. The source and destination must be different building floors served by at least one common elevator. Passenger weight is a run setting, so a structurally valid request can still be physically infeasible in a particular run.
+
+Rows must already be in ascending creation time, then unsigned UTF-8 ID byte order for ties. The importer preserves them and rejects an out-of-order list. A header-only file represents an empty cohort. The simulator represents original times in integer milliseconds. A value requiring finer precision is unsupported and rejected without rounding. The class contract itself specifies nonnegative decimal seconds. Execution also has the existing physical clock and resource limits. No file path or unreleased cohort is sent to the allocator. Changing the demand source changes neither scoring nor retry identity.
+
+The reader accepts LF or CRLF, an optional leading UTF-8 BOM, and quoted fields with embedded quotes or line breaks. Time values such as `0.125`, `0.125000` and `125e-3` describe the same arrival. `0.0005` cannot be represented. Source and destination use signed decimal integers. An unreadable file, malformed record, invalid UTF-8 identifier, duplicate ID, inconsistent order or unserviceable floor pair rejects the entire input.
+
+| Implementation limit | Applied at admission |
+|---|---|
+| Input file and time | At most 32 MiB. An original call must fit the physical clock horizon of 1,000,000,000 seconds. Subsequent service must also fit the run's existing limits. |
+| Local simulation | The CLI admits up to 100,000 originals and the GUI up to 5,000. An accepted original does not reserve unlimited space for retries. |
+| Remote ETD | Up to four cars, 64 original requests and 128 UTF-8 bytes per request ID. Retained attempts, including retries, consume the existing history and text budgets. An exhausted session reports failure without evicting a decision or switching to a local policy. |
+
 Requirements: C++17 compiler, CMake >= 3.20 and a compatible build generator. The pinned MIT JSON dependency is vendored with provenance in [third_party/nlohmann_json/README.md](../third_party/nlohmann_json/README.md); configure/build need no dependency downloads. It is a parser dependency, not a full JSON Schema validator: the adapter implements the configuration-specific checks above without publishing the original schema.
 
 Typical commands from the repository root, with compiler/CMake/Ninja on PATH:

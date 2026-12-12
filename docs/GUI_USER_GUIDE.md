@@ -68,7 +68,13 @@ CMake copies the existing public JSON example to the GUI build's `examples/` dir
 
 ## Inputs and controls
 
-The editable demonstration preset is the existing example configuration, 20 original passengers, a 30.000-second generation horizon, 70.00 kg each and comparison mode. These are demonstration inputs, not universal contract defaults. Count/horizon/weight remain separate project run inputs; no JSON fields were added. The same Task 7 generator creates the chronological original cohort. This GUI does not import arbitrary requests.csv files.
+The initial demonstration uses the public configuration, automatic generation, 20 passengers, a 30-second horizon, 70 kg per passenger and comparison mode. Count and horizon configure the generator. Passenger weight applies to either demand source.
+
+To replay a saved cohort, select **Import requests from CSV** in scenario settings, browse to the file and check the validated count for the selected building. Try the [public request list](../examples/requests.example.csv) with [its building](../examples/simulation-config.example.json). The request IDs, release times and floors come from the file. A validation error prevents starting that scenario. Select **Generate requests automatically** to return to the generator.
+
+Import works with ETD, nearest-source, comparison, remote loopback and ESP32 LAN. Comparison gives both local simulators the same cohort. In a remote mode, start the listener and then connect the peer as usual. Only released requests reach the allocator. The physical trace report can contain imported identifiers and trip data; keep private scenarios and their reports local. [Input validation](REQUEST_GENERATOR.md#external-request-csv-input)
+
+The validated count refers to a snapshot of the CSV and the selected building configuration. If either file is edited on disk, browse to the CSV again to reload. Changing the selected file, configuration or allocation mode triggers a new check before the run can start.
 
 | Control | Meaning |
 |---|---|

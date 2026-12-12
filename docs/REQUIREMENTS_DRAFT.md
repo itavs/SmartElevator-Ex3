@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Current scope:** The twelve assignment deliverables are published. The [requirements crosswalk](REQUIREMENTS_TRACEABILITY.md) links O-01 through O-12 to their implementations and evidence. O-13 is the original-call-to-destination objective. The Task 10 qualification and class file-input boundary are recorded separately.
+**Current scope:** The twelve assignment deliverables are published. The [requirements crosswalk](REQUIREMENTS_TRACEABILITY.md) links O-01 through O-12 to their implementations and evidence. O-13 is the original-call-to-destination objective. The subsequent PC request importer supports class file exchange. The Task 10 output qualification remains in effect.
 
 This inventory distinguishes the official handout, final class contract and project decisions. The [problem definition](OPTIMIZATION_PROBLEM.md) preserves A-01 through A-05 and the exceptional full-elevator retry convention.
 
